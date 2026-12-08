@@ -317,6 +317,9 @@ model ParticipantProfile {
   interests  String[]
   goalsText  String[]
   communityBackground String? // optional: country of origin and languages, only ever used to offer a closer match
+  journey     String[] // M12 step 2: which best describes their current situation (lib/domain/participant-journey.ts)
+  journeyNote String? // "Anything else you would like us to know?": read by the team, never shown to mentors
+  support     String[] // M12 step 3: how the Village Circle can help (lib/domain/participant-support.ts)
   visibility String   @default("PRIVATE")
   onboardedAt DateTime? // set when the M12 profile builder is finished or skipped
   createdAt  DateTime @default(now())

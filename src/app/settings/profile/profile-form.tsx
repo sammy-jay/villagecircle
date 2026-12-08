@@ -5,12 +5,14 @@ import { useState } from "react";
 import { useFormState } from "react-dom";
 import { Toggle } from "@/components/dc/client";
 import { Icon } from "@/components/dc/icons";
-import { ChipPicker, FieldWrap, MultiSelectField, SelectField, SubmitButton } from "@/components/forms/fields";
+import { ChipPicker, FieldWrap, SelectField, SubmitButton, areaClass } from "@/components/forms/fields";
 import { PhoneBar } from "@/components/account/shells";
-import { BACKGROUNDS, BACKGROUND_EXCLUSIVE, GOALS, INTERESTS, STAGES, opts, parseBackground, regionsFor } from "@/components/account/options";
+import { GOALS, STAGES, opts, regionsFor } from "@/components/account/options";
+import { SupportPicker } from "@/components/account/support-picker";
+import { JOURNEY_NOTE_MAX, JOURNEY_OPTIONS } from "@/lib/domain/participant-journey";
 import { profileAction, type SelfState } from "@/app/self-actions";
 
-type P = { first: string; band: string; cohort: string | null; country: string | null; region: string | null; interests: string[]; goal: string; goalMore: string; background: string; show: Record<string, boolean>; updatedAt: string };
+type P = { first: string; band: string; cohort: string | null; country: string | null; region: string | null; journey: string[]; journeyNote: string; support: string[]; goal: string; goalMore: string; show: Record<string, boolean>; updatedAt: string };
 
 /** N07 My profile and privacy: the form, the switches, and a live preview of what a mentor sees. */
 export function ProfileForm({ p, minor }: { p: P; minor: boolean }) {
@@ -19,14 +21,13 @@ export function ProfileForm({ p, minor }: { p: P; minor: boolean }) {
   const [cohort, setCohort] = useState(p.cohort ?? "");
   const [region, setRegion] = useState(p.region ?? "");
   const regions = regionsFor(p.country ?? "Nigeria");
-  const [interests, setInterests] = useState(p.interests);
+  const [support, setSupport] = useState(p.support);
   const [goal, setGoal] = useState(p.goal);
   const stage = STAGES.find(([v]) => v === cohort)?.[1];
-  const bg = parseBackground(p.background);
   const sw: [string, string, string][] = [
     ["ageBand", "Show my age band", `Mentors see "${p.band}", never your exact age`],
     ["stage", "Show my stage", stage ?? "Not set"],
-    ["interests", "Show what I am curious about", "Your interest chips"],
+    ["support", "Show what I would like help with", support.length ? support.slice(0, 3).join(", ") : "Not set"],
     ["goal", "Show my goal", goal ? `"${goal}"` : "Not set"],
     ["state", "Show my state", region ? `${region}. Your town and school are never shown` : "Not set"],
   ];
@@ -35,8 +36,8 @@ export function ProfileForm({ p, minor }: { p: P; minor: boolean }) {
       <p className="text-[12px] font-extrabold tracking-[.05em] opacity-80">HOW MENTORS SEE YOU</p>
       <div className="flex items-center gap-3"><span className="flex size-12 items-center justify-center rounded-full bg-card font-display text-[17px] font-bold">{p.first.charAt(0)}</span><div><p className="text-[17px] font-bold">{p.first}</p><p className="text-[13px]">{[show.ageBand && `Age ${p.band}`, show.stage && stage].filter(Boolean).join(" · ") || "No details shown"}</p></div></div>
       {show.goal && goal && <div><p className="text-[11.5px] font-extrabold tracking-[.05em] opacity-80">GOAL</p><p className="text-[14.5px] font-semibold">{goal}</p></div>}
-      {show.interests && interests.length > 0 && <div><p className="text-[11.5px] font-extrabold tracking-[.05em] opacity-80">CURIOUS ABOUT</p><div className="mt-1 flex flex-wrap gap-1.5">{interests.map((i) => <span key={i} className="rounded-full bg-card px-3 py-1 text-[12.5px] font-semibold text-ink">{i}</span>)}</div></div>}
-      <p className="text-[12.5px]">{show.state && region ? region : "State hidden"} · Never shown to mentors: last name, school, contact details, community background.</p>
+      {show.support && support.length > 0 && <div><p className="text-[11.5px] font-extrabold tracking-[.05em] opacity-80">LOOKING FOR HELP WITH</p><div className="mt-1 flex flex-wrap gap-1.5">{support.map((i) => <span key={i} className="rounded-full bg-card px-3 py-1 text-[12.5px] font-semibold text-ink">{i}</span>)}</div></div>}
+      <p className="text-[12.5px]">{show.state && region ? region : "State hidden"} · Never shown to mentors: last name, school or workplace, contact details, your journey.</p>
     </section>
   );
 
@@ -50,11 +51,16 @@ export function ProfileForm({ p, minor }: { p: P; minor: boolean }) {
           <FieldWrap label="Where are you right now?" htmlFor="pf-stage"><SelectField id="pf-stage" name="cohort" options={STAGES.map(([value, label]) => ({ value, label }))} value={cohort} onChange={setCohort} placeholder="Choose one" /></FieldWrap>
           <FieldWrap label="State or region" htmlFor="pf-state" hint="Not your town or school.">{regions ? <SelectField id="pf-state" name="region" options={opts(regions)} value={region} onChange={setRegion} placeholder="Choose one" /> : <input id="pf-state" name="region" maxLength={60} value={region} onChange={(e) => setRegion(e.target.value)} className="dc-input" />}</FieldWrap>
         </div>
-        <FieldWrap label="What are you curious about? Pick any"><ChipPicker name="interests" options={[...new Set([...INTERESTS, ...p.interests])]} defaultValue={p.interests} max={8} onChange={setInterests} /></FieldWrap>
-        <FieldWrap label="Your goal" htmlFor="pf-goal"><SelectField id="pf-goal" name="goal" options={opts([...new Set([...(p.goal ? [p.goal] : []), ...GOALS])])} value={goal} onChange={setGoal} placeholder="Choose one" sayMore={{ name: "goalMore", defaultValue: p.goalMore, placeholder: "Say more (optional). For example: medicine or engineering?", show: "always" }} /></FieldWrap>
-        <FieldWrap label="Community background (optional)" htmlFor="pf-bg" hint="Anonymous counts only, never shown. Mentors never see it.">
-          <MultiSelectField id="pf-bg" name="background" options={opts(BACKGROUNDS)} exclusive={BACKGROUND_EXCLUSIVE} defaultValue={bg.picks} placeholder="Choose any that apply" sayMore={{ name: "backgroundMore", defaultValue: bg.more }} />
-        </FieldWrap>
+        <FieldWrap label="Your goal" htmlFor="pf-goal"><SelectField id="pf-goal" name="goal" options={opts([...new Set([...(p.goal ? [p.goal] : []), ...GOALS])])} value={goal} onChange={setGoal} placeholder="Choose one" sayMore={{ name: "goalMore", defaultValue: p.goalMore, placeholder: "Say more (optional). For example, the role or field you have in mind", show: "always" }} /></FieldWrap>
+      </section>
+      <section className="flex flex-col gap-4 rounded-card border border-line bg-card p-5 lg:p-[22px]">
+        <h2 className="font-display text-[20px] font-extrabold leading-[1.12] tracking-[-.01em]">Your journey</h2>
+        <FieldWrap label="Which of these best describes your current situation?" hint="Pick any that apply. Only the team sees this."><ChipPicker name="journey" options={[...JOURNEY_OPTIONS]} defaultValue={p.journey} /></FieldWrap>
+        <FieldWrap label="Anything else you would like us to know? (optional)" htmlFor="pf-note" hint="Only the team reads this."><textarea id="pf-note" name="journeyNote" rows={3} maxLength={JOURNEY_NOTE_MAX} defaultValue={p.journeyNote} className={areaClass} /></FieldWrap>
+        <div className="flex flex-col gap-2 border-t border-line pt-4">
+          <p className="text-label font-bold text-bark">How can the Village Circle help you?</p>
+          <SupportPicker defaultValue={p.support} onChange={setSupport} />
+        </div>
       </section>
       <section className="flex flex-col rounded-card border border-line bg-card px-5 pb-2 pt-5 lg:px-[22px]">
         <h2 className="font-display text-[20px] font-extrabold leading-[1.12] tracking-[-.01em]">What mentors can see</h2>

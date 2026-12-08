@@ -71,6 +71,28 @@ export function CheckRow({ label, className, ...rest }: { label: ReactNode } & O
   );
 }
 
+/** "Select all that apply" as bordered rows with a box, two columns once there is room. Posts real checkboxes. */
+export function CheckList({ name, options, defaultValue = [], onChange, label }: { name: string; options: readonly string[]; defaultValue?: string[]; onChange?: (v: string[]) => void; label?: string }) {
+  const [sel, setSel] = useState<string[]>(defaultValue);
+  const toggle = (o: string) => { const next = sel.includes(o) ? sel.filter((x) => x !== o) : [...sel, o]; setSel(next); onChange?.(next); };
+  return (
+    <div role="group" aria-label={label} className="grid gap-2 sm:grid-cols-2">
+      {options.map((o) => {
+        const on = sel.includes(o);
+        return (
+          <label key={o} className={cn("flex min-h-[50px] cursor-pointer items-center gap-3 rounded-field border-2 px-3.5 py-2.5 text-[15px] leading-[1.3]", on ? "border-forest bg-mint text-mint-ink" : "border-line bg-card hover:border-stone")}>
+            <span className="relative size-[22px] shrink-0">
+              <input type="checkbox" name={name} value={o} checked={on} onChange={() => toggle(o)} className="peer absolute inset-0 cursor-pointer appearance-none rounded-[7px] border-2 border-line bg-card checked:border-forest checked:bg-forest focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-gold" />
+              <Icon name="check" size={14} strokeWidth={3} className="pointer-events-none absolute left-1 top-1 hidden text-forest-ink peer-checked:block" />
+            </span>
+            <span className={cn(on && "font-semibold")}>{o}</span>
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+
 /** Chip group that posts as hidden inputs. `max` limits multi-select. */
 export function ChipPicker({ name, options, defaultValue = [], multi = true, max, onChange, size = "md" }: { name: string; options: string[]; defaultValue?: string[]; multi?: boolean; max?: number; onChange?: (v: string[]) => void; size?: "md" | "lg" }) {
   const [sel, setSel] = useState<string[]>(defaultValue);

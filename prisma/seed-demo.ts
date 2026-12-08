@@ -132,9 +132,9 @@ async function makeUser(p: Person, roles: ("PARTICIPANT" | "MENTOR" | "GUARDIAN"
   return u;
 }
 
-async function participant(p: Person, prof: { cohort: Cohort; interests: string[]; goals: string[]; background?: string }, extra: Partial<Prisma.UserCreateInput> = {}) {
+async function participant(p: Person, prof: { cohort: Cohort; interests: string[]; goals: string[]; background?: string; journey?: string[]; support?: string[] }, extra: Partial<Prisma.UserCreateInput> = {}) {
   const u = await makeUser(p, ["PARTICIPANT"], extra);
-  const profile = await db.participantProfile.create({ data: { userId: u.id, cohort: prof.cohort, interests: prof.interests, goalsText: prof.goals, communityBackground: prof.background, onboardedAt: ago(p.createdDaysAgo - 0.1) } });
+  const profile = await db.participantProfile.create({ data: { userId: u.id, cohort: prof.cohort, interests: prof.interests, journey: prof.journey ?? [], support: prof.support ?? [], goalsText: prof.goals, communityBackground: prof.background, onboardedAt: ago(p.createdDaysAgo - 0.1) } });
   return { user: u, profile };
 }
 
@@ -373,27 +373,27 @@ async function seed() {
 
   // ── Review accounts: adult participant, minor with guardian ──
   const jordan = await participant({ name: "Jordan Ramirez", slug: "jordan.ramirez", login: true, dob: yearsAgo(20, 40), state: "Texas", city: "Austin", createdDaysAgo: 60, heardFrom: "Social media" },
-    { cohort: "COLLEGE", interests: ["Tech", "Internships", "CVs", "Interviews"], goals: ["Find an internship", "Get my first job"], background: "First in my family to go to college" });
+    { cohort: "COLLEGE", interests: ["Tech", "Internships", "CVs", "Interviews"], goals: ["Find an internship", "Get my first job"], background: "First in my family to go to college", journey: ["Student or recent graduate","First-generation college student or graduate"], support: ["Interview preparation","Resume and LinkedIn","Jobs and internships"] });
   const avaDob = yearsAgo(16, 120);
   const ava = await participant({ name: "Ava Thompson", slug: "ava.thompson", login: true, dob: avaDob, state: "Illinois", city: "Naperville", createdDaysAgo: 75, heardFrom: "A teacher or school" },
-    { cohort: "HIGH_SCHOOL", interests: ["Medicine and health", "University and courses", "Study skills"], goals: ["Choose a course or university", "Figure out what I want"] });
+    { cohort: "HIGH_SCHOOL", interests: ["Medicine and health", "University and courses", "Study skills"], goals: ["Choose a course or university", "Figure out what I want"], journey: ["Exploring career options"], support: ["Career guidance","Education and courses","Choosing a direction"] });
   await db.consentRecord.create({ data: { userId: ava.user.id, kind: "RECORDING", version: GV, granted: true, createdAt: ago(74) } });
   const karen = await guardianFor({ name: "Karen Thompson", slug: "karen.thompson", login: true, dob: yearsAgo(47), state: "Illinois", city: "Naperville", createdDaysAgo: 74 }, ava.profile.id, avaDob, "Parent", "+16305550142", "ATTEND");
   await db.guardianInvite.create({ data: { participantId: ava.profile.id, guardianName: "Karen Thompson", guardianEmail: email("karen.thompson"), guardianMobile: "+16305550142", relationship: "Parent", tokenHash: `demo-used-${ava.profile.id}`, state: "AUTHORIZED", expiresAt: ago(60), usedAt: ago(74), createdAt: ago(75) } });
   await db.application.create({ data: { applicantId: ava.user.id, type: "GUARDIAN", state: "APPROVED", submittedAt: ago(74), decidedAt: ago(73), decidedById: R, decision: "APPROVED", createdAt: ago(74), payload: { guardianUserId: karen.user.id, relationship: "Parent", method: "SMS code to mobile", preference: "ATTEND" } } });
 
   // ── Other participants who fill the queues ──
-  const tyler = await participant({ name: "Tyler Brooks", slug: "tyler.brooks", dob: yearsAgo(19, 200), state: "Ohio", city: "Columbus", createdDaysAgo: 20 }, { cohort: "COLLEGE", interests: ["Tech", "Internships"], goals: ["Find an internship"] });
+  const tyler = await participant({ name: "Tyler Brooks", slug: "tyler.brooks", dob: yearsAgo(19, 200), state: "Ohio", city: "Columbus", createdDaysAgo: 20 }, { cohort: "COLLEGE", interests: ["Tech", "Internships"], goals: ["Find an internship"], journey: ["Student or recent graduate"], support: ["Finding a job","Jobs and internships"] });
   const sofiaDob = yearsAgo(17, 60);
-  const sofia = await participant({ name: "Sofia Hernandez", slug: "sofia.hernandez", dob: sofiaDob, state: "California", city: "San Diego", createdDaysAgo: 30 }, { cohort: "HIGH_SCHOOL", interests: ["Tech", "University and courses"], goals: ["Choose a course or university"], background: "First in my family to go to college" });
+  const sofia = await participant({ name: "Sofia Hernandez", slug: "sofia.hernandez", dob: sofiaDob, state: "California", city: "San Diego", createdDaysAgo: 30 }, { cohort: "HIGH_SCHOOL", interests: ["Tech", "University and courses"], goals: ["Choose a course or university"], background: "First in my family to go to college", journey: ["Exploring career options","First-generation college student or graduate"], support: ["Education and courses","Scholarships and funding"] });
   const maria = await guardianFor({ name: "Maria Hernandez", slug: "maria.hernandez", dob: yearsAgo(45), state: "California", city: "San Diego", createdDaysAgo: 29 }, sofia.profile.id, sofiaDob, "Parent", "+16195550178", "REACHABLE");
-  const destiny = await participant({ name: "Destiny Williams", slug: "destiny.williams", dob: yearsAgo(22, 10), state: "Georgia", city: "Savannah", createdDaysAgo: 25 }, { cohort: "GRADUATE", interests: ["Careers", "Tech", "Interviews"], goals: ["Get my first job"] });
-  const kevin = await participant({ name: "Kevin Nguyen", slug: "kevin.nguyen", dob: yearsAgo(21, 90), state: "Washington", city: "Tacoma", createdDaysAgo: 45 }, { cohort: "COLLEGE", interests: ["Tech", "CVs"], goals: ["Get my first job"] });
-  const isaiah = await participant({ name: "Isaiah Johnson", slug: "isaiah.johnson", dob: yearsAgo(18, 70), state: "New York", city: "Brooklyn", createdDaysAgo: 4 }, { cohort: "HIGH_SCHOOL", interests: ["Law", "University and courses"], goals: ["Choose a course or university"] });
-  const emily = await participant({ name: "Emily Carter", slug: "emily.carter", dob: yearsAgo(23, 30), state: "North Carolina", city: "Charlotte", createdDaysAgo: 50 }, { cohort: "EARLY_CAREER", interests: ["Starting a business", "Money skills"], goals: ["Start a business"] });
+  const destiny = await participant({ name: "Destiny Williams", slug: "destiny.williams", dob: yearsAgo(22, 10), state: "Georgia", city: "Savannah", createdDaysAgo: 25 }, { cohort: "GRADUATE", interests: ["Careers", "Tech", "Interviews"], goals: ["Get my first job"], journey: ["Student or recent graduate","Looking to expand my professional network"], support: ["Interview preparation","Finding a job","People in my field"] });
+  const kevin = await participant({ name: "Kevin Nguyen", slug: "kevin.nguyen", dob: yearsAgo(21, 90), state: "Washington", city: "Tacoma", createdDaysAgo: 45 }, { cohort: "COLLEGE", interests: ["Tech", "CVs"], goals: ["Get my first job"], journey: ["Student or recent graduate"], support: ["Resume and LinkedIn","Jobs and internships"] });
+  const isaiah = await participant({ name: "Isaiah Johnson", slug: "isaiah.johnson", dob: yearsAgo(18, 70), state: "New York", city: "Brooklyn", createdDaysAgo: 4 }, { cohort: "HIGH_SCHOOL", interests: ["Law", "University and courses"], goals: ["Choose a course or university"], journey: ["Exploring career options"], support: ["Career guidance","Education and courses"] });
+  const emily = await participant({ name: "Emily Carter", slug: "emily.carter", dob: yearsAgo(23, 30), state: "North Carolina", city: "Charlotte", createdDaysAgo: 50 }, { cohort: "EARLY_CAREER", interests: ["Starting a business", "Money skills"], goals: ["Start a business"], journey: ["Early-career professional","Starting or growing a business"], support: ["Starting a business","Scholarships and funding","Events and workshops"] });
   // A 15-year-old whose guardian has authorized: waiting on the team's spot check (A6 queue).
   const elijahDob = yearsAgo(15, 100);
-  const elijah = await participant({ name: "Elijah Davis", slug: "elijah.davis", dob: elijahDob, state: "Tennessee", city: "Memphis", createdDaysAgo: 2 }, { cohort: "HIGH_SCHOOL", interests: ["Careers", "Leadership"], goals: ["Figure out what I want"] }, { status: "PENDING_GUARDIAN" });
+  const elijah = await participant({ name: "Elijah Davis", slug: "elijah.davis", dob: elijahDob, state: "Tennessee", city: "Memphis", createdDaysAgo: 2 }, { cohort: "HIGH_SCHOOL", interests: ["Careers", "Leadership"], goals: ["Figure out what I want"], journey: ["Exploring career options"], support: ["Career guidance","Leadership"] }, { status: "PENDING_GUARDIAN" });
   const denise = await guardianFor({ name: "Denise Davis", slug: "denise.davis", dob: yearsAgo(43), state: "Tennessee", city: "Memphis", createdDaysAgo: 1 }, elijah.profile.id, elijahDob, "Parent", "+19015550133", "ATTEND");
   await db.guardianInvite.create({ data: { participantId: elijah.profile.id, guardianName: "Denise Davis", guardianEmail: email("denise.davis"), guardianMobile: "+19015550133", relationship: "Parent", tokenHash: `demo-used-${elijah.profile.id}`, state: "AUTHORIZED", expiresAt: addDays(NOW, 12), usedAt: ago(1), createdAt: ago(2) } });
   await db.application.create({ data: { applicantId: elijah.user.id, type: "GUARDIAN", state: "SUBMITTED", submittedAt: ago(1), createdAt: ago(1), payload: { guardianUserId: denise.user.id, relationship: "Parent", method: "SMS code to mobile", preference: "ATTEND" } } });

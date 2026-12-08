@@ -1,6 +1,5 @@
 "use server";
 
-import { formatBackground } from "@/components/account/options";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
@@ -48,8 +47,8 @@ export async function checkInAction(_: SelfState, fd: FormData): Promise<SelfSta
 export async function profileAction(_: SelfState, fd: FormData): Promise<SelfState> {
   const cohort = str(fd, "cohort");
   const r = await saveProfile(await uid(), {
-    cohort: cohort || null, region: str(fd, "region") || null, interests: fd.getAll("interests").map(String),
-    goal: str(fd, "goal"), goalMore: str(fd, "goalMore"), background: formatBackground(fd.getAll("background").map(String), str(fd, "backgroundMore")),
+    cohort: cohort || null, region: str(fd, "region") || null, journey: fd.getAll("journey").map(String), journeyNote: str(fd, "journeyNote"), support: fd.getAll("support").map(String),
+    goal: str(fd, "goal"), goalMore: str(fd, "goalMore"),
     show: Object.fromEntries(SHOW_KEYS.map((k) => [k, fd.get(`show_${k}`) === "on"])),
   });
   if (!r.ok) return { error: r.error };

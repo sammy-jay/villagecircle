@@ -29,9 +29,9 @@ export default async function Me() {
     db.guardianLink.findFirst({ where: { participantId: u.participant.id, active: true }, include: { guardian: { include: { user: true } } } }),
   ]);
   const p = u.participant;
-  const parts = [!!p.cohort, p.interests.length > 0, (goals?.goals.length ?? 0) > 0, !!p.onboardedAt, !!u.region];
+  const parts = [!!p.cohort, p.journey.length + p.support.length > 0, (goals?.goals.length ?? 0) > 0, !!p.onboardedAt, !!u.region];
   const pct = Math.round((parts.filter(Boolean).length / parts.length) * 100);
-  const missing = !parts[2] ? "Add a goal to finish" : !parts[1] ? "Add your interests" : !parts[0] ? "Pick your stage" : "";
+  const missing = !parts[2] ? "Add a goal to finish" : !parts[1] ? "Tell us about your journey" : !parts[0] ? "Pick your stage" : "";
   const where = [u.town, u.region].filter(Boolean).join(", ");
   const gName = link?.guardian.user.name.split(" ")[0];
 

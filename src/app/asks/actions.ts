@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth";
 import { changeTopic, deleteDraft, getOwnAsk, reopenAsk, saveAnswers, startAsk, submitAsk, withdrawAsk } from "@/lib/asks";
 import { CONTINUE_AT, PROMPTS } from "@/lib/domain/ask-answers";
+import { cleanAreas } from "@/lib/domain/ask-areas";
 import { sendMessage } from "@/lib/ask-thread";
 import { joinCall, pickTime, reportOutcome, requestFollowUp, requestNewTimes, submitThanks } from "@/lib/connections";
 import { createGoal, submitOffer } from "@/lib/insight";
@@ -50,8 +51,8 @@ export async function tellAction(_: AskFormState, fd: FormData): Promise<AskForm
   const soon = soonOf(fd);
   if (str(fd, "topic")) await changeTopic(id, askId, str(fd, "topic")); // only changes while a draft
   const r = await saveAnswers(id, askId, {
-    q1: str(fd, "q1"), q2: str(fd, "q2"), q3: str(fd, "q3"), sessionLength: len(fd),
-    stage: opt(fd, "stage"), soon, soonMore: opt(fd, "soonMore"), timeBound: soon === "week" || soon === "month",
+    q1: str(fd, "q1"), q2: str(fd, "q2"), q3: str(fd, "q3"), q4: str(fd, "q4"), areas: cleanAreas(str(fd, "topic"), fd.getAll("areas").map(String)), sessionLength: len(fd),
+    soon, soonMore: opt(fd, "soonMore"), timeBound: soon === "week" || soon === "month",
     mentorType: opt(fd, "mentorType"), mentorTypeMore: opt(fd, "mentorTypeMore"), preferredMentorName: opt(fd, "preferredMentorName"),
   });
   if (!r.ok) return { error: r.error };

@@ -89,7 +89,7 @@ export default async function EditAsk({ params, searchParams }: { params: { id: 
         <Card className="flex flex-col gap-2.5 p-[18px]">
           <h2 className="font-display text-[19px] font-extrabold leading-[1.12] tracking-[-.01em]">How mentors see it</h2>
           <p className="text-[12.5px] text-stone">Only after the team has read it</p>
-          <div className="flex items-center gap-2.5"><span className="flex size-[38px] items-center justify-center rounded-full bg-sand font-display text-[14px] font-bold text-stone">?</span><div className="text-[14px]"><b>A student{c.minor ? ", 15 to 17" : ""}</b><p className="text-[12.5px] text-stone">No name. No school.</p></div></div>
+          <div className="flex items-center gap-2.5"><span className="flex size-[38px] items-center justify-center rounded-full bg-sand font-display text-[14px] font-bold text-stone">?</span><div className="text-[14px]"><b>{c.minor ? "A member, 15 to 17" : "A member, 18 or over"}</b><p className="text-[12.5px] text-stone">No name. No workplace or school.</p></div></div>
           {a?.q1 && <p className="line-clamp-3 text-[14px] leading-normal text-bark">{a.q1}</p>}
         </Card>
         {openCard()}
@@ -97,7 +97,7 @@ export default async function EditAsk({ params, searchParams }: { params: { id: 
       </>
     );
   } else if (step === "tell" && own && a) {
-    body = <>{head(`TOPIC: ${own.ask.topic.toUpperCase()}`, "Tell us what you need", "A few honest sentences are enough. Please do not put phone numbers, emails or social handles. We take out names and school details before a mentor sees it.")}<TellStep askId={own.ask.id} a={a} topics={opts} topicSlug={own.topicSlug} /></>;
+    body = <>{head("STEP 2 OF 3", "How can your village help?", "You don't have to figure everything out on your own. Tell us a little about what you're navigating, and we'll help you find the right guidance.")}<TellStep askId={own.ask.id} a={a} topics={opts} topicSlug={own.topicSlug} /></>;
     aside = (
       <>
         <TellAside initial={{ pct: completeness({ q1: a.q1, q2: a.q2, q3: a.q3 }, true), done: PROMPTS.map((p) => promptDone(a[p.key])) }} />
@@ -112,11 +112,11 @@ export default async function EditAsk({ params, searchParams }: { params: { id: 
     );
   } else if (own && a) {
     const details: [string, string, string][] = [
-      ["Topic", own.ask.topic, "topic"], ["Where you are now", a.stage ?? "Not given", "tell"],
+      ["Topic", own.ask.topic, "topic"], ["Help with", a.areas.length ? a.areas.join(", ") : "Not chosen", "tell"],
       ["How soon", [SOON_LABEL[a.soon ?? ""] ?? "No rush", a.soonMore].filter(Boolean).join(". "), "tell"],
       ["Call length", `${a.sessionLength} minutes, on video`, "tell"], ["Mentor type", a.mentorType ?? "No preference", "tell"],
     ];
-    const chars = `${a.q1}${a.q2}${a.q3}`.length;
+    const chars = `${a.q1}${a.q2}${a.q3}${a.q4}`.length;
     const next: [string, string][] = [
       ...(c.minor ? [["Your guardian says yes", `${gName ?? "Your guardian"} gets an email now. Usually within 2 days.`] as [string, string]] : []),
       ["The team reads it", "Within 2 working days. They may suggest a small edit."], ["A mentor steps forward", "Usually 3 to 5 days. You will get a notification."],
@@ -132,9 +132,10 @@ export default async function EditAsk({ params, searchParams }: { params: { id: 
               <div><p className="text-[15px] font-bold">Asking as {c.first}</p><p className="flex items-center gap-[5px] text-[12.5px] text-stone"><Icon name="lock" size={13} />Private. Mentors never see your name.</p></div>
             </div>
             <p className="font-display text-[22px] font-bold leading-[1.25] tracking-[-.01em]">{a.q1}</p>
-            {a.q2 && <p className="text-[15px] leading-normal text-bark"><b className="text-ink">Where I am now.</b> {a.q2}</p>}
-            {a.q3 && <p className="text-[15px] leading-normal text-bark"><b className="text-ink">What would help most.</b> {a.q3}</p>}
-            <p className="text-right text-[12.5px] text-stone">{chars} characters. Names and school details are taken out.</p>
+            {a.q2 && <p className="text-[15px] leading-normal text-bark"><b className="text-ink">My journey so far.</b> {a.q2}</p>}
+            {a.q3 && <p className="text-[15px] leading-normal text-bark"><b className="text-ink">Support that would make a difference.</b> {a.q3}</p>}
+            {a.q4 && <p className="text-[15px] leading-normal text-bark"><b className="text-ink">Anything else.</b> {a.q4}</p>}
+            <p className="text-right text-[12.5px] text-stone">{chars} characters. Names and identifying details are taken out.</p>
           </Card>
           <Card className="p-5 lg:p-[22px] max-lg:hidden">
             <h2 className="font-display text-[20px] font-extrabold leading-[1.12] tracking-[-.01em]">Your details</h2>
@@ -149,11 +150,11 @@ export default async function EditAsk({ params, searchParams }: { params: { id: 
           <div className="grid gap-3 lg:grid-cols-2">
             <section className="rounded-card bg-mint p-[18px] text-mint-ink">
               <h3 className="font-display text-[17px] font-extrabold">A mentor will see</h3>
-              <ul className="mt-2 flex flex-col gap-1.5 text-[14px]">{["Your topic and your answers, with names and school details removed", c.minor ? "Your age band, 15 to 17" : "That you are 18 or over", "Your call length and time frame"].map((x) => <li key={x} className="flex gap-2"><Icon name="check" size={16} className="mt-0.5 shrink-0" />{x}</li>)}</ul>
+              <ul className="mt-2 flex flex-col gap-1.5 text-[14px]">{["Your topic and your answers, with names and identifying details removed", c.minor ? "Your age band, 15 to 17" : "That you are 18 or over", "Your call length and time frame"].map((x) => <li key={x} className="flex gap-2"><Icon name="check" size={16} className="mt-0.5 shrink-0" />{x}</li>)}</ul>
             </section>
             <section className="rounded-card bg-blush p-[18px] text-blush-ink">
               <h3 className="font-display text-[17px] font-extrabold">A mentor never sees</h3>
-              <ul className="mt-2 flex flex-col gap-1.5 text-[14px]">{["Your name or last name", "Your school or address", "Any phone number, email or handle"].map((x) => <li key={x} className="flex gap-2"><Icon name="x" size={16} className="mt-0.5 shrink-0" />{x}</li>)}</ul>
+              <ul className="mt-2 flex flex-col gap-1.5 text-[14px]">{["Your name or last name", "Where you work or study, or your address", "Any phone number, email or handle"].map((x) => <li key={x} className="flex gap-2"><Icon name="x" size={16} className="mt-0.5 shrink-0" />{x}</li>)}</ul>
             </section>
           </div>
         </SendForm>

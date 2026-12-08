@@ -48,7 +48,7 @@ export async function getReviewDetail(askId: string) {
   const summary = ask.review?.mentorSummary ? safeJson(ask.review.mentorSummary) : null;
   return {
     ask: { id: ask.id, state: ask.state, reason: ask.reasonCode, topic: ask.topic.name, topicSlug: ask.topic.slug, due: ask.serviceWindowDue, releaseRound: ask.releaseRound, teamNote: ask.teamNote },
-    participant: { first: firstName(u.name), ageBand: ageBandLabel(u.ageBand), age: u.dateOfBirth ? ageOn(u.dateOfBirth) : null, minor },
+    participant: { first: firstName(u.name), ageBand: ageBandLabel(u.ageBand), age: u.dateOfBirth ? ageOn(u.dateOfBirth) : null, minor, journey: ask.participant.journey, journeyNote: ask.participant.journeyNote, support: ask.participant.support },
     answers, text, flags: (ask.review?.flags ?? []) as ContentFlag[], liveFlags: screenText(text),
     guardian: links[0] ? { name: links[0].guardian.user.name, attends: links[0].guardian.attendancePref === "ATTEND" } : null,
     authorizedAt: ask.auths.find((a) => a.kind === "ASK" && a.approved)?.decidedAt ?? null,

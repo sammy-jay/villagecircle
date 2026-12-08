@@ -292,7 +292,7 @@ export async function buildExport(userId: string) {
   if (u.participant) {
     const p = u.participant;
     const asks = await db.ask.findMany({ where: { participantId: p.id }, include: { topic: true, connection: { include: { mentor: { include: { user: true } } } } } });
-    out.profile = { cohort: p.cohort, interests: p.interests, goals: p.goalsText, visibility: p.visibility, communityBackground: p.communityBackground };
+    out.profile = { cohort: p.cohort, journey: p.journey, journeyNote: p.journeyNote, support: p.support, interests: p.interests, goals: p.goalsText, visibility: p.visibility, communityBackground: p.communityBackground };
     out.goals = (await db.goal.findMany({ where: { participantId: p.id } })).map((g) => ({ statement: g.statement, targetDate: g.targetDate, progress: g.progress }));
     out.asks = asks.map((a) => ({ topic: a.topic.name, state: a.state, answers: a.answers, submittedAt: a.submittedAt, note: a.teamNote }));
     out.conversations = asks.filter((a) => a.connection).map((a) => ({ topic: a.topic.name, date: a.connection!.scheduledAt, mentorFirstName: firstName(a.connection!.mentor.user.name), outcome: a.connection!.participantOutcome, nextSteps: a.connection!.nextSteps, recording: "Summary only. Recordings stay with your guardian and the team." }));
@@ -368,7 +368,7 @@ export async function anonymiseUser(userId: string): Promise<R> {
   await db.notification.deleteMany({ where: { userId } }); await db.savedItem.deleteMany({ where: { userId } });
   await db.setting.deleteMany({ where: { key: { in: [`notify-prefs:${userId}`, `turning18:${userId}`, `resource-draft:${userId}`] } } });
   if (u.participant) {
-    await db.participantProfile.update({ where: { id: u.participant.id }, data: { interests: [], goalsText: [], communityBackground: null, visibility: "PRIVATE" } });
+    await db.participantProfile.update({ where: { id: u.participant.id }, data: { interests: [], journey: [], journeyNote: null, support: [], goalsText: [], communityBackground: null, visibility: "PRIVATE" } });
     await db.goal.deleteMany({ where: { participantId: u.participant.id } });
     await db.ask.updateMany({ where: { participantId: u.participant.id }, data: { answers: {} } });
     await db.guardianLink.updateMany({ where: { participantId: u.participant.id }, data: { active: false } });

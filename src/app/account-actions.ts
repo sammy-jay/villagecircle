@@ -1,6 +1,7 @@
 "use server";
 
-import { formatBackground } from "@/components/account/options";
+import { checkJourneyNote, cleanJourney } from "@/lib/domain/participant-journey";
+import { cleanSupport } from "@/lib/domain/participant-support";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -73,14 +74,11 @@ export async function onboardingAction(_: ActionState, fd: FormData): Promise<Ac
       await db.participantProfile.update({ where: { id: u.participant.id }, data: { cohort: ["HIGH_SCHOOL", "COLLEGE", "GRADUATE", "EARLY_CAREER"].includes(cohort) ? (cohort as never) : null } });
       await db.user.update({ where: { id }, data: { region: str(fd, "region") || null, town: str(fd, "town") || null } });
     } else if (step === 2) {
-      const interests = fd.getAll("interests").map(String).slice(0, 5);
-      if (!interests.length) return { error: "Pick at least one thing you are curious about.", field: "interests" };
-      const goal = [str(fd, "goal"), str(fd, "goalMore")].filter(Boolean);
-      await db.participantProfile.update({ where: { id: u.participant.id }, data: { interests, goalsText: goal } });
+      const note = checkJourneyNote(str(fd, "journeyNote"));
+      if (!note.ok) return { error: note.error, field: "journeyNote" };
+      await db.participantProfile.update({ where: { id: u.participant.id }, data: { journey: cleanJourney(fd.getAll("journey").map(String)), journeyNote: note.note } });
     } else {
-      const bg = formatBackground(fd.getAll("background").map(String), str(fd, "backgroundMore")).slice(0, 300);
-      await db.participantProfile.update({ where: { id: u.participant.id }, data: { communityBackground: bg || null } });
-      await db.user.update({ where: { id }, data: { languages: fd.getAll("languages").map(String) } });
+      await db.participantProfile.update({ where: { id: u.participant.id }, data: { support: cleanSupport(fd.getAll("support").map(String)) } });
     }
   }
   if (step >= 3) {

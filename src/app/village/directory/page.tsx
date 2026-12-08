@@ -46,10 +46,10 @@ export default async function Explore({ searchParams }: { searchParams: Director
   const filtersForm = (sheet: boolean) => (
     <form action="/village/directory" className={cn("flex flex-col gap-4", !sheet && "lg:flex-row lg:items-end lg:gap-3")}>
       {f.q && <input type="hidden" name="q" value={f.q} />}
-      <label className={cn("flex flex-col gap-[7px] text-[13px] font-bold text-bark", !sheet && "lg:flex-1")}>Career area<SelectField name="profession" options={d.professions.map((p) => ({ value: p.code, label: p.label }))} defaultValue={f.profession} placeholder="Any area" /></label>
-      <label className={cn("flex flex-col gap-[7px] text-[13px] font-bold text-bark", !sheet && "lg:flex-1")}>Where the mentor is<SelectField name="country" options={d.countries.map((c) => ({ value: c, label: c }))} defaultValue={f.country} placeholder="Anywhere" /></label>
-      <label className={cn("flex flex-col gap-[7px] text-[13px] font-bold text-bark", !sheet && "lg:flex-1")}>Language they speak<SelectField name="language" options={d.languages.map((l) => ({ value: l, label: l }))} defaultValue={f.language} placeholder="Any language" /></label>
-      {sheet && <p className="text-[12.5px] text-stone">Filters only use what mentors chose to share. Nobody is ranked.</p>}
+      <label className={cn("flex flex-col gap-[7px] text-[13px] font-bold text-bark", !sheet && "lg:flex-1")}>Industry / expertise<SelectField name="profession" options={d.professions.map((p) => ({ value: p.code, label: p.label }))} defaultValue={f.profession} placeholder="Any industry" /></label>
+      <label className={cn("flex flex-col gap-[7px] text-[13px] font-bold text-bark", !sheet && "lg:flex-1")}>Location<SelectField name="country" options={d.countries.map((c) => ({ value: c, label: c }))} defaultValue={f.country} placeholder="Anywhere" /></label>
+      <label className={cn("flex flex-col gap-[7px] text-[13px] font-bold text-bark", !sheet && "lg:flex-1")}>Language<SelectField name="language" options={d.languages.map((l) => ({ value: l, label: l }))} defaultValue={f.language} placeholder="Any language" /></label>
+      {sheet && <p className="text-[12.5px] text-stone">Filters only use what mentors chose to share.</p>}
       <div className={cn("flex items-center gap-3", sheet ? "justify-between" : "lg:pb-0")}>
         {sheet && <Link href="/village/directory" className="text-[14.5px] font-bold">Clear all</Link>}
         <button type="submit" className={cn("dc-btn dc-btn-primary", sheet ? "h-[52px] flex-1" : "h-[54px]")}>{sheet ? `Show mentors` : "Apply"}</button>
@@ -61,7 +61,7 @@ export default async function Explore({ searchParams }: { searchParams: Director
     <ParticipantShell ctx={{ name: r.ctx.name, openCount: r.ctx.openCount, unread: r.ctx.unread }} phone={{ title: "Explore" }}>
       <div className="max-lg:hidden">
         <h1 className="font-display text-[40px] font-extrabold leading-[1.12] tracking-[-.01em]">Explore the village</h1>
-        <p className="mt-1 text-[16px] text-bark">Find someone who has been where you want to go. Mentors are never ranked.</p>
+        <p className="mt-1 text-[16px] text-bark">Every journey is easier with a village. Connect with people who can share their experiences, offer guidance and help you take your next step.</p>
       </div>
       <h1 className="sr-only lg:hidden">Explore the village</h1>
       <form action="/village/directory" role="search" className="flex h-[52px] items-center gap-2.5 rounded-full border-2 border-line bg-card px-[18px] focus-within:border-ink">
@@ -94,7 +94,7 @@ export default async function Explore({ searchParams }: { searchParams: Director
           )}
           <Card className="p-5">
             <h2 className="font-display text-[18px] font-extrabold leading-[1.12] tracking-[-.01em]">Try this instead</h2>
-            <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-[14px] text-bark"><li>Remove the place. Many mentors help by video from anywhere.</li><li>Put a language in your Ask instead of a filter. The team can look for it.</li></ul>
+            <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-[14px] text-bark"><li>Remove the location. Many mentors help by video from anywhere.</li><li>Put a language in your Ask instead of a filter. The team can look for it.</li></ul>
           </Card>
         </>
       )}

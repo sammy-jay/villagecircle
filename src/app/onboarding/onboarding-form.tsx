@@ -4,28 +4,29 @@ import Link from "next/link";
 import { useState } from "react";
 import { useFormState } from "react-dom";
 import { Icon } from "@/components/dc/icons";
-import { ChipPicker, FieldError, FieldWrap, MultiSelectField, SelectField, SubmitButton, TextField, sayMoreClass } from "@/components/forms/fields";
+import { CheckList, FieldError, FieldWrap, SelectField, SubmitButton, TextField, areaClass, sayMoreClass } from "@/components/forms/fields";
 import { StepBars } from "@/components/account/shells";
 import { RingAvatar } from "@/components/public/kit";
 import { initials } from "@/components/dc";
-import { BACKGROUNDS, BACKGROUND_EXCLUSIVE, GOALS, INTERESTS, LANGUAGES, STAGES, opts, regionsFor } from "@/components/account/options";
+import { STAGES, opts, regionsFor } from "@/components/account/options";
+import { SupportPicker } from "@/components/account/support-picker";
+import { JOURNEY_NOTE_MAX, JOURNEY_OPTIONS } from "@/lib/domain/participant-journey";
 import { onboardingAction, type ActionState } from "@/app/account-actions";
 import { cn } from "@/lib/cn";
 
-export type OnboardingData = { first: string; band: string; cohort?: string | null; country?: string | null; region?: string | null; town?: string | null; interests: string[]; goal?: string; goalMore?: string; background?: string[]; backgroundMore?: string; languages: string[] };
+export type OnboardingData = { first: string; band: string; cohort?: string | null; country?: string | null; region?: string | null; town?: string | null; journey: string[]; journeyNote?: string | null; support: string[] };
 
 const HEAD: Record<number, { eyebrow: (f: string) => string; title: string; sub: string; subPhone: string }> = {
   1: { eyebrow: () => "STEP 1 OF 3", title: "Tell us a little about you", sub: "Only your name and age are needed. Everything else helps us find the right person and is up to you.", subPhone: "Only your name and age are needed. The rest is up to you." },
-  2: { eyebrow: () => "STEP 2 OF 3", title: "What are you into?", sub: "Pick what you are curious about. You can change it any time.", subPhone: "Pick what you are curious about. You can change it any time." },
-  3: { eyebrow: () => "STEP 3 OF 3", title: "Anything about your background?", sub: "This is optional and you can skip it. It helps the team make sure the village reaches everyone.", subPhone: "Optional. You can skip it." },
+  2: { eyebrow: () => "STEP 2 OF 3", title: "Tell us a little about your journey", sub: "Everyone's journey is different. Help us understand where you are so we can connect you with relevant people, guidance and opportunities.", subPhone: "Everyone's journey is different. This helps us connect you with the right people." },
+  3: { eyebrow: () => "STEP 3 OF 3", title: "How can the Village Circle help you today?", sub: "Mentorship, a challenge you are working through, or the connections and opportunities you are looking for. Pick any that apply.", subPhone: "Pick any that apply. You can change it later." },
 };
 
 /** M12 / M12-D profile builder, one step at a time. */
 export function OnboardingStep({ step, data }: { step: 1 | 2 | 3; data: OnboardingData }) {
   const [state, action] = useFormState<ActionState, FormData>(onboardingAction, {});
   const [cohort, setCohort] = useState(data.cohort ?? "");
-  const [interests, setInterests] = useState(data.interests);
-  const [goal, setGoal] = useState(data.goal ?? "");
+  const [support, setSupport] = useState(data.support);
   const stage = STAGES.find(([v]) => v === cohort)?.[1].replace(/ \(.*\)$/, "");
   const h = HEAD[step]!;
   const lock = <Icon name="lock" size={18} />;
@@ -35,7 +36,7 @@ export function OnboardingStep({ step, data }: { step: 1 | 2 | 3; data: Onboardi
     <div className="flex flex-col gap-11 lg:flex-row lg:items-start">
       <form id="onboarding-form" action={action} className="flex min-w-0 flex-1 flex-col gap-3.5 lg:gap-5" noValidate>
         <input type="hidden" name="step" value={step} />
-        <StepBars steps={[["1. Where", "1. Where you are"], ["2. Likes", "2. What you like"], ["3. Background", "3. Background"]].map(([p, d]) => <><span className="lg:hidden">{p}</span><span className="max-lg:hidden">{d}</span></>)} current={step - 1} />
+        <StepBars steps={[["1. Where", "1. Where you are"], ["2. Journey", "2. Your journey"], ["3. Support", "3. How we can help"]].map(([p, d]) => <><span className="lg:hidden">{p}</span><span className="max-lg:hidden">{d}</span></>)} current={step - 1} />
         <div className="flex flex-col gap-2 lg:mt-1.5">
           <p className="text-[13px] font-extrabold tracking-[.04em] text-clay">{step === 1 ? <><span className="lg:hidden">WELCOME, {data.first.toUpperCase()}</span><span className="max-lg:hidden">{h.eyebrow(data.first)}</span></> : <span className="max-lg:hidden">{h.eyebrow(data.first)}</span>}</p>
           <h1 className="font-display text-[32px] font-extrabold leading-[1.05] tracking-[-.01em] lg:text-[42px] lg:leading-[1.04] lg:tracking-[-.02em]">{h.title}</h1>
@@ -55,22 +56,19 @@ export function OnboardingStep({ step, data }: { step: 1 | 2 | 3; data: Onboardi
           )}
           {step === 2 && (
             <>
-              <FieldWrap label="What are you curious about?" hint={`Pick at least 1 and up to 5. ${interests.length} chosen.`}>
-                <ChipPicker name="interests" options={INTERESTS} defaultValue={data.interests} max={5} onChange={setInterests} />
+              <FieldWrap label={<>Which of these best describes your current situation?<span className="mt-0.5 block font-normal text-stone">Select all that apply. This is optional.</span></>}>
+                <CheckList name="journey" options={JOURNEY_OPTIONS} defaultValue={data.journey} label="Your current situation" />
               </FieldWrap>
-              {state.field === "interests" && <FieldError>{state.error}</FieldError>}
-              <FieldWrap label="A goal you have (optional)" htmlFor="o-goal">
-                <SelectField id="o-goal" name="goal" options={opts(GOALS)} value={goal} onChange={setGoal} placeholder="Choose one" sayMore={{ name: "goalMore", show: "always", defaultValue: data.goalMore, placeholder: "Say more (optional), for example the course you have in mind" }} />
+              <FieldWrap label={<>Anything else you would like us to know?<span className="mt-0.5 block font-normal text-stone">Share anything that could help us better support your journey (optional). Only the team reads this.</span></>} htmlFor="o-note">
+                <textarea id="o-note" name="journeyNote" rows={3} maxLength={JOURNEY_NOTE_MAX} defaultValue={data.journeyNote ?? ""} aria-invalid={state.field === "journeyNote" || undefined} className={areaClass} />
               </FieldWrap>
+              {state.field === "journeyNote" && <FieldError>{state.error}</FieldError>}
             </>
           )}
           {step === 3 && (
             <>
-              <FieldWrap label="Community background (optional)" htmlFor="o-bg" hint="Pick any that apply.">
-                <MultiSelectField id="o-bg" name="background" options={opts(BACKGROUNDS)} exclusive={BACKGROUND_EXCLUSIVE} defaultValue={data.background} placeholder="Choose any that apply" sayMore={{ name: "backgroundMore", defaultValue: data.backgroundMore }} />
-              </FieldWrap>
-              <div className="flex items-start gap-2.5 rounded-field bg-mint px-3.5 py-3 text-[13.5px] leading-[1.45] text-mint-ink">{lock}<p>Used only for anonymous counts, so the team can see who the village is reaching. It is never shown on your profile or to mentors.</p></div>
-              <FieldWrap label="Languages you speak (optional)"><ChipPicker name="languages" options={LANGUAGES} defaultValue={data.languages} /></FieldWrap>
+              <SupportPicker defaultValue={data.support} onChange={setSupport} />
+              <p className="text-caption text-stone">Optional. You can say more when you send an Ask.</p>
             </>
           )}
         </div>
@@ -92,11 +90,10 @@ export function OnboardingStep({ step, data }: { step: 1 | 2 | 3; data: Onboardi
             <div><p className="font-display text-[22px] font-extrabold">{data.first}</p><p className="text-[13.5px] text-stone">{[data.band, stage].filter(Boolean).join(" · ")}</p></div>
           </div>
           <div className="mt-4 flex flex-wrap gap-1.5">
-            {interests.length ? interests.map((i) => <span key={i} className="dc-pill bg-mint text-[13px] text-mint-ink">{i}</span>) : <span className="text-[13.5px] text-stone">Interests will show up here</span>}
+            {support.length ? support.map((i) => <span key={i} className="dc-pill bg-mint text-[13px] text-mint-ink">{i}</span>) : <span className="text-[13.5px] text-stone">What you would like help with shows up here</span>}
           </div>
-          {goal && <p className="mt-3 text-[14px] text-bark"><b>Goal:</b> {goal}</p>}
         </div>
-        <div className="flex gap-3 rounded-[20px] bg-butter px-[18px] py-4 text-[14.5px] leading-[1.45] text-butter-ink"><Icon name="eye" size={24} /><p>Mentors only ever see your first name, age band, stage, interests and goal.</p></div>
+        <div className="flex gap-3 rounded-[20px] bg-butter px-[18px] py-4 text-[14.5px] leading-[1.45] text-butter-ink"><Icon name="eye" size={24} /><p>Mentors only ever see your first name, age band, stage and what you would like help with. Your journey and anything you tell us stay with the team.</p></div>
       </aside>
     </div>
   );

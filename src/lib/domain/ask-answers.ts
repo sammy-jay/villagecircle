@@ -3,9 +3,11 @@ import { detectContactDetails } from "./contact-detect";
 
 /** What a participant writes in the wizard (D2 / D12). */
 export const askAnswersSchema = z.object({
-  q1: z.string().max(1500).default(""), // what do you most want to understand or decide
-  q2: z.string().max(1500).default(""), // where are you right now
-  q3: z.string().max(1500).default(""), // what would help most
+  q1: z.string().max(1500).default(""), // what would you like guidance on
+  q2: z.string().max(1500).default(""), // your journey so far
+  q3: z.string().max(1500).default(""), // what kind of support would make a difference
+  q4: z.string().max(1500).default(""), // anything else we should know (optional, not scored)
+  areas: z.array(z.string().max(80)).max(20).default([]), // lib/domain/ask-areas.ts, optional
   sessionLength: z.union([z.literal(30), z.literal(60)]).default(60),
   preferredMentorName: z.string().max(80).optional(),
   timeBound: z.boolean().default(false),
@@ -21,11 +23,14 @@ export const askAnswersSchema = z.object({
 export type AskAnswers = z.infer<typeof askAnswersSchema>;
 export const parseAnswers = (v: unknown): AskAnswers => askAnswersSchema.parse(v && typeof v === "object" ? v : {});
 
+/** The three scored prompts. Written for everyone: young adults, working professionals, founders, career changers. */
 export const PROMPTS = [
-  { key: "q1", label: "1. What do you most want to understand or decide?", hint: "", short: "What I most want to understand", nudge: "A little more please: what is the main thing you want to understand or decide?" },
-  { key: "q2", label: "2. Where are you right now?", hint: "Grade, interests, what you've already tried.", short: "Where I am right now", nudge: "A little more please: where are you now, and what have you tried?" },
-  { key: "q3", label: "3. What would help most?", hint: "The kind of person or advice that would make a difference.", short: "What would help most", nudge: "A little more please: what would you want to walk away knowing?" },
+  { key: "q1", label: "1. What would you like guidance on?", hint: "Tell us about a question, challenge or decision you are facing.", example: "E.g. I'm considering a career change but I'm unsure how to get started.", short: "What I would like guidance on", nudge: "A little more please: what question, challenge or decision are you facing?" },
+  { key: "q2", label: "2. Tell us a little about your journey.", hint: "Share your current situation, background or what you have tried so far.", example: "E.g. I've worked in healthcare for several years and recently completed an MBA.", short: "My journey so far", nudge: "A little more please: where are you now, and what have you tried?" },
+  { key: "q3", label: "3. What kind of support would make a difference?", hint: "Think about what you would like to gain from a conversation with a mentor.", example: "E.g. I'd love to speak with someone who has successfully transitioned into a different industry.", short: "Support that would make a difference", nudge: "A little more please: what would you like to gain from the conversation?" },
 ] as const;
+/** The fourth question: optional, so it never counts towards completeness. */
+export const EXTRA_PROMPT = { key: "q4", label: "4. Is there anything else we should know?", hint: "Optional", example: "Any additional information that might help us understand your needs.", short: "Anything else" } as const;
 
 /** A prompt counts once it has a few honest sentences (at least 5 words and 25 characters). */
 export const promptDone = (s: string) => s.trim().length >= 25 && s.trim().split(/\s+/).length >= 5;
@@ -50,7 +55,7 @@ export function screenText(text: string): ContentFlag[] {
   for (const [f, re] of RX) if (re.test(text)) out.add(f);
   return [...out];
 }
-export const askText = (a: AskAnswers) => `${a.q1}\n${a.q2}\n${a.q3}`;
+export const askText = (a: AskAnswers) => [a.q1, a.q2, a.q3, a.q4].filter(Boolean).join("\n");
 export const ASK_FLAG_LABEL: Record<ContentFlag, string> = {
   CONTACT_DETAILS: "Contact details in the text", LICENSED_ADVICE: "Needs a licensed professional", SAFEGUARDING: "Safeguarding concern", CRISIS: "Crisis referral", SOLICITATION: "Solicitation",
 };

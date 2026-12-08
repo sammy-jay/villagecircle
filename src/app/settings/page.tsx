@@ -58,7 +58,7 @@ export default async function Settings() {
       </Card>
       {prof && (
         <Section title="About you">
-          <Row href="/settings/profile" icon="user" tone="mint" title="My profile and privacy" sub={[stage, prof.region, prof.interests.slice(0, 2).join(", ")].filter(Boolean).join(" · ") || "Choose what mentors see about you"} />
+          <Row href="/settings/profile" icon="user" tone="mint" title="My profile and privacy" sub={[stage, prof.region, prof.support.slice(0, 2).join(", ")].filter(Boolean).join(" · ") || "Choose what mentors see about you"} />
         </Section>
       )}
       <Section title="Notifications">

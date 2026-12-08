@@ -71,7 +71,7 @@ export default async function Approval({ params }: { params: { askId: string } }
       <Step n={1} title="Authorize the Ask" state={askDone ? "done" : "now"} active={!askDone}>
         {askDone && v.authorizedAt && <p className="-mt-1.5 mb-3 text-[13px] text-stone">Done {day(v.authorizedAt)}</p>}
         <blockquote className="rounded-[18px] bg-sand px-4 py-3.5 text-[15.5px] leading-normal">&ldquo;{v.answers.q1}&rdquo;</blockquote>
-        {(v.answers.q2 || v.answers.q3) && <p className="mt-2.5 text-[14px] leading-normal text-bark">{[v.answers.q2, v.answers.q3].filter(Boolean).join(" ")}</p>}
+        {(v.answers.q2 || v.answers.q3 || v.answers.q4) && <p className="mt-2.5 text-[14px] leading-normal text-bark">{[v.answers.q2, v.answers.q3, v.answers.q4].filter(Boolean).join(" ")}</p>}
         <p className="mt-2.5 text-[13.5px] leading-normal text-stone">You see {f}&apos;s full words. Mentors only see a short summary prepared by our team.</p>
         {!askDone && <div className="mt-3.5"><AskDecision askId={v.askId} first={f} /></div>}
       </Step>
