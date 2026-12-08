@@ -59,8 +59,92 @@ export function scrubOthers<T>(value: T, allowKeys: string[] = []): T {
 export function toCsv(rows: Record<string, unknown>[]): string {
   if (!rows.length) return "";
   const cols = Array.from(new Set(rows.flatMap((r) => Object.keys(r))));
-  const cell = (v: unknown) => { const s = v == null ? "" : v instanceof Date ? v.toISOString() : typeof v === "object" ? JSON.stringify(v) : String(v); return /[",\n]/.test(s) || /^[=+\-@]/.test(s) ? `"${(/^[=+\-@]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"` : s; };
+  const cell = (v: unknown) => {
+    let s = v == null ? "" : v instanceof Date ? v.toISOString() : typeof v === "object" ? JSON.stringify(v) : String(v);
+    if (/^[\t\r ]*[=+\-@]/.test(s)) s = `'${s}`;
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
   return [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n");
+}
+
+const EXPORT_SECTIONS: Record<string, string> = {
+  exportedAt: "Export information",
+  savedResources: "Saved resources",
+  thanksWritten: "Thanks you wrote",
+  mentoringConversations: "Mentoring conversations",
+};
+
+const EXPORT_RECORDS: Record<string, string> = {
+  asks: "Ask",
+  authorizations: "Authorization",
+  attestations: "Attestation",
+  consents: "Consent",
+  conversations: "Conversation",
+  goals: "Goal",
+  mentoringConversations: "Mentoring conversation",
+  notifications: "Notification",
+  savedResources: "Saved resource",
+  thanksWritten: "Thanks note",
+};
+
+function exportLabel(value: string): string {
+  const spaced = value
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .trim();
+  return spaced ? spaced[0].toUpperCase() + spaced.slice(1) : spaced;
+}
+
+function exportValue(value: unknown): string {
+  if (value == null) return "";
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "string" && /^[A-Z][A-Z0-9_]*$/.test(value)) {
+    return value.toLowerCase().replace(/(^|_)([a-z])/g, (_, boundary: string, letter: string) => `${boundary ? " " : ""}${letter.toUpperCase()}`);
+  }
+  return String(value);
+}
+
+export function exportToCsv(data: Record<string, unknown>): string {
+  const rows: { Section: string; Record: string; Field: string; Value: string }[] = [];
+  const add = (section: string, record: string, field: string, value: unknown) => {
+    rows.push({ Section: section, Record: record, Field: field, Value: exportValue(value) });
+  };
+
+  const visit = (value: unknown, section: string, record: string, field: string): void => {
+    if (value == null || value instanceof Date || typeof value !== "object") {
+      add(section, record, field, value);
+      return;
+    }
+    if (Array.isArray(value)) {
+      if (value.every((item) => item == null || item instanceof Date || typeof item !== "object")) {
+        add(section, record, field, value.map(exportValue).filter(Boolean).join("; "));
+        return;
+      }
+      const base = EXPORT_RECORDS[section] ?? exportLabel(section).replace(/s$/, "");
+      value.forEach((item, index) => {
+        const descriptor = item && typeof item === "object" && !Array.isArray(item)
+          ? ["topic", "kind", "title"].map((key) => (item as Record<string, unknown>)[key]).find((part) => typeof part === "string")
+          : undefined;
+        const itemRecord = `${base} ${index + 1}${descriptor ? ` — ${exportValue(descriptor)}` : ""}`;
+        visit(item, section, itemRecord, "");
+      });
+      return;
+    }
+    for (const [key, nested] of Object.entries(value)) {
+      const nextField = field ? `${field} — ${exportLabel(key)}` : exportLabel(key);
+      visit(nested, section, record, nextField);
+    }
+  };
+
+  for (const [key, value] of Object.entries(data)) {
+    const section = EXPORT_SECTIONS[key] ?? exportLabel(key);
+    if (key === "exportedAt") add(section, "Export", "Exported at", value);
+    else visit(value, section, exportLabel(key), "");
+  }
+
+  return `\uFEFF${toCsv(rows)}`;
 }
 
 /** Mentor annual re-affirmation. Lapsing pauses the mentor; open conversations are kept. */
