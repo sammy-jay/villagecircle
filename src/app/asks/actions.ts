@@ -166,7 +166,10 @@ export async function afterAction(_: AskFormState, fd: FormData): Promise<AskFor
   const r = await submitThanks(id, askId, { body: str(fd, "body"), share: fd.get("share") === "on", helped, tags: fd.getAll("tag").map(String) });
   if (!r.ok) return { error: r.error };
   const steps = fd.getAll("step").map(String).map((s) => s.trim()).filter(Boolean);
-  for (const s of steps) await createGoal(id, { statement: s.slice(0, 200), askId });
+  if (steps.length) { // one goal for the conversation, with the ticked next steps as its checklist
+    const own = await getOwnAsk(id, askId);
+    await createGoal(id, { statement: `Next steps from my ${(own?.ask.topic ?? "mentor").toLowerCase()} conversation`.slice(0, 120), askId, tasks: steps });
+  }
   revalidatePath("/goals"); revalidatePath(`/asks/${askId}`);
   redirect(fd.get("next") === "thanks" ? `/asks/${askId}?thanked=1` : `/asks/${askId}/after?sent=1`);
 }

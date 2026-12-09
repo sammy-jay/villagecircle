@@ -5,7 +5,7 @@ import { notify, notifySafeguarding } from "./notify";
 import { sendEmail } from "./integrations/email";
 import { esc } from "./account";
 import { createInvite } from "./guardian";
-import { buildExport } from "./safety-user";
+import { buildExport, exportCsvFor } from "./safety-user";
 import { isMinor, ageOn } from "./domain/age";
 import {
   actionLabel, actorLabel, auditCsv, auditWhere, AUDIT_PAGE, addMonth, canDeleteNow, dataPersonLabel, dataRequestStatus, diffSummary, fmtStamp, helpFromLabel, isSafeguardingLead, looksLikeSafeguarding, REPLY_MIN,
@@ -99,7 +99,7 @@ export async function handleDataRequest(actor: Actor, key: string, action: "CONF
     if (p.kind === "gdr" && d.request === "Export" && d.userId) { // send the young person's copy to the guardian only
       const g = await db.guardianDataRequest.findUnique({ where: { id: p.id } }); const gu = g ? await db.guardian.findUnique({ where: { id: g.guardianId } }) : null;
       const data = await buildExport(d.userId);
-      if (gu && data) await notify(gu.userId, "data.export", "A copy of the data you asked for", "The file is attached.", { link: "/guardian", attachments: [{ filename: "village-circle-export.json", content: JSON.stringify(data, null, 2) }] });
+      if (gu && data) await notify(gu.userId, "data.export", "A copy of the data you asked for", "The file is attached.", { link: "/guardian", attachments: [{ filename: "village-circle-export.csv", content: exportCsvFor(data) }] });
     }
     await setState("DONE");
     await audit(actor.id, "data.request.complete", "DataRequest", key.slice(4), null, { key });

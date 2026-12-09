@@ -625,14 +625,27 @@ model AskMessage {
   @@index([askId, createdAt])
 }
 
+/// One checklist item of a SMART goal (lib/domain/goals.ts). Stored inside the goal.
+type GoalTask {
+  id   String
+  text String
+  done Boolean   @default(false)
+  due  DateTime?
+}
+
 model Goal {
   id            String       @id @default(auto()) @map("_id") @db.ObjectId
   participantId String       @db.ObjectId
-  statement     String
-  targetDate    DateTime?
+  statement     String // the goal title
+  targetDate    DateTime? // the T in SMART
   linkedAskIds  String[]     @db.ObjectId
-  progress      GoalProgress @default(NOT_STARTED)
+  progress      GoalProgress @default(NOT_STARTED) // follows the tasks once there are any
   createdAt     DateTime     @default(now())
+  specific      String?
+  measurable    String?
+  achievable    String?
+  relevant      String?
+  tasks         GoalTask[]
 
   participant ParticipantProfile @relation(fields: [participantId], references: [id], onDelete: Cascade)
 }

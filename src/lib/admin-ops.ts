@@ -75,12 +75,15 @@ export async function saveBroadcastDraft(actorId: string, i: BroadcastInput): Pr
   return { ok: true, id: b.id };
 }
 
+/** Announcements have no page of their own: they open in Notifications under Messages, where the whole text shows. */
+const ANNOUNCEMENTS = "/notifications?f=messages";
+
 async function deliver(broadcastId: string, actorId: string): Promise<number> {
   const b = await db.broadcast.findUnique({ where: { id: broadcastId } }); if (!b) return 0;
   const claim = await db.broadcast.updateMany({ where: { id: broadcastId, status: { not: "SENT" } }, data: { status: "SENT", sentAt: new Date() } });
   if (claim.count === 0) return 0; // already sent: never send twice
   const users = await db.user.findMany({ where: activeWhere(b.audience as Audience), select: { id: true } });
-  for (const u of users) await notify(u.id, "broadcast.announcement", b.subject, b.body, { link: "/", dedupeKey: `broadcast:${b.id}:${u.id}` });
+  for (const u of users) await notify(u.id, "broadcast.announcement", b.subject, b.body, { link: ANNOUNCEMENTS, dedupeKey: `broadcast:${b.id}:${u.id}` });
   await db.broadcast.update({ where: { id: b.id }, data: { recipientCount: users.length } });
   await audit(actorId, "broadcast.send", "Broadcast", b.id, null, { audience: b.audience, subject: b.subject, recipients: users.length });
   return users.length;

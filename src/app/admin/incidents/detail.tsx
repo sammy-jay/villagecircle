@@ -4,7 +4,7 @@ import { Select } from "@/components/dc/client";
 import { KV, Note, Panel, Pill, day } from "@/components/app/admin-kit";
 import { ActionForm, Submit } from "@/components/app/action-form";
 import type { incidentDetail } from "@/lib/admin-incidents";
-import { INCIDENT_OUTCOMES, INCIDENT_STATE_LABEL, SEVERITY_LABEL } from "@/lib/domain/admin-safety-1";
+import { INCIDENT_OUTCOMES, INCIDENT_STATE_LABEL, SEVERITY_LABEL, splitConcern } from "@/lib/domain/admin-safety-1";
 import { incidentMoveAction, incidentResolveAction, incidentRestoreAction } from "../safety-actions";
 
 type I = NonNullable<Awaited<ReturnType<typeof incidentDetail>>>;
@@ -25,7 +25,16 @@ export function IncidentDetail({ i, canAct }: { i: I; canAct: boolean }) {
         <>
           <Panel>
             <h3 className="font-display text-[20px] font-extrabold">What happened</h3>
-            {"description" in i && i.description && <p className="mt-2 rounded-[16px] bg-sand px-4 py-3 text-[15px] leading-normal">Reported by {i.reporterRole}: {i.description}</p>}
+            {"description" in i && i.description && (() => {
+              const c = splitConcern(i.description);
+              return (
+                <div className="mt-2 flex flex-col gap-3 rounded-[16px] bg-sand px-4 py-3.5 text-[15px] leading-normal">
+                  <p className="text-[13px] font-bold text-bark">Reported by {i.reporterRole}</p>
+                  {c.picked && <div><p className="text-[12px] font-extrabold tracking-[.05em] text-stone">WHAT THEY PICKED</p><p className="mt-1"><span className="inline-block rounded-full bg-card px-3 py-1 text-[14px] font-semibold">{c.picked}</span></p></div>}
+                  {c.words && <div><p className="text-[12px] font-extrabold tracking-[.05em] text-stone">IN THEIR WORDS</p><p className="mt-1 whitespace-pre-line">{c.words}</p></div>}
+                </div>
+              );
+            })()}
             <ol className="mt-3 flex flex-col">
               {i.timeline.map((e, n) => (
                 <li key={e.id} className="relative flex gap-3 pb-3.5 last:pb-0">

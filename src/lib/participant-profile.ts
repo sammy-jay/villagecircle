@@ -7,8 +7,12 @@ import { checkJourneyNote, cleanJourney } from "./domain/participant-journey";
 import { cleanSupport } from "./domain/participant-support";
 import type { R } from "./asks";
 
-/** N07: which profile parts a mentor may see. The first name is always shown; last name, school or workplace, contact details, journey and note never are. */
-export const SHOW_KEYS = ["ageBand", "stage", "support", "goal", "state"] as const;
+/**
+ * N07: which profile parts a mentor may see. The first name and age band are always shown and cannot be switched off:
+ * mentors must know when they are speaking with someone under 18. Last name, school or workplace, contact details,
+ * journey and note never are.
+ */
+export const SHOW_KEYS = ["stage", "support", "goal", "state"] as const;
 export type ShowKey = (typeof SHOW_KEYS)[number];
 const showKey = (userId: string) => `profile-show:${userId}`;
 

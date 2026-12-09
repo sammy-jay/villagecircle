@@ -10,7 +10,7 @@ import { acceptCodeOfConduct, requestMinorsClearance, setMinorsOptIn, startEnhan
 import { discloseChange, reaffirm } from "@/lib/reaffirm";
 import { raiseOneHour, saveAvailability, saveResourceDraft, submitResource, type Draft } from "@/lib/insight";
 import { completeConversation, joinCall, mentorChangeTime } from "@/lib/connections";
-import { proposeTalk, setMentorListed, volunteerForEvent } from "@/lib/village";
+import { proposeTalk, setMentorListed, volunteerForEvent, withdrawVolunteer } from "@/lib/village";
 
 export type MState = { ok?: boolean; error?: string; field?: string; [k: string]: unknown };
 const uid = async () => (await getSession())?.user?.id || redirect("/login?next=/mentor");
@@ -241,6 +241,12 @@ export async function resourceAction(_: MState, fd: FormData): Promise<MState> {
 /* ───── D26 volunteer ───── */
 export async function volunteerAction(_: MState, fd: FormData): Promise<MState> {
   const r = await volunteerForEvent(await uid(), str(fd, "eventId"), str(fd, "role"));
+  if (!r.ok) return { error: r.error };
+  revalidatePath("/mentor/volunteer");
+  return { ok: true };
+}
+export async function withdrawVolunteerAction(_: MState, fd: FormData): Promise<MState> {
+  const r = await withdrawVolunteer(await uid(), str(fd, "eventId"), str(fd, "role"));
   if (!r.ok) return { error: r.error };
   revalidatePath("/mentor/volunteer");
   return { ok: true };

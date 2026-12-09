@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { answerCheckIn, createGoal, deleteGoal, setGoalProgress, toggleStep } from "@/lib/insight";
+import { addTask, answerCheckIn, createGoal, deleteGoal, deleteTask, setGoalProgress, toggleStep, updateGoal, updateTask } from "@/lib/insight";
 import { saveProfile, SHOW_KEYS } from "@/lib/participant-profile";
 import { setPref, PREF_KEYS, type PrefKey } from "@/lib/notifications";
 import { createHelpRequest } from "@/lib/admin-data";
@@ -13,14 +13,36 @@ export type SelfState = { ok?: boolean; error?: string; field?: string; [k: stri
 const uid = async () => (await getSession())?.user?.id || redirect("/login");
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 
-/* ───── D17 / P06 goals ───── */
-export async function addGoalAction(_: SelfState, fd: FormData): Promise<SelfState> {
-  const statement = str(fd, "statement");
-  if (statement.length < 3) return { error: "Write your goal in a few words.", field: "statement" };
-  const r = await createGoal(await uid(), { statement: statement.slice(0, 200), targetDate: str(fd, "targetDate") || undefined });
+/* ───── D17 / P06 SMART goals ───── */
+const smartOf = (fd: FormData) => ({ statement: str(fd, "statement"), targetDate: str(fd, "targetDate") || undefined, specific: str(fd, "specific"), measurable: str(fd, "measurable"), achievable: str(fd, "achievable"), relevant: str(fd, "relevant") });
+/** Create or edit a goal (`id` set). Creating also takes the action items typed in the panel. */
+export async function saveGoalAction(_: SelfState, fd: FormData): Promise<SelfState> {
+  const me = await uid(); const id = str(fd, "id");
+  if (str(fd, "statement").length < 3) return { error: "Give your goal a short title.", field: "statement" };
+  const r = id ? await updateGoal(me, id, smartOf(fd)) : await createGoal(me, { ...smartOf(fd), tasks: fd.getAll("task").map(String) });
+  if (!r.ok) return { error: r.error };
+  revalidatePath("/goals");
+  redirect("/goals");
+}
+export async function addTaskAction(_: SelfState, fd: FormData): Promise<SelfState> {
+  const r = await addTask(await uid(), str(fd, "goalId"), str(fd, "text"), str(fd, "due") || undefined);
   if (!r.ok) return { error: r.error };
   revalidatePath("/goals");
   return { ok: true, n: Date.now() };
+}
+export async function taskDoneAction(fd: FormData) {
+  await updateTask(await uid(), str(fd, "goalId"), str(fd, "taskId"), { done: fd.get("done") === "1" });
+  revalidatePath("/goals");
+}
+export async function editTaskAction(_: SelfState, fd: FormData): Promise<SelfState> {
+  const r = await updateTask(await uid(), str(fd, "goalId"), str(fd, "taskId"), { text: str(fd, "text"), due: str(fd, "due") });
+  if (!r.ok) return { error: r.error };
+  revalidatePath("/goals");
+  return { ok: true, n: Date.now() };
+}
+export async function deleteTaskAction(fd: FormData) {
+  await deleteTask(await uid(), str(fd, "goalId"), str(fd, "taskId"));
+  revalidatePath("/goals");
 }
 export async function goalProgressAction(fd: FormData) {
   await setGoalProgress(await uid(), str(fd, "id"), str(fd, "progress"));

@@ -25,8 +25,7 @@ export function ProfileForm({ p, minor }: { p: P; minor: boolean }) {
   const [goal, setGoal] = useState(p.goal);
   const stage = STAGES.find(([v]) => v === cohort)?.[1];
   const sw: [string, string, string][] = [
-    ["ageBand", "Show my age band", `Mentors see "${p.band}", never your exact age`],
-    ["stage", "Show my stage", stage ?? "Not set"],
+    ["stage", "Show where I am right now", stage ?? "Not set"],
     ["support", "Show what I would like help with", support.length ? support.slice(0, 3).join(", ") : "Not set"],
     ["goal", "Show my goal", goal ? `"${goal}"` : "Not set"],
     ["state", "Show my state", region ? `${region}. Your town and school are never shown` : "Not set"],
@@ -34,7 +33,7 @@ export function ProfileForm({ p, minor }: { p: P; minor: boolean }) {
   const preview = (
     <section className="flex flex-col gap-3 rounded-card bg-butter p-5 text-butter-ink">
       <p className="text-[12px] font-extrabold tracking-[.05em] opacity-80">HOW MENTORS SEE YOU</p>
-      <div className="flex items-center gap-3"><span className="flex size-12 items-center justify-center rounded-full bg-card font-display text-[17px] font-bold">{p.first.charAt(0)}</span><div><p className="text-[17px] font-bold">{p.first}</p><p className="text-[13px]">{[show.ageBand && `Age ${p.band}`, show.stage && stage].filter(Boolean).join(" · ") || "No details shown"}</p></div></div>
+      <div className="flex items-center gap-3"><span className="flex size-12 items-center justify-center rounded-full bg-card font-display text-[17px] font-bold">{p.first.charAt(0)}</span><div><p className="text-[17px] font-bold">{p.first}</p><p className="text-[13px]">{[`Age ${p.band}`, show.stage && stage].filter(Boolean).join(" · ")}</p></div></div>
       {show.goal && goal && <div><p className="text-[11.5px] font-extrabold tracking-[.05em] opacity-80">GOAL</p><p className="text-[14.5px] font-semibold">{goal}</p></div>}
       {show.support && support.length > 0 && <div><p className="text-[11.5px] font-extrabold tracking-[.05em] opacity-80">LOOKING FOR HELP WITH</p><div className="mt-1 flex flex-wrap gap-1.5">{support.map((i) => <span key={i} className="rounded-full bg-card px-3 py-1 text-[12.5px] font-semibold text-ink">{i}</span>)}</div></div>}
       <p className="text-[12.5px]">{show.state && region ? region : "State hidden"} · Never shown to mentors: last name, school or workplace, contact details, your journey.</p>
@@ -65,7 +64,11 @@ export function ProfileForm({ p, minor }: { p: P; minor: boolean }) {
       <section className="flex flex-col rounded-card border border-line bg-card px-5 pb-2 pt-5 lg:px-[22px]">
         <h2 className="font-display text-[20px] font-extrabold leading-[1.12] tracking-[-.01em]">What mentors can see</h2>
         <p className="mt-1 text-[14px] text-bark">Switch off anything you would rather keep to yourself. The preview updates as you go.</p>
-        {sw.map(([k, l, s]) => <Toggle key={k} name={`show_${k}`} label={l} sub={s} checked={show[k]} onChange={(v) => setShow({ ...show, [k]: v })} className="border-t border-line first-of-type:border-t-0" />)}
+        <div className="flex items-center gap-4 py-3.5">
+          <div className="min-w-0 flex-1"><p className="text-[16px] font-semibold">Your first name and age band</p><p className="mt-0.5 text-[13.5px] text-stone">Always shown: mentors see "{p.first}, {p.band}", never your exact age or birthday. It is how they know when someone is under 18.</p></div>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-sand px-3 py-1.5 text-[12.5px] font-bold text-bark"><Icon name="lock" size={14} />Always on</span>
+        </div>
+        {sw.map(([k, l, s]) => <Toggle key={k} name={`show_${k}`} label={l} sub={s} checked={show[k]} onChange={(v) => setShow({ ...show, [k]: v })} className="border-t border-line" />)}
       </section>
       <div className="lg:hidden">{preview}</div>
       {minor && <p className="text-[13.5px] text-bark"><b>Your guardian can see this page.</b> The team reads any change to your goal before a mentor sees it.</p>}

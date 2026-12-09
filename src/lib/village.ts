@@ -275,6 +275,15 @@ export async function volunteerForEvent(userId: string, eventId: string, role: s
   await audit(userId, "volunteer.event", "Event", eventId, undefined, { role });
   return { ok: true };
 }
+/** D26: take back a volunteer offer, for example one made by mistake. The place opens for someone else. */
+export async function withdrawVolunteer(userId: string, eventId: string, role: string): Promise<R> {
+  if (!oid(eventId)) return fail("Event not found.");
+  const ev = await db.event.findUnique({ where: { id: eventId }, select: { startsAt: true } });
+  if (!ev || ev.startsAt <= new Date()) return fail("This event has already started.");
+  const gone = await db.volunteerInterest.deleteMany({ where: { userId, kind: "EVENT", eventId, role } });
+  if (gone.count) await audit(userId, "volunteer.event.withdrawn", "Event", eventId, undefined, { role });
+  return { ok: true };
+}
 export async function proposeTalk(userId: string, note: string): Promise<R> {
   const n = scrubText(note).slice(0, 1000); if (n.length < 10) return fail("Tell us a little about the talk you have in mind.");
   await db.volunteerInterest.create({ data: { userId, kind: "TALK", note: n } }); return { ok: true };

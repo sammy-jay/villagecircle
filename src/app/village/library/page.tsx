@@ -18,7 +18,7 @@ export default async function Library({ searchParams }: { searchParams: { q?: st
   const lib = await libraryFor(r.ctx.userId);
   if (!lib) redirect("/login");
   const q = (searchParams.q ?? "").trim().toLowerCase();
-  const topics = [...new Map(lib.cards.filter((c) => c.topicSlug).map((c) => [c.topicSlug, c.topic])).entries()].slice(0, 6);
+  const topics = [...new Map(lib.cards.filter((c) => c.topicSlug).map((c) => [c.topicSlug, c.topic])).entries()]; // every topic that has at least one published item, so new topics appear on their own
   const cards = lib.cards.filter((c) => (!q || `${c.title} ${c.topic} ${c.credit}`.toLowerCase().includes(q)) && (!searchParams.topic || c.topics.includes(searchParams.topic)));
   const [lead, ...rest] = cards;
   const saved = lib.cards.filter((c) => lib.saved.includes(c.id));

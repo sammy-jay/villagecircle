@@ -6,11 +6,15 @@ import { roleIn } from "./connections";
 import { ageOn } from "./domain/age";
 import { firstName, shortName } from "./domain/views";
 import { fmtWhen, fmtDay, fmtTime } from "./domain/scheduling";
-import { parseAnswers } from "./domain/ask-answers";
+import { EXTRA_PROMPT, PROMPTS, parseAnswers } from "./domain/ask-answers";
+import { exportCsv } from "./domain/data-export";
+import { expertiseLabel } from "./domain/expertise";
+import { APP_TZ } from "./domain/scheduling";
+import { STAGES } from "@/components/account/options";
 import { canViewRecording } from "./domain/permissions";
 import { googleCalendarLink } from "./integrations/calendar";
 import {
-  concernPlan, pauseEffect, withdrawalEffect, turning18Plan, anonymisedUser, DELETE_GRACE_DAYS, deleteConfirmed, scrubOthers, toCsv,
+  concernPlan, pauseEffect, withdrawalEffect, turning18Plan, anonymisedUser, DELETE_GRACE_DAYS, deleteConfirmed, scrubOthers,
   ongoingEndsOn, ONGOING_DECISIONS, type ConcernKind, type OngoingDecision,
 } from "./domain/safety-user";
 import type { Role } from "@prisma/client";
@@ -286,20 +290,20 @@ export async function buildExport(userId: string) {
     account: { name: u.name, emailAddress: u.email, phoneNumber: u.phone, dateOfBirth: u.dateOfBirth, roles: u.roles, languages: u.languages, countryOfOrigin: u.countryOfOrigin, countryOfResidence: u.countryOfResidence, createdAt: u.createdAt },
     consents: (await db.consentRecord.findMany({ where: { userId } })).map((c) => ({ kind: c.kind, version: c.version, granted: c.granted, at: c.createdAt })),
     notifications: (await db.notification.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 500 })).map((n) => ({ title: n.title, body: n.body, at: n.createdAt })),
-    savedResources: (await db.savedItem.findMany({ where: { userId } })).map((s) => ({ resourceId: s.resourceId, at: s.createdAt })),
+    savedResources: await savedForExport(userId),
     thanksWritten: (await db.thanks.findMany({ where: { authorId: userId } })).map((t) => ({ body: t.body, at: t.createdAt })),
   };
   if (u.participant) {
     const p = u.participant;
     const asks = await db.ask.findMany({ where: { participantId: p.id }, include: { topic: true, connection: { include: { mentor: { include: { user: true } } } } } });
-    out.profile = { cohort: p.cohort, journey: p.journey, journeyNote: p.journeyNote, support: p.support, interests: p.interests, goals: p.goalsText, visibility: p.visibility, communityBackground: p.communityBackground };
+    out.profile = { stage: STAGES.find(([v]) => v === p.cohort)?.[1] ?? null, journey: p.journey, journeyNote: p.journeyNote, support: p.support, interests: p.interests, goals: p.goalsText, visibility: p.visibility, communityBackground: p.communityBackground };
     out.goals = (await db.goal.findMany({ where: { participantId: p.id } })).map((g) => ({ statement: g.statement, targetDate: g.targetDate, progress: g.progress }));
-    out.asks = asks.map((a) => ({ topic: a.topic.name, state: a.state, answers: a.answers, submittedAt: a.submittedAt, note: a.teamNote }));
+    out.asks = asks.map((a) => ({ topic: a.topic.name, state: a.state, submittedAt: a.submittedAt, answers: readableAnswers(a.answers), note: a.teamNote }));
     out.conversations = asks.filter((a) => a.connection).map((a) => ({ topic: a.topic.name, date: a.connection!.scheduledAt, mentorFirstName: firstName(a.connection!.mentor.user.name), outcome: a.connection!.participantOutcome, nextSteps: a.connection!.nextSteps, recording: "Summary only. Recordings stay with your guardian and the team." }));
   }
   if (u.mentor) {
     const conns = await db.connection.findMany({ where: { mentorId: u.mentor.id }, include: { ask: { include: { topic: true } }, participant: { include: { user: true } } } });
-    out.mentorProfile = { bio: u.mentor.bio, primaryExpertise: u.mentor.primaryExpertise, extraExpertise: u.mentor.extraExpertise, languages: u.mentor.languages, monthlyHours: u.mentor.monthlyHours, linkedinUrl: u.mentor.linkedinUrl };
+    out.mentorProfile = { bio: u.mentor.bio, primaryExpertise: expertiseLabel(u.mentor.primaryExpertise), extraExpertise: u.mentor.extraExpertise.map(expertiseLabel), languages: u.mentor.languages, monthlyHours: u.mentor.monthlyHours, linkedinUrl: u.mentor.linkedinUrl };
     out.mentoringConversations = conns.map((c) => ({ topic: c.ask.topic.name, date: c.scheduledAt, participantFirstName: firstName(c.participant.user.name), minutes: c.durationMinutes, status: c.status }));
     out.attestations = (await db.mentorReaffirmation.findMany({ where: { userId } })).map((r) => ({ version: r.statementVersion, signedAt: r.signedAt }));
   }
@@ -310,13 +314,29 @@ export async function buildExport(userId: string) {
   }
   return scrubOthers(out); // no one else's email, phone or password data can ride along
 }
+const SOON_TEXT: Record<string, string> = { week: "Within a week", month: "Within a month", term: "Within a few months", flexible: "No rush" };
+/** An Ask's answers under the questions the member saw, in the order they saw them. */
+function readableAnswers(raw: unknown): Record<string, unknown> {
+  const a = parseAnswers(raw);
+  return {
+    "Areas you picked": a.areas, [PROMPTS[0].label.slice(3)]: a.q1, [PROMPTS[1].label.slice(3)]: a.q2, [PROMPTS[2].label.slice(3)]: a.q3, [EXTRA_PROMPT.label.slice(3)]: a.q4,
+    "Where you were at the time": a.stage, "How soon": a.soon ? SOON_TEXT[a.soon] : undefined, "Call length": `${a.sessionLength} minutes`, "Preferred mentor type": a.mentorType, "Preferred mentor": a.preferredMentorName,
+  };
+}
+async function savedForExport(userId: string) {
+  const saved = await db.savedItem.findMany({ where: { userId }, orderBy: { createdAt: "desc" } });
+  const titles = new Map((await db.resource.findMany({ where: { id: { in: saved.map((s) => s.resourceId) } }, select: { id: true, title: true } })).map((r) => [r.id, r.title]));
+  return saved.map((s) => ({ title: titles.get(s.resourceId) ?? "An item that is no longer in the Library", at: s.createdAt }));
+}
+/** The export file: one readable spreadsheet (CSV). */
+export const exportCsvFor = (data: Record<string, unknown>) => exportCsv(data, { tz: APP_TZ() });
 export async function requestExport(userId: string): Promise<R<{ id: string }>> {
   const u = await db.user.findUnique({ where: { id: userId }, include: { participant: true } }); if (!u) return fail("Not available.");
   const rec = await db.dataExport.create({ data: { userId, expiresAt: new Date(Date.now() + 7 * 86400_000) } });
   await audit(userId, "data.export.requested", "User", userId);
   if (u.participant && u.dateOfBirth && ageOn(u.dateOfBirth) < 18) {
     const data = await buildExport(userId);
-    for (const g of await guardianUserIds(u.participant.id)) await notify(g, "data.export", `${firstName(u.name)} requested a copy of their data`, "The file is attached for you too.", { link: "/guardian", attachments: [{ filename: "village-circle-export.json", content: JSON.stringify(data, null, 2) }] });
+    for (const g of await guardianUserIds(u.participant.id)) await notify(g, "data.export", `${firstName(u.name)} requested a copy of their data`, "The file is attached for you too.", { link: "/guardian", attachments: [{ filename: "village-circle-export.csv", content: exportCsvFor(data ?? {}) }] });
   }
   return { ok: true, id: rec.id };
 }
@@ -324,16 +344,14 @@ export async function exportStatus(userId: string) {
   const last = await db.dataExport.findFirst({ where: { userId, expiresAt: { gt: new Date() } }, orderBy: { requestedAt: "desc" } });
   if (!last) return null;
   const u = await db.user.findUnique({ where: { id: userId }, select: { roles: true, dateOfBirth: true } });
-  const data = await buildExport(userId); const bytes = Buffer.byteLength(JSON.stringify(data ?? {}));
+  const data = await buildExport(userId); const bytes = Buffer.byteLength(exportCsvFor(data ?? {}));
   return { requestedAt: last.requestedAt, expiresAt: last.expiresAt, bytes, roles: u?.roles ?? [], minor: !!u?.dateOfBirth && ageOn(u.dateOfBirth) < 18 };
 }
-export async function exportFile(userId: string, format: "json" | "csv") {
+export async function exportFile(userId: string) {
   const last = await db.dataExport.findFirst({ where: { userId, expiresAt: { gt: new Date() } } }); if (!last) return null;
   const data = await buildExport(userId); if (!data) return null;
   await audit(userId, "data.export.downloaded", "User", userId);
-  if (format === "json") return { body: JSON.stringify(data, null, 2), type: "application/json", name: "village-circle-export.json" };
-  const rows: Record<string, unknown>[] = Object.entries(data).flatMap(([section, v]) => Array.isArray(v) ? v.map((x) => ({ section, ...(x as object) })) : [{ section, ...(typeof v === "object" && v ? (v as object) : { value: v }) }]);
-  return { body: toCsv(rows), type: "text/csv", name: "village-circle-export.csv" };
+  return { body: exportCsvFor(data), type: "text/csv", name: "village-circle-export.csv" };
 }
 
 // ───────── EX15 Delete my account ─────────

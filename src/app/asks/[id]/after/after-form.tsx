@@ -51,7 +51,7 @@ export function AfterForm({ askId, mentor, steps, thanked, minor }: { askId: str
           <input value={add} onChange={(e) => setAdd(e.target.value)} placeholder="Add a step" aria-label="Add a step" className="h-12 min-w-0 flex-1 rounded-field border-2 border-line bg-card px-3.5 text-[15px] focus:border-ink focus:outline-none" />
           <button type="button" onClick={() => { if (add.trim()) { setExtra([...extra, add.trim()]); setAdd(""); } }} className="dc-btn dc-btn-soft h-12 px-4"><Icon name="plus" size={18} />Add</button>
         </div>
-        <p className="text-[12.5px] text-stone">Ticked steps are saved to My goals.</p>
+        <p className="text-[12.5px] text-stone">Ticked steps become the checklist of a goal in My goals.</p>
       </section>
       {minor && <p className="text-[13.5px] text-bark lg:hidden">Your guardian can see this page. If something went wrong, <Link href={`/report?ask=${askId}`} className="font-bold text-clay underline">tell the team</Link> and we will follow up.</p>}
       {state.error && <p role="alert" className="text-[14.5px] font-semibold text-clay">{state.error}</p>}

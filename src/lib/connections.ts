@@ -107,10 +107,10 @@ export async function schedule(connectionId: string): Promise<R> {
   const room = await createRoom({ name: roomName, startsAt: conn.scheduledAt, durationMinutes: conn.durationMinutes, record: minor }); // BR-07: minors are recorded
   await db.connection.update({ where: { id: conn.id }, data: { status: "CONFIRMED", roomName: room.name } });
   const title = `Village Circle: ${conn.ask.topic.name}`;
-  const send = async (userId: string, who: string) => {
+  const send = async (userId: string, who: string, link: string) => {
     const u = await db.user.findUnique({ where: { id: userId }, select: { email: true } }); if (!u) return;
     const ics = buildIcs({ uid: `${conn.id}@villagecircle`, title, startsAt: conn.scheduledAt!, minutes: conn.durationMinutes, description: `Conversation with ${who}. Join from your dashboard: ${appUrl("/")}`, organizerEmail: "noreply@villagecircle.org" });
-    await notify(userId, "connection.confirmed", "Your conversation is confirmed", `${fmtWhen(conn.scheduledAt!)}. The link opens 10 minutes before. This conversation is recorded when the participant is under 18.`, { link: "/", attachments: [{ filename: "conversation.ics", content: ics }] });
+    await notify(userId, "connection.confirmed", "Your conversation is confirmed", `${fmtWhen(conn.scheduledAt!)}. The link opens 10 minutes before. This conversation is recorded when the participant is under 18.`, { link, attachments: [{ filename: "conversation.ics", content: ics }] });
   };
   // NT2 "Conversation confirmed" goes to the participant (with the calendar file); the in-app note stays as it was.
   {
@@ -120,8 +120,8 @@ export async function schedule(connectionId: string): Promise<R> {
     const { sendTemplated } = await import("./templates");
     await sendTemplated("email.session_confirmed", p.email, { participant_first_name: p.name, mentor_first_name: conn.mentor.user.name, when: fmtWhen(conn.scheduledAt!), topic: conn.ask.topic.name.toLowerCase(), minutes: String(conn.durationMinutes), guardian_sentence: minor && g && conn.guardianAttends ? "Your guardian will attend." : "" }, { link: appUrl(`/asks/${conn.askId}`), attachments: [{ filename: "conversation.ics", content: ics }] });
   }
-  await send(conn.mentor.userId, "a participant");
-  for (const g of await guardiansOf(conn.participantId)) await send(g.userId, shortName(conn.mentor.user.name));
+  await send(conn.mentor.userId, "a participant", `/mentor/conversations/${conn.askId}`);
+  for (const g of await guardiansOf(conn.participantId)) await send(g.userId, shortName(conn.mentor.user.name), `/guardian/asks/${conn.askId}`);
   return { ok: true };
 }
 

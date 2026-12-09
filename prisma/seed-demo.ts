@@ -10,6 +10,7 @@
  */
 import { PrismaClient, type AskState, type Cohort, type Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { randomUUID } from "crypto";
 import { shortName } from "../src/lib/domain/views"; // the same public name the app shows
 import { ensureRoom } from "../src/lib/integrations/video";
 
@@ -507,16 +508,31 @@ async function seed() {
     { askId: a3.id, authorId: R, role: "TEAM", body: "Hi Ava, a mentor who works in health technology has offered times. Your mom will approve the mentor and the time before anything is booked.", createdAt: ago(2) },
   ] });
 
-  // ── Goals ──
-  const goal = async (pid: string, uid: string, statement: string, progress: "NOT_STARTED" | "IN_PROGRESS" | "ACHIEVED", daysAgo: number, target?: Date, asks: string[] = []) => {
-    const g = await db.goal.create({ data: { participantId: pid, statement, progress, targetDate: target, linkedAskIds: asks, createdAt: ago(daysAgo) } });
+  // ── SMART goals: progress follows the tasks ([text, done, due in days]) ──
+  type Smart = { specific?: string; measurable?: string; achievable?: string; relevant?: string };
+  const goal = async (pid: string, uid: string, statement: string, daysAgo: number, target: Date | undefined, asks: string[], smart: Smart, tasks: [string, boolean, number?][]) => {
+    const done = tasks.filter(([, d]) => d).length;
+    const progress = done === 0 ? "NOT_STARTED" : done === tasks.length ? "ACHIEVED" : "IN_PROGRESS";
+    const g = await db.goal.create({ data: { participantId: pid, statement, progress, targetDate: target, linkedAskIds: asks, createdAt: ago(daysAgo), ...smart, tasks: tasks.map(([text, d, due]) => ({ id: randomUUID(), text, done: d, due: due == null ? null : at(due, 12) })) } });
     await db.goalEvent.create({ data: { goalId: g.id, userId: uid, progress, createdAt: ago(daysAgo - 1) } });
   };
-  await goal(jordan.profile.id, jordan.user.id, "Land a software engineering internship for summer 2027", "IN_PROGRESS", 38, at(90, 12), [j1.id, j2.id]);
-  await goal(jordan.profile.id, jordan.user.id, "Rewrite my résumé around two strong projects", "ACHIEVED", 28, undefined, [j1.id]);
-  await goal(jordan.profile.id, jordan.user.id, "Practice ten technical interview questions out loud", "NOT_STARTED", 1, at(30, 12));
-  await goal(ava.profile.id, ava.user.id, "Find a patient-facing volunteer role at the hospital", "IN_PROGRESS", 38, at(45, 12), [a1.id]);
-  await goal(ava.profile.id, ava.user.id, "Sign up for AP Chemistry for senior year", "ACHIEVED", 36);
+  await goal(jordan.profile.id, jordan.user.id, "Go for a mock technical interview", 20, at(24, 12), [j2.id],
+    { specific: "Do one full mock technical interview with a real interviewer.", measurable: "One interview done, with written feedback saved.", achievable: "Free practice sites exist and Marcus offered to help.", relevant: "My first phone screens start in January." },
+    [["Find a mock interview platform (for example Pramp or Interviewing.io)", true], ["Schedule a mock interview", true], ["Complete the mock interview and save the feedback", false, 3]]);
+  await goal(jordan.profile.id, jordan.user.id, "Practice ten technical interview questions out loud", 12, at(24, 12), [],
+    { specific: "Talk through ten common coding questions out loud, as if to an interviewer.", measurable: "Ten questions done, two or three a week.", relevant: "I freeze when I have to explain my thinking." },
+    [["Pick ten questions from an interview guide", true], ["Set a practice schedule of two or three a week", true], ["Complete five practice sessions", false, 5], ["Review and note areas to improve", false]]);
+  await goal(jordan.profile.id, jordan.user.id, "Rewrite my résumé around two strong projects", 28, at(8, 12), [j1.id],
+    { specific: "Lead my résumé with my two best projects.", measurable: "A one-page résumé reviewed by a mentor." },
+    [["Choose the two strongest projects", true], ["Write two results-focused bullet points for each", false, 7], ["Update the projects section", false], ["Ask Marcus to review it", false]]);
+  await goal(jordan.profile.id, jordan.user.id, "Land a software engineering internship for summer 2027", 38, at(82, 12), [j1.id, j2.id],
+    { specific: "A paid software engineering internship for summer 2027.", measurable: "Thirty tailored applications and at least three interviews.", achievable: "Recruiting runs September to February and I have two projects to show.", relevant: "It is the step into the career I want." },
+    [["List 20 companies I would like to work for", true], ["Tailor my résumé for the top ten", false], ["Ask for two referrals", false], ["Send 30 applications", false], ["Track every application in a spreadsheet", false], ["Follow up once on each application", false]]);
+  await goal(ava.profile.id, ava.user.id, "Find a patient-facing volunteer role at the hospital", 38, at(45, 12), [a1.id],
+    { specific: "Move from the gift shop to a role where I help patients.", relevant: "I want to know if medicine is right for me." },
+    [["Ask the volunteer office which roles are open to 16-year-olds", true], ["Fill in the application with Mom", false, 6], ["Do the orientation session", false]]);
+  await goal(ava.profile.id, ava.user.id, "Sign up for AP Chemistry for senior year", 36, undefined, [], { specific: "Get into AP Chemistry next year." },
+    [["Talk to my counselor", true], ["Turn in the course request form", true]]);
 
   // ── Library ──
   const res = [
@@ -578,6 +594,9 @@ async function seed() {
   await note(jordan.user.id, "connection.confirmed", "Your conversation is confirmed", "Résumé review with Marcus. The link opens 10 minutes before.", `/asks/${j2.id}`, 4);
   await note(jordan.user.id, "checkin.due", "One month on: how is it going?", "A quick check-in on your internship conversation with Rachel.", "/goals/check-in", 0.5);
   await note(jordan.user.id, "ask.received", "We got your Ask", "Interview preparation. A person on the team will read it within two business days.", "/asks", 1, true);
+  await note(jordan.user.id, "connection.reminder", "Your call with Marcus is coming up", "Résumé review. The link opens 10 minutes before.", `/asks/${j2.id}`, 0.1);
+  await note(jordan.user.id, "thread.message", "Marcus sent you a message", "Bring the latest version of your résumé and one job posting you like.", `/asks/${j2.id}`, 0.3);
+  await note(jordan.user.id, "conversation.complete", "How did your call with Rachel go?", "Two minutes to note what you learned and pick your next steps.", "/asks", 12, true);
   await note(ava.user.id, "ask.awaiting_guardian", "Sent to your guardian", "Your college guidance Ask is waiting for your mom to approve it.", "/asks", 1);
   await note(ava.user.id, "ask.mentor_found", "A mentor will talk with you", "Your guardian will approve the mentor and the time.", `/asks/${a3.id}`, 2);
   await note(karen.user.id, "ask.approve", "Ava sent a new Ask", "Please read it and approve it before it goes to the team.", "/guardian/approvals", 1);

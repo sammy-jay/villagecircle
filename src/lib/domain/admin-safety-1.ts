@@ -86,7 +86,8 @@ export const ACCOUNT_DELETE_HOLD_DAYS = 30;
 /* ───────── Roles ───────── */
 export const TEAM_ROLES = ["PROGRAM_LEAD", "REVIEWER", "VOLUNTEER_REVIEWER", "SAFEGUARDING_LEAD", "READ_ONLY"] as const;
 export type TeamRole = (typeof TEAM_ROLES)[number];
-export const TEAM_ROLE_LABEL: Record<TeamRole, string> = { PROGRAM_LEAD: "Program lead", REVIEWER: "Reviewer", VOLUNTEER_REVIEWER: "Volunteer reviewer", SAFEGUARDING_LEAD: "Safeguarding lead", READ_ONLY: "Read-only" };
+/** Every team role starts with "Admin" so it is clear they all use the admin console, just with different access. */
+export const TEAM_ROLE_LABEL: Record<TeamRole, string> = { PROGRAM_LEAD: "Admin – Program Lead", REVIEWER: "Admin – Reviewer", VOLUNTEER_REVIEWER: "Admin – Volunteer Reviewer", SAFEGUARDING_LEAD: "Admin – Safeguarding Lead", READ_ONLY: "Admin – Read-only" };
 /** Rows of the A19 matrix. Recordings are never given to any role but the safeguarding lead (NFR-05). */
 export const PERMISSIONS: { label: string; roles: TeamRole[] }[] = [
   { label: "See Ask details", roles: ["PROGRAM_LEAD", "REVIEWER", "VOLUNTEER_REVIEWER", "SAFEGUARDING_LEAD"] },
@@ -201,3 +202,12 @@ export function helpFromLabel(r: { fromName: string | null; fromRole: string; mi
 const SAFE_WORDS = /\b(unsafe|abuse|abused|hurt me|hurting|harm|self.?harm|suicid|grooming|inappropriate|touched|threat|afraid of|scared of)\b/i;
 export const looksLikeSafeguarding = (text: string) => SAFE_WORDS.test(text);
 export const REPLY_MIN = 5;
+
+/**
+ * A concern's text is stored as one string: an optional "Detail: <what they picked>" first line, then their own words.
+ * This splits it so the team can tell the option from the comment.
+ */
+export function splitConcern(description: string): { picked: string | null; words: string } {
+  const m = /^Detail: ([^\n]*)\n?([\s\S]*)$/.exec(description.trim());
+  return m ? { picked: m[1]!.trim() || null, words: m[2]!.trim() } : { picked: null, words: description.trim() };
+}

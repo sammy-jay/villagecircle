@@ -9,6 +9,8 @@ import { listSavedResources } from "./village";
 import { detectContactDetails } from "./domain/contact-detect";
 import { BODY_MAX, checkBody, CONTRIBUTE_TYPES, TEMPLATES } from "./domain/resource-templates";
 import { expertiseLabel } from "./domain/expertise";
+import { randomUUID } from "crypto";
+import { SMART_PARTS, SMART_MAX, TITLE_MAX, TASK_MAX, TASKS_MAX, cleanTaskLines, goalHealth, goalPct, progressFromTasks, smartFilled, type GoalHealth } from "./domain/goals";
 import { APP_TZ, fmtDayShort, fmtWhen, tzLabel } from "./domain/scheduling";
 import { firstName, shortName } from "./domain/views";
 import {
@@ -34,27 +36,89 @@ export async function goalsAndNotes(userId: string) {
     return { askId: c.askId, title: c.ask.topic.name, when: `${dayMonth(c.endedAt ?? c.updatedAt)} with ${shortName(c.mentor.user.name)}`, notes: (c.notes ?? "").trim(), steps: lines.map((t, i) => ({ text: t, done: Array.isArray(done) && done.includes(i) })) };
   });
   const saved = (await listSavedResources(userId)).map((r) => ({ id: r.id, title: r.title, meta: `${r.kind}. Reviewed ${r.reviewed}` }));
-  return {
-    goals: goals.map((g) => ({
-      id: g.id, statement: g.statement, progress: g.progress as string, label: PROGRESS_LABEL[g.progress]!, pct: PROGRESS_PCT[g.progress]!,
-      target: g.targetDate ? (g.targetDate.getUTCFullYear() === now.getUTCFullYear() ? MONTHS[g.targetDate.getUTCMonth()]! : `${MONTHS[g.targetDate.getUTCMonth()]} ${g.targetDate.getUTCFullYear()}`) : null,
+  const list = goals.map((g) => {
+    const tasks = (g.tasks ?? []).map((t) => ({ id: t.id, text: t.text, done: t.done, due: t.due ? fullDay(t.due) : null, dueIso: t.due ? t.due.toISOString().slice(0, 10) : "" }));
+    const pct = tasks.length ? goalPct(tasks) : PROGRESS_PCT[g.progress]!;
+    const health: GoalHealth = goalHealth({ pct, createdAt: g.createdAt, targetDate: g.targetDate }, now);
+    return {
+      id: g.id, statement: g.statement, progress: g.progress as string, label: PROGRESS_LABEL[g.progress]!, pct, health, tasks,
+      done: tasks.filter((t) => t.done).length, smart: { specific: g.specific ?? "", measurable: g.measurable ?? "", achievable: g.achievable ?? "", relevant: g.relevant ?? "" },
+      filled: smartFilled(g), target: g.targetDate ? fullDay(g.targetDate) : null, targetIso: g.targetDate ? g.targetDate.toISOString().slice(0, 10) : "",
       linked: g.linkedAskIds.length,
-    })),
-    notes, saved,
+    };
+  });
+  const active = list.filter((g) => g.health !== "COMPLETED");
+  const summary = {
+    overall: active.length ? Math.round(active.reduce((n, g) => n + g.pct, 0) / active.length) : list.length ? 100 : 0,
+    onTrack: active.filter((g) => g.health === "ON_TRACK").length, attention: active.filter((g) => g.health === "NEEDS_ATTENTION").length, notStarted: active.filter((g) => g.health === "NOT_STARTED").length,
   };
+  /** Next up: the first open task of each active goal, soonest due first. */
+  const nextUp = active.flatMap((g, i) => { const t = g.tasks.find((x) => !x.done); return t ? [{ goalId: g.id, goalNo: i + 1, goal: g.statement, ...t }] : []; })
+    .sort((a, b) => (a.dueIso || "9999").localeCompare(b.dueIso || "9999")).slice(0, 4);
+  return { goals: list, summary, nextUp, notes, saved };
 }
 
-export async function createGoal(userId: string, d: { statement: string; targetDate?: string; askId?: string }): Promise<Res<{ id: string }>> {
+const fullDay = (d: Date) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(d);
+type SmartInput = { statement: string; targetDate?: string; specific?: string; measurable?: string; achievable?: string; relevant?: string };
+function checkSmart(d: SmartInput): Res<{ data: { statement: string; targetDate: Date | null; specific: string | null; measurable: string | null; achievable: string | null; relevant: string | null } }> {
+  const statement = d.statement.trim().replace(/\s+/g, " "); if (statement.length < 3) return fail("Give your goal a short title.");
+  if (statement.length > TITLE_MAX) return fail(`Keep the title under ${TITLE_MAX} characters.`);
+  let targetDate: Date | null = null;
+  if (d.targetDate) { const t = new Date(`${d.targetDate.slice(0, 10)}T00:00:00Z`); if (Number.isNaN(t.getTime())) return fail("Choose a valid date."); targetDate = t; }
+  const part = (k: string) => (((d as Record<string, string | undefined>)[k] ?? "").trim().slice(0, SMART_MAX) || null);
+  return { ok: true, data: { statement, targetDate, specific: part("specific"), measurable: part("measurable"), achievable: part("achievable"), relevant: part("relevant") } };
+}
+export async function createGoal(userId: string, d: SmartInput & { askId?: string; tasks?: string[] }): Promise<Res<{ id: string }>> {
   const p = await participantFor(userId); if (!p) return fail("Not allowed.");
-  const statement = d.statement.trim(); if (statement.length < 3) return fail("Write your goal in a few words.");
-  if (statement.length > 200) return fail("Keep your goal under 200 characters.");
-  let targetDate: Date | undefined;
-  if (d.targetDate) { const t = new Date(d.targetDate); if (Number.isNaN(t.getTime())) return fail("Choose a valid date."); targetDate = t; }
+  const c = checkSmart(d); if (!c.ok) return c;
   const linked: string[] = [];
   if (d.askId && oid(d.askId) && (await db.ask.findFirst({ where: { id: d.askId, participantId: p.profile.id } }))) linked.push(d.askId);
-  const g = await db.goal.create({ data: { participantId: p.profile.id, statement, targetDate, linkedAskIds: linked } });
+  const tasks = cleanTaskLines(d.tasks ?? []).map((text) => ({ id: randomUUID(), text, done: false, due: null }));
+  const g = await db.goal.create({ data: { participantId: p.profile.id, ...c.data, linkedAskIds: linked, tasks } });
   return { ok: true, id: g.id };
 }
+/** Edit the title, SMART answers and target date. Tasks are edited one at a time. */
+export async function updateGoal(userId: string, goalId: string, d: SmartInput): Promise<Res> {
+  const g = await ownGoal(userId, goalId); if (!g) return fail("Goal not found.");
+  const c = checkSmart(d); if (!c.ok) return c;
+  await db.goal.update({ where: { id: g.id }, data: c.data });
+  return { ok: true };
+}
+async function ownGoal(userId: string, goalId: string) {
+  const p = await participantFor(userId); if (!p || !oid(goalId)) return null;
+  return db.goal.findFirst({ where: { id: goalId, participantId: p.profile.id } });
+}
+/** Save the tasks and keep the stored progress in step, logging a change for the monthly review. */
+async function saveTasks(userId: string, g: { id: string; progress: GoalProgress }, tasks: { id: string; text: string; done: boolean; due: Date | null }[]) {
+  const progress = tasks.length ? progressFromTasks(tasks) : g.progress === "PARKED" ? "PARKED" : g.progress;
+  await db.goal.update({ where: { id: g.id }, data: { tasks, progress } });
+  if (progress !== g.progress) await db.goalEvent.create({ data: { goalId: g.id, userId, progress } });
+}
+const taskList = (g: { tasks?: { id: string; text: string; done: boolean; due: Date | null }[] | null }) => (g.tasks ?? []).map((t) => ({ id: t.id, text: t.text, done: t.done, due: t.due ?? null }));
+const dueOf = (s?: string) => { if (!s) return null; const t = new Date(`${s.slice(0, 10)}T00:00:00Z`); return Number.isNaN(t.getTime()) ? null : t; };
+export async function addTask(userId: string, goalId: string, text: string, due?: string): Promise<Res> {
+  const g = await ownGoal(userId, goalId); if (!g) return fail("Goal not found.");
+  const t = text.trim().replace(/\s+/g, " "); if (t.length < 2) return fail("Write the task in a few words."); if (t.length > TASK_MAX) return fail(`Keep it under ${TASK_MAX} characters.`);
+  const tasks = taskList(g); if (tasks.length >= TASKS_MAX) return fail(`A goal can have up to ${TASKS_MAX} tasks.`);
+  await saveTasks(userId, g, [...tasks, { id: randomUUID(), text: t, done: false, due: dueOf(due) }]);
+  return { ok: true };
+}
+/** Tick, untick, rename or re-date one task. Ticked tasks can still be edited. */
+export async function updateTask(userId: string, goalId: string, taskId: string, d: { done?: boolean; text?: string; due?: string }): Promise<Res> {
+  const g = await ownGoal(userId, goalId); if (!g) return fail("Goal not found.");
+  const tasks = taskList(g); const t = tasks.find((x) => x.id === taskId); if (!t) return fail("Task not found.");
+  if (d.text !== undefined) { const v = d.text.trim().replace(/\s+/g, " "); if (v.length < 2) return fail("Write the task in a few words."); t.text = v.slice(0, TASK_MAX); }
+  if (d.due !== undefined) t.due = dueOf(d.due);
+  if (d.done !== undefined) t.done = d.done;
+  await saveTasks(userId, g, tasks);
+  return { ok: true };
+}
+export async function deleteTask(userId: string, goalId: string, taskId: string): Promise<Res> {
+  const g = await ownGoal(userId, goalId); if (!g) return fail("Goal not found.");
+  await saveTasks(userId, g, taskList(g).filter((x) => x.id !== taskId));
+  return { ok: true };
+}
+export { SMART_PARTS };
 
 export async function setGoalProgress(userId: string, goalId: string, progress: string): Promise<Res> {
   const p = await participantFor(userId); if (!p || !oid(goalId)) return fail("Not allowed.");

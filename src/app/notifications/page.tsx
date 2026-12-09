@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Icon, type IconName } from "@/components/dc/icons";
+import { Icon } from "@/components/dc/icons";
 import { RoleShell } from "@/components/app/app-shell";
 import { AdminShell } from "@/components/app/admin-shell";
-import { Card, PASTEL, type Pastel } from "@/components/app/feed";
+import { Card } from "@/components/app/feed";
 import { settingsPage } from "@/lib/settings-ctx";
 import { adminPage } from "@/lib/admin-ctx";
 import { getSession } from "@/lib/auth";
@@ -12,36 +12,23 @@ import { APP_TZ } from "@/lib/domain/scheduling";
 import { db } from "@/lib/db";
 import { markAllReadAction, openNotificationAction } from "@/app/participant-actions";
 import { cn } from "@/lib/cn";
+import { ALL_CATEGORIES, CATEGORY_LABEL, CATEGORY_LOOK, countByCategory, groupByWhen, noticeCategory, noticeIcon, noticeLink, noticeTime, visibleCategories, type NoticeCategory } from "@/lib/domain/notification-kind";
 
 export const metadata = { title: "Notifications" };
 export const dynamic = "force-dynamic";
 
-type Kind = "asks" | "calls" | "events" | "library" | "other";
-const KIND_OF = (e: string): Kind =>
-  e.startsWith("ask.") || e.startsWith("followup.") ? "asks"
-  : e.startsWith("connection.") || e.startsWith("conversation.") || e.startsWith("recording.") ? "calls"
-  : e.startsWith("event.") ? "events"
-  : e.startsWith("resource.") ? "library" : "other";
-const LOOK: Record<Kind, [IconName, Pastel, string]> = {
-  asks: ["message", "butter", "/asks"], calls: ["video", "mint", "/asks"], events: ["calendar", "mint", "/village/events"], library: ["book", "butter", "/village/library"], other: ["bell", "blush", "/home"],
-};
-const special = (e: string): [IconName, Pastel, string] | null =>
-  e.startsWith("thanks.") ? ["heart", "blush", "/village/community"] : e === "checkin.due" || e === "review.monthly" ? ["target", "blush", "/goals"] : e.endsWith("authorized") || e.endsWith("confirmed") ? ["check", "mint", "/asks"] : null;
+/** Where a participant's notification opens when it was sent without a link. */
+const FALLBACK: [RegExp, string][] = [
+  [/^(ask\.|followup\.|connection\.|conversation\.|recording\.)/, "/asks"], [/^event\./, "/village/events"], [/^resource\./, "/village/library"],
+  [/^thanks\./, "/village/community"], [/^(checkin\.due|review\.monthly)/, "/goals"],
+];
+const fallback = (event: string) => FALLBACK.find(([re]) => re.test(event))?.[1] ?? "/home";
 
-const FILTERS: [string, string][] = [["all", "All"], ["asks", "Asks"], ["calls", "Calls"], ["events", "Events"], ["library", "Library"]];
-
-/** Short time like the board: "12 min", "2 h", "Thu", "Mon 19". */
-function short(d: Date, now: Date) {
-  const mins = Math.floor((now.getTime() - d.getTime()) / 60_000);
-  if (mins < 60) return `${Math.max(1, mins)} min`;
-  if (mins < 24 * 60) return `${Math.floor(mins / 60)} h`;
-  const days = Math.floor(mins / 1440);
-  const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), ...o }).format(d);
-  return days < 7 ? f({ weekday: "short" }) : `${f({ weekday: "short" })} ${f({ day: "numeric" })}`;
-}
-const dayKey = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: APP_TZ() }).format(d);
-
-/** NT1 Notifications, for every role: filters, grouped by day, and each one opens where it was sent from. Team members see it inside the console. */
+/**
+ * NT1 Notifications, for every role: tabs by category (Scheduling, Messages, Tasks, Recognition, and Updates/Safety when
+ * there are any) with unread counts, grouped Today / This week / Earlier, and each one opens where it was sent from.
+ * Team members see it inside the console.
+ */
 export default async function Notifications({ searchParams }: { searchParams: { f?: string } }) {
   const s = await getSession();
   const team = !!s?.user?.roles.some((x) => x === "ADMIN" || x === "SAFEGUARDING_LEAD");
@@ -53,20 +40,14 @@ export default async function Notifications({ searchParams }: { searchParams: { 
   const userId = t && "ctx" in t ? t.ctx.userId : r && "ctx" in r ? r.ctx.userId : "";
   const role = t ? "TEAM" : r && "ctx" in r ? r.ctx.role : "PARTICIPANT";
   const home = role === "TEAM" ? "/admin" : role === "MENTOR" ? "/mentor" : role === "GUARDIAN" ? "/guardian" : "/home";
-  const all = await listNotifications(userId, 60);
-  const now = new Date();
-  const f = FILTERS.some(([k]) => k === searchParams.f) ? searchParams.f! : "all";
-  const rows = all.filter((n) => f === "all" || KIND_OF(n.event) === f);
-  const unreadBy = (k: string) => all.filter((n) => n.unread && (k === "all" || KIND_OF(n.event) === k)).length;
-
-  const today = dayKey(now); const yesterday = dayKey(new Date(now.getTime() - 86400_000));
-  const groups: [string, typeof rows][] = [];
-  for (const n of rows) {
-    const k = dayKey(n.createdAt);
-    const label = k === today ? "TODAY" : k === yesterday ? "YESTERDAY" : "EARLIER";
-    const g = groups.at(-1);
-    if (g && g[0] === label) g[1].push(n); else groups.push([label, [n]]);
-  }
+  const all = (await listNotifications(userId, 60)).map((n) => ({ ...n, category: noticeCategory(n.event), at: n.createdAt }));
+  const now = new Date(); const tz = APP_TZ();
+  const tabs = visibleCategories(countByCategory(all.map((n) => n.category)));
+  const f: NoticeCategory | "all" = ALL_CATEGORIES.find((k) => k === searchParams.f) ?? "all";
+  const rows = all.filter((n) => f === "all" || n.category === f);
+  const unreadIn = countByCategory(all.filter((n) => n.unread).map((n) => n.category));
+  const unreadAll = all.filter((n) => n.unread).length;
+  const groups = groupByWhen(rows, now, tz);
 
   const guardian = r && "ctx" in r && r.ctx.role === "PARTICIPANT" && r.ctx.minor ? await db.guardianLink.findFirst({ where: { active: true, participant: { userId } }, include: { guardian: { include: { user: true } } } }) : null;
   const aside = (
@@ -80,43 +61,61 @@ export default async function Notifications({ searchParams }: { searchParams: { 
     </>
   );
 
+  const tab = (k: NoticeCategory | "all", label: string, n: number) => {
+    const on = k === f;
+    return (
+      <Link key={k} href={k === "all" ? "/notifications" : `/notifications?f=${k}`} aria-current={on ? "page" : undefined} className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-[14px] py-[8px] text-[13.5px] font-semibold", on ? "bg-forest text-forest-ink" : "bg-sand text-bark")}>
+        {label}{n > 0 && <span className={cn("min-w-[20px] rounded-full px-1.5 text-center text-[12px] font-bold leading-[20px]", on ? "bg-card/25" : "bg-card text-ink")}>{n}</span>}
+      </Link>
+    );
+  };
+
   const body = (
     <>
-      <div className="flex items-center justify-between max-lg:hidden">
-        <h1 className="font-display text-[40px] font-extrabold leading-[1.12] tracking-[-.01em]">Notifications</h1>
-        {unreadBy("all") > 0 && <form action={markAllReadAction}><button type="submit" className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-line px-[13px] py-[7px] text-[13.5px] font-semibold"><Icon name="check" size={16} />Mark all as read</button></form>}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="max-lg:hidden">
+          <h1 className="font-display text-[40px] font-extrabold leading-[1.12] tracking-[-.01em]">Notifications</h1>
+          <p className="mt-1 text-[15px] text-bark">Calls, messages and anything waiting for you, newest first.</p>
+        </div>
+        {unreadAll > 0 && <form action={markAllReadAction} className="max-lg:ml-auto"><button type="submit" className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-line bg-card px-[13px] py-[7px] text-[13.5px] font-semibold"><Icon name="check" size={16} />Mark all as read</button></form>}
       </div>
-      <nav aria-label="Filter" className="flex flex-wrap items-center gap-2">
-        {FILTERS.map(([k, label]) => {
-          const n = unreadBy(k); const on = k === f;
-          return <Link key={k} href={k === "all" ? "/notifications" : `/notifications?f=${k}`} aria-current={on ? "page" : undefined} className={cn("rounded-full px-[13px] py-[7px] text-[13.5px] font-semibold", on ? "bg-forest text-forest-ink" : "bg-sand", k === "calls" && "max-lg:hidden")}>{label}{n > 0 && <span className="max-lg:hidden"> {n}</span>}</Link>;
-        })}
+      <nav aria-label="Show" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]">
+        {tab("all", "All", unreadAll)}
+        {tabs.map((k) => tab(k, CATEGORY_LABEL[k], unreadIn[k]))}
       </nav>
       {groups.map(([label, list]) => (
-        <section key={label} className="flex flex-col gap-2.5 lg:gap-[18px]">
-          <h2 className="mt-1.5 text-[12.5px] font-extrabold tracking-[.06em] text-stone lg:-mb-1.5 lg:text-[13px] lg:tracking-[.05em]">{label}</h2>
-          {list.map((n) => {
-            const kind = KIND_OF(n.event); const [icon, tone, guess] = special(n.event) ?? LOOK[kind];
-            const to = n.link ?? (role === "PARTICIPANT" ? guess : home);
-            return (
-              <form key={n.id} action={openNotificationAction}>
-                <input type="hidden" name="id" value={n.id} /><input type="hidden" name="to" value={to} />
-                <button type="submit" className="flex w-full items-center gap-3 rounded-[22px] border border-line bg-card p-3.5 text-left lg:gap-4 lg:px-[18px] lg:py-4">
-                  <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-[16px] lg:size-[52px]", PASTEL[tone].both)}><Icon name={icon} size={24} /></span>
-                  <span className="min-w-0 flex-1">
-                    <span className={cn("block text-[15.5px] leading-[1.25] lg:text-[16.5px]", n.unread ? "font-extrabold" : "font-bold")}>{n.title}</span>
-                    <span className="mt-0.5 block text-[13.5px] text-stone">{n.body}</span>
-                  </span>
-                  <span className="flex flex-col items-end gap-2 text-[12.5px] text-stone lg:flex-row lg:items-center lg:gap-3">
-                    {short(n.createdAt, now)}{n.unread && <span className="size-2.5 rounded-full bg-clay" aria-label="Unread" />}
-                  </span>
-                </button>
-              </form>
-            );
-          })}
+        <section key={label} aria-label={label} className="flex flex-col gap-2.5">
+          <h2 className="mt-1.5 text-[12.5px] font-extrabold uppercase tracking-[.06em] text-stone">{label}</h2>
+          <div className="overflow-hidden rounded-[22px] border border-line bg-card">
+            {list.map((n, idx) => {
+              const look = CATEGORY_LOOK[n.category];
+              const to = noticeLink(n.event, n.link) ?? (role === "PARTICIPANT" ? fallback(n.event) : home);
+              return (
+                <form key={n.id} action={openNotificationAction} className={cn(idx > 0 && "border-t border-line")}>
+                  <input type="hidden" name="id" value={n.id} /><input type="hidden" name="to" value={to} />
+                  <button type="submit" className={cn("flex w-full items-start gap-3 p-3.5 text-left hover:bg-sand/50 lg:gap-4 lg:px-5 lg:py-4", n.unread && "bg-paper")}>
+                    <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-[14px] lg:size-12", look.tile)}><Icon name={noticeIcon(n.event)} size={22} /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-start gap-3">
+                        <span className={cn("min-w-0 flex-1 text-[15.5px] leading-[1.25] lg:text-[16px]", n.unread ? "font-extrabold" : "font-semibold")}>{n.title}</span>
+                        <span className="shrink-0 pt-0.5 text-[12.5px] text-stone">{noticeTime(n.createdAt, now, tz)}</span>
+                      </span>
+                      <span className="mt-1 block text-[14px] leading-[1.45] text-bark">{n.body}</span>
+                      <span className="mt-2 flex items-center gap-2">
+                        <span className={cn("rounded-full px-2.5 py-[3px] text-[12px] font-bold", look.tag)}>{CATEGORY_LABEL[n.category]}</span>
+                        {n.unread && <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-clay"><span className="size-2 rounded-full bg-clay" />New</span>}
+                      </span>
+                    </span>
+                    <Icon name="chevronRight" size={20} className="mt-3 shrink-0 text-stone" />
+                  </button>
+                </form>
+              );
+            })}
+          </div>
         </section>
       ))}
-      {rows.length ? <p className="py-1.5 text-center text-[13.5px] text-stone">You are all caught up. We keep 30 days of notifications.</p> : <Card className="flex flex-col items-center gap-2 p-6 text-center"><Icon name="bell" size={28} className="text-stone" /><p className="text-[15px] text-bark">Nothing here yet. Updates on your Asks, calls and events will show up here.</p></Card>}
+      {rows.length ? <p className="py-1.5 text-center text-[13.5px] text-stone">You are all caught up. We keep 30 days of notifications.</p>
+        : <Card className="flex flex-col items-center gap-2 p-6 text-center"><Icon name="bell" size={28} className="text-stone" /><p className="text-[15px] text-bark">{f === "all" ? "Nothing here yet. Updates on your Asks, calls and events will show up here." : `Nothing in ${CATEGORY_LABEL[f]} right now.`}</p></Card>}
       {role !== "TEAM" && (
         <div className="rounded-card border border-line bg-card p-3.5 lg:hidden">
           <div className="flex items-center gap-3"><Icon name="bell" size={22} className="text-stone" /><p className="flex-1 text-[13.5px] leading-[1.4]">Choose what we send you and how.</p><Link href="/settings/notifications" className="text-[13.5px] font-bold text-clay">Change</Link></div>

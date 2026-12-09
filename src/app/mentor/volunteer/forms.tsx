@@ -1,18 +1,36 @@
 "use client";
 
+import { useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import { Icon } from "@/components/dc/icons";
-import { talkAction, volunteerAction, type MState } from "../actions";
+import { useConfirmSubmit } from "@/components/app/confirm";
+import { talkAction, volunteerAction, withdrawVolunteerAction, type MState } from "../actions";
 
 function Btn({ label, busy, soft }: { label: string; busy: string; soft?: boolean }) {
   const { pending } = useFormStatus();
   return <button type="submit" disabled={pending} className={`dc-btn h-[44px] disabled:opacity-60 ${soft ? "dc-btn-soft" : "dc-btn-forest"}`}>{pending ? busy : label}</button>;
 }
 
-/** D26 "Volunteer" on one event role. */
+function WithdrawBtn() {
+  const { pending } = useFormStatus();
+  return <button type="submit" disabled={pending} className="text-[13px] font-bold text-clay disabled:opacity-60">{pending ? "Withdrawing…" : "Withdraw"}</button>;
+}
+
+/** D26 "Volunteer" on one event role, and "Withdraw" to take it back (made by mistake, or plans changed). */
 export function VolunteerButton({ eventId, role, mine, full }: { eventId: string; role: string; mine: boolean; full: boolean }) {
-  const [state, action] = useFormState<MState, FormData>(volunteerAction, {});
-  if (mine || state.ok) return <span className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3.5 py-2 text-[13.5px] font-semibold text-mint-ink"><Icon name="check" size={15} />You volunteered</span>;
+  const [joined, setJoined] = useState(mine);
+  const [state, action] = useFormState<MState, FormData>(async (prev, fd) => { const r = await volunteerAction(prev, fd); if (r.ok) setJoined(true); return r; }, {});
+  const [out, withdraw] = useFormState<MState, FormData>(async (prev, fd) => { const r = await withdrawVolunteerAction(prev, fd); if (r.ok) setJoined(false); return r; }, {});
+  const confirm = useConfirmSubmit({ title: "Withdraw from this role?", body: "Your place opens for another mentor. You can volunteer again while there is room.", confirmLabel: "Withdraw", cancelLabel: "Keep my place", danger: true });
+  if (joined) return (
+    <form action={withdraw} onSubmit={confirm.onSubmit} className="flex flex-col items-end gap-1.5">
+      {confirm.dialog}
+      <input type="hidden" name="eventId" value={eventId} /><input type="hidden" name="role" value={role} />
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3.5 py-2 text-[13.5px] font-semibold text-mint-ink"><Icon name="check" size={15} />You volunteered</span>
+      <WithdrawBtn />
+      {out.error && <p role="alert" className="text-[12.5px] font-semibold text-clay">{out.error}</p>}
+    </form>
+  );
   if (full) return <span className="rounded-full bg-sand px-3.5 py-2 text-[13.5px] font-semibold text-stone">Full</span>;
   return (
     <form action={action} className="flex flex-col items-end gap-1">
