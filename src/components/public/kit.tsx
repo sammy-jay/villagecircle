@@ -216,8 +216,8 @@ export function Hero({ eyebrow, tag, title, sub, size = [40, 66], subSize = [16,
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
         {tag}
         <h1 className={cn("mt-2.5 font-display font-extrabold leading-[1.12] tracking-[-.02em] lg:mt-3 lg:max-w-[1060px] lg:leading-[1.02] lg:tracking-[-.025em]")}
-          style={{ fontSize: `clamp(${size[0]}px, ${size[0]}px + (100vw - 390px) * ${(size[1] - size[0]) / 890}, ${size[1]}px)` }}>{title}</h1>
-        {sub && <p className={cn("mt-4 leading-relaxed text-bark lg:mt-5 lg:max-w-[700px]", center && "mx-auto")} style={{ fontSize: `clamp(${subSize[0]}px, ${subSize[0]}px + (100vw - 390px) * ${(subSize[1] - subSize[0]) / 890}, ${subSize[1]}px)` }}>{sub}</p>}
+          style={{ fontSize: `calc(clamp(${size[0]}px, ${size[0]}px + (100vw - 390px) * ${(size[1] - size[0]) / 890}, ${size[1]}px) * var(--font-scale, 1))` }}>{title}</h1>
+        {sub && <p className={cn("mt-4 leading-relaxed text-bark lg:mt-5 lg:max-w-[700px]", center && "mx-auto")} style={{ fontSize: `calc(clamp(${subSize[0]}px, ${subSize[0]}px + (100vw - 390px) * ${(subSize[1] - subSize[0]) / 890}, ${subSize[1]}px) * var(--font-scale, 1))` }}>{sub}</p>}
       </div>
       {aside}
     </section>

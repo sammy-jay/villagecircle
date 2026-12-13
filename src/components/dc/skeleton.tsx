@@ -133,7 +133,7 @@ export function DashboardSkeleton({ rail = true, tabs = "bones" }: { rail?: bool
       <PhoneSkeleton tabs={tabs} />
       <div className="hidden lg:block">
         <div className="flex h-[68px] items-center border-b border-line bg-card">
-          <div className="flex w-[262px] items-center gap-3 pl-[19px] pr-8 menu-hidden:w-auto"><Bone className="size-10 rounded-full" /><Bone className="size-11 rounded-full" /></div>
+          <div className="flex w-[262px] items-center justify-between pl-8 pr-4 menu-hidden:w-auto menu-hidden:pr-0"><Bone className="size-11 rounded-full" /><Bone className="size-9 menu-hidden:hidden" /></div>
           <div className="flex flex-1 items-center gap-4 px-10"><Bone className="h-11 w-full max-w-[460px] rounded-full" /><span className="ml-auto flex items-center gap-3"><Bone className="size-11 rounded-full" /><Bone className="h-9 w-28" /></span></div>
         </div>
         <div className="flex">

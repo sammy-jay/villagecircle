@@ -28,6 +28,15 @@
     --blush: 248 217 203;      /* #F8D9CB thanks, warm, caution */
     --blush-ink: 110 42 20;    /* #6E2A14 */
     color-scheme: light;
+    /* Text size for the whole app: every font size is multiplied by this (never below 12px). 1 = the design boards' sizes.
+       Change this one number to make all text bigger or smaller. How it works: postcss-font-scale.js. */
+    --font-scale: 0.9;
+  }
+
+  /* Phones and tablets zoom the page into any field under 16px when it is tapped, so on touch screens fields keep
+     their full designed size and never go below 16px. Class sizes still win (this selector has the lowest weight). */
+  @media (pointer: coarse) {
+    input:where(:not([type="checkbox"], [type="radio"], [type="range"])), textarea, select { --font-scale: 1; font-size: max(16px, 100%); }
   }
 
   /* Dark theme: "Same shapes, softer colours." Applies to any subtree, e.g. the in-call screens. */

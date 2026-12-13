@@ -32,11 +32,12 @@ export function AppShell({ nav, cta, user, unread, search = "Search mentors, tip
   return (
     <div className="min-h-screen">
       {/* The top bar is split like the page below: a 262px block over the side menu, then the same gutter as the content, so the search box lines up with the main column.
-          The switch before the logo hides the side menu; the block then shrinks to fit and the content spans the full width. */}
+          The collapse icon at the right of that block hides the side menu: the block shrinks to the logo, the content spans the full width,
+          and a tab on the left edge of the screen brings the menu back. */}
       <header className="sticky top-0 z-20 hidden h-[68px] items-center border-b border-line bg-card lg:flex">
-        <div className="flex w-[262px] flex-none items-center gap-3 pl-[19px] pr-8 lg:menu-hidden:w-auto">
-          <SidebarToggle />
+        <div className="flex w-[262px] flex-none items-center justify-between gap-3 pl-8 pr-4 lg:menu-hidden:w-auto lg:menu-hidden:pr-0">
           <Link href={homeHref} aria-label="Dashboard home"><Image src="/brand/logo.png" alt="The Village Circle" width={51} height={46} priority /></Link>
+          <SidebarToggle place="bar" />
         </div>
         <div className="flex min-w-0 flex-1 items-center gap-[18px] px-10">
           <form action={searchAction} role="search" className={`flex h-11 w-full max-w-[460px] items-center gap-2.5 rounded-full bg-sand px-[18px] text-[15px] text-stone focus-within:ring-2 focus-within:ring-ink`}>
@@ -56,6 +57,7 @@ export function AppShell({ nav, cta, user, unread, search = "Search mentors, tip
         <div id="app-sidebar" className="hidden w-[262px] flex-none border-r border-line bg-card px-3 py-5 [scrollbar-width:thin] lg:sticky lg:top-[68px] lg:block lg:h-[calc(100vh-68px)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:menu-hidden:hidden">
           {sidebar ?? <SidebarNav items={nav} cta={cta} />}
         </div>
+        <SidebarToggle place="tab" />
         {/* Same gutter on every page: content starts a fixed distance from the side menu, whether or not there is an aside.
             With the menu hidden, the main column drops its reading width and fills the screen (the aside keeps its 320px). */}
         <div className="flex min-w-0 flex-1 gap-8 px-5 lg:px-10">
