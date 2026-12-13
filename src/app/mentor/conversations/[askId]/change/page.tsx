@@ -3,15 +3,15 @@ import { MentorShell } from "@/components/app/app-shell";
 import { Card } from "@/components/app/feed";
 import { mentorPage } from "@/lib/mentor-ctx";
 import { mentorChangeView, windowOffers } from "@/lib/mentor-extra";
-import { APP_TZ } from "@/lib/domain/scheduling";
+import { APP_TZ, fmtWhen, tzLabel } from "@/lib/domain/scheduling";
 import { ChallengeRing } from "../../../mentor-kit";
 import { ChangeTime } from "../forms";
 
 export const metadata = { title: "Change the time" };
 export const dynamic = "force-dynamic";
 
-const weekday = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), weekday: "long" }).format(d);
-const longWhen = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }).format(d);
+const weekday = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), weekday: "long" }).format(d);
+const longWhen = (d: Date) => fmtWhen(d);
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
 /** EX2 Can't make it: offer other windows or hand the conversation back. No direct contact with the family. */
@@ -21,7 +21,7 @@ export default async function Change({ params }: { params: { askId: string } }) 
   const v = await mentorChangeView(r.ctx.userId, params.askId);
   if (!v) redirect(`/mentor/conversations/${params.askId}`);
   const offers = await windowOffers(r.ctx.userId, 6);
-  const suggestions = offers.map((t) => ({ iso: t.toISOString(), label: longWhen(t), sub: `From your ${weekday(t)} window (WAT)` }));
+  const suggestions = offers.map((t) => ({ iso: t.toISOString(), label: longWhen(t), sub: `From your ${weekday(t)} window (${tzLabel()})` }));
   const aside = (
     <>
       <Card className="p-5"><h2 className="font-display text-[18px] font-extrabold">What the family sees</h2><p className="mt-1.5 text-[14px] leading-normal text-bark">{r.ctx.first} needs to move your conversation. You will be offered new times{v.minor ? " and your guardian approves the one you choose" : ""}. Nothing else changes.</p></Card>

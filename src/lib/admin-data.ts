@@ -1,4 +1,5 @@
 import type { Role } from "@prisma/client";
+import { richHtml } from "./domain/rich-text";
 import { db } from "./db";
 import { audit } from "./audit";
 import { notify, notifySafeguarding } from "./notify";
@@ -146,7 +147,7 @@ export async function replyToHelp(actor: Actor, id: string, reply: string): Prom
   const text = reply.trim(); if (text.length < REPLY_MIN) return fail("Write a reply before sending.");
   const r = await db.helpRequest.findUnique({ where: { id } }); if (!r) return fail("Message not found.");
   if (r.fromUserId) await notify(r.fromUserId, "help.reply", "A reply from The Village Circle team", text, { link: "/home" });
-  else if (r.email) await sendEmail({ to: r.email, subject: "A reply from The Village Circle team", html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1D1914"><p>${esc(text).replace(/\n/g, "<br>")}</p><p style="color:#6E655A;font-size:13px">The Village Circle</p></div>` }).catch(() => undefined);
+  else if (r.email) await sendEmail({ to: r.email, subject: "A reply from The Village Circle team", html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1D1914">${richHtml(text)}<p style="color:#6E655A;font-size:13px">The Village Circle</p></div>` }).catch(() => undefined);
   else return fail("There is no way to reach this person.");
   await db.helpRequest.update({ where: { id }, data: { status: "REPLIED", reply: text, repliedAt: new Date(), repliedById: actor.id } });
   await audit(actor.id, "help.reply", "HelpRequest", id, { status: r.status }, { status: "REPLIED" });

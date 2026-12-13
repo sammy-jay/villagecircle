@@ -20,17 +20,17 @@ function Art() {
         <ArtCard rotate={-4} className="absolute left-0 top-2.5 w-[300px] border border-line p-4 shadow-none">
           <div className="flex items-center gap-2.5">
             <span className="flex size-[38px] items-center justify-center rounded-full bg-mint font-display text-[14px] font-bold text-mint-ink">BO</span>
-            <p className="text-[14px] font-bold">Dr Bisi O.<span className="block text-[12px] font-medium text-stone">Medicine</span></p>
+            <p className="text-[14px] font-bold">Dr. Priya N.<span className="block text-[12px] font-medium text-stone">Medicine</span></p>
           </div>
           <p className="mt-3 rounded-[18px] bg-mint p-4 font-display text-[22px] font-extrabold leading-[1.15] text-mint-ink">5 things I wish I knew before choosing a degree</p>
         </ArtCard>
         <div className="absolute right-0 top-[170px] w-[290px] rotate-3 rounded-[26px] bg-blush p-[18px] text-blush-ink">
           <p className="font-display text-[21px] font-bold leading-[1.2]">&quot;I finally know what to do this year. I almost did not ask.&quot;</p>
-          <p className="mt-3 text-[13px]"><b>Tunde, 17</b> thanked Sam E.</p>
+          <p className="mt-3 text-[13px]"><b>Kevin, 19</b> thanked Marcus B.</p>
         </div>
         <div className="absolute left-5 top-[340px] w-[300px] -rotate-2 rounded-card bg-butter p-[18px] text-butter-ink">
           <div className="flex items-center gap-2.5"><span className="dc-pill border-butter-ink text-[12.5px] text-ink">Your Ask</span><span className="text-[12.5px] font-bold">Step 3 of 4</span></div>
-          <p className="mt-2.5 font-display text-[20px] font-extrabold">Dr Bisi stepped forward</p>
+          <p className="mt-2.5 font-display text-[20px] font-extrabold">Dr. Priya N. stepped forward</p>
         </div>
         <RingAvatar initials="SE" tone="butter" size={62} className="absolute right-5 top-0" />
       </div>

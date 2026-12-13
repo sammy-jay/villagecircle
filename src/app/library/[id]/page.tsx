@@ -9,6 +9,11 @@ import { RichText } from "@/components/app/rich-text";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  const r = await resourceDetail("PUBLIC", params.id).catch(() => null);
+  return { title: r ? r.card.title : "Library" };
+}
+
 /**
  * Public view of one library resource. P1 has no detail board, so this reuses the P1 parts;
  * the signed-in version (D19) replaces it inside the app.

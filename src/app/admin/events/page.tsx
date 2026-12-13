@@ -8,6 +8,7 @@ import { adminPage } from "@/lib/admin-ctx";
 import { EVENT_TYPE_LABEL, eventHostOptions, eventRows } from "@/lib/admin-village";
 import { hostLabel, MAX_HOSTS, TEAM_HOST, TEAM_HOST_NAME } from "@/lib/domain/event-hosts";
 import { HostPicker } from "./host-picker";
+import { RichEditorField } from "@/components/app/rich-editor";
 import { APP_TZ, tzLabel } from "@/lib/domain/scheduling";
 import { eventSaveAction } from "../content-actions";
 
@@ -55,7 +56,7 @@ export default async function Events({ searchParams }: { searchParams: { show?: 
             <div><label htmlFor="capacity" className="dc-label">Capacity</label><input id="capacity" name="capacity" type="number" min={1} defaultValue={sel?.capacity ?? undefined} className="dc-input" /><span className="dc-hint">Leave empty for no limit.</span></div>
             <HostPicker options={hostOptions} initial={sel?.hostValues ?? []} unmatched={sel?.hostUnmatched ?? []} max={MAX_HOSTS} />
             <div><label htmlFor="location" className="dc-label">Where (optional)</label><input id="location" name="location" defaultValue={sel?.location} placeholder="Online, link sent to people who register" className="dc-input" /></div>
-            <div><label htmlFor="description" className="dc-label">Description (optional)</label><textarea id="description" name="description" rows={2} defaultValue={sel?.description} className="dc-textarea" /></div>
+            <div><label htmlFor="description" className="dc-label">Description (optional)</label><RichEditorField id="description" name="description" label="Description" rows={4} max={2000} noLinks defaultValue={sel?.description ?? ""} placeholder="What people will get from it, who it is for, and anything to bring." /></div>
             <div><label htmlFor="rec" className="dc-label">Recording file key (after the event)</label><input id="rec" name="recordingKey" defaultValue={sel?.recordingKey} className="dc-input" /><span className="dc-hint">The recording goes to the library as a draft, and a person reads it first.</span></div>
             <Submit className="self-start">{sel ? "Save changes" : "Create event"}</Submit>
           </ActionForm>

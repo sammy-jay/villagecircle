@@ -28,7 +28,7 @@ function Inner({ again }: { again: () => void }) {
   const err = (f: string) => (state.field === f ? state.error : undefined);
 
   if (state.ok) {
-    const today = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(new Date());
+    const today = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short" }).format(new Date());
     const buttons = (
       <>
         <button type="button" onClick={again} className="dc-btn dc-btn-primary h-[54px] max-lg:w-full"><Icon name="plus" size={18} />Recommend someone else</button>

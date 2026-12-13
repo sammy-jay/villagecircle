@@ -8,12 +8,13 @@ import { matchesAll } from "./domain/search";
 import { parseAnswers } from "./domain/ask-answers";
 import { STATE_LABEL } from "./domain/ask-tracking";
 import { firstName, shortName } from "./domain/views";
+import { firstSentence } from "./domain/rich-text";
 
 export type Hit = { key: string; title: string; sub: string; href: string };
 export type Group = { label: string; hits: Hit[] };
 
 const keep = (hits: Hit[], q: string) => hits.filter((h) => matchesAll(`${h.title} ${h.sub}`, q));
-const whenShort = (d: Date | null) => (d ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(d) : "");
+const whenShort = (d: Date | null) => (d ? new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short" }).format(d) : "");
 
 async function library(q: string): Promise<Group> {
   const cards = await memberLibraryCards();
@@ -37,7 +38,7 @@ export async function guardianSearch(userId: string, q: string): Promise<Group[]
     pids.length ? db.ask.findMany({ where: { participantId: { in: pids }, state: { not: "DRAFT" } }, include: { topic: true, participant: { include: { user: { select: { name: true } } } }, connection: { include: { mentor: { include: { user: { select: { name: true } } } } } } }, orderBy: { updatedAt: "desc" }, take: 100 }) : Promise.resolve([]),
     library(q),
   ]);
-  const askHits: Hit[] = asks.map((a) => ({ key: `a-${a.id}`, title: parseAnswers(a.answers).q1.split(/[.?!]/)[0]?.trim() || a.topic.name, sub: `${firstName(a.participant.user.name)} · ${a.topic.name} · ${STATE_LABEL[a.state] ?? a.state}`, href: a.state === "AWAITING_GUARDIAN" || a.state === "MENTOR_STEPPED_FORWARD" || a.state === "CONNECTION_APPROVED" ? `/guardian/approvals/${a.id}` : "/guardian" }));
+  const askHits: Hit[] = asks.map((a) => ({ key: `a-${a.id}`, title: firstSentence(parseAnswers(a.answers).q1) || a.topic.name, sub: `${firstName(a.participant.user.name)} · ${a.topic.name} · ${STATE_LABEL[a.state] ?? a.state}`, href: a.state === "AWAITING_GUARDIAN" || a.state === "MENTOR_STEPPED_FORWARD" || a.state === "CONNECTION_APPROVED" ? `/guardian/approvals/${a.id}` : "/guardian" }));
   const callHits: Hit[] = asks.filter((a) => a.connection?.scheduledAt).map((a) => ({ key: `c-${a.id}`, title: `${a.topic.name} call with ${shortName(a.connection!.mentor.user.name)}`, sub: `${firstName(a.participant.user.name)} · ${whenShort(a.connection!.scheduledAt)}`, href: a.connection!.status === "HELD" ? `/guardian/recordings/${a.connection!.id}` : `/guardian/asks/${a.id}/call` }));
   return [{ label: "Asks", hits: keep(askHits, q) }, { label: "Calls and recordings", hits: keep(callHits, q) }, lib].filter((x) => x.hits.length);
 }

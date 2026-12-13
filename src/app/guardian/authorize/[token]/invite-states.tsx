@@ -7,6 +7,7 @@ import { Icon } from "@/components/dc/icons";
 import { SubmitButton } from "@/components/forms/fields";
 import { PhoneBar } from "@/components/account/shells";
 import { inviteCodeAction, renewInviteAction, type ActionState } from "@/app/account-actions";
+import { ampm } from "@/lib/domain/scheduling";
 
 /** M19 "Send me a new link". The phone board puts the button in the sticky bar; desktop keeps it in the column. */
 export function RenewLink({ token }: { token: string }) {
@@ -22,7 +23,7 @@ export function RenewLink({ token }: { token: string }) {
   );
 }
 
-const clock = (d: Date) => new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit", hour12: true }).format(d).replace(/\s?([ap])m/i, " $1m");
+const clock = (d: Date) => ampm(new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", hour12: true }).format(d));
 const mmss = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 
 /** Ticks every second until the lock lifts, then reloads so the page shows the code step again. */

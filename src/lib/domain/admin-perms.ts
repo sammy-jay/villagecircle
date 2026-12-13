@@ -8,7 +8,7 @@ import { defaultTeamRole, isTeamRole, type TeamRole } from "./admin-safety-1";
 export type Perm =
   | "overview" | "asks.view" | "asks.triage" | "asks.release" | "applications.view" | "applications.decide" | "minors.clear" | "guardians.decide"
   | "safety.view" | "safety.act" | "recordings" | "moderation" | "data" | "help" | "audit" | "accounts.view" | "accounts.suspend" | "team"
-  | "content" | "library.review" | "config" | "reports.view" | "reports.export" | "queue.view" | "bulk";
+  | "content" | "library.review" | "config" | "reports.view" | "reports.export" | "mentors.nudge" | "queue.view" | "bulk";
 
 const ALL: TeamRole[] = ["PROGRAM_LEAD", "REVIEWER", "VOLUNTEER_REVIEWER", "SAFEGUARDING_LEAD", "READ_ONLY"];
 const TEAM: TeamRole[] = ["PROGRAM_LEAD", "REVIEWER", "VOLUNTEER_REVIEWER", "SAFEGUARDING_LEAD"];
@@ -39,6 +39,7 @@ export const PERMS: Record<Perm, TeamRole[]> = {
   config: ["PROGRAM_LEAD"],
   "reports.view": ALL,
   "reports.export": ["PROGRAM_LEAD", "READ_ONLY"],
+  "mentors.nudge": ["PROGRAM_LEAD", "REVIEWER", "VOLUNTEER_REVIEWER"],
   "queue.view": TEAM,
   bulk: PL_R,
 };
@@ -70,7 +71,7 @@ export const MATRIX: [string, Perm][] = [
   ["See Ask details", "asks.view"], ["Compose and release mentor summary", "asks.release"], ["Confirm a mentor", "asks.release"],
   ["Approve mentor applications", "applications.decide"], ["Clear a mentor for under-18s", "minors.clear"], ["See recordings", "recordings"],
   ["Act on incidents", "safety.act"], ["Suspend an account or connection", "accounts.suspend"], ["Moderate thanks, posts and resources", "moderation"],
-  ["Edit configuration and templates", "config"], ["Export reports (CSV)", "reports.export"], ["Manage team roles", "team"],
+  ["Edit configuration and templates", "config"], ["Export reports (CSV)", "reports.export"], ["Nudge an inactive mentor", "mentors.nudge"], ["Manage team roles", "team"],
 ];
 
 /**

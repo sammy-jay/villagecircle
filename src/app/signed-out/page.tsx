@@ -33,7 +33,7 @@ export default function SignedOut({ searchParams }: { searchParams: { reason?: s
   const deleted = searchParams.reason === "deleted";
   const until = searchParams.until && !Number.isNaN(Date.parse(searchParams.until)) ? new Date(searchParams.until) : new Date(Date.now() + DELETE_GRACE_DAYS * 86400_000);
   const days = Math.max(0, Math.ceil((until.getTime() - Date.now()) / 86400_000));
-  const untilText = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric" }).format(until);
+  const untilText = new Intl.DateTimeFormat("en-US", { weekday: "short", day: "numeric", month: "long", year: "numeric" }).format(until);
 
   const tipsPhone = (
     <section className="rounded-card border border-line bg-card p-[18px] lg:hidden">

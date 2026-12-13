@@ -24,7 +24,7 @@ export default async function Delete() {
       {pending ? (
         <section className="flex flex-col gap-3 rounded-[30px] bg-butter p-6 text-butter-ink lg:p-8">
           <p className="text-[12.5px] font-extrabold tracking-[.06em]">SCHEDULED</p>
-          <h1 className="font-display text-[30px] font-extrabold leading-[1.08] tracking-[-.02em] lg:text-[38px]">Deletion starts on {new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" }).format(pending)}</h1>
+          <h1 className="font-display text-[30px] font-extrabold leading-[1.08] tracking-[-.02em] lg:text-[38px]">Deletion starts on {new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long" }).format(pending)}</h1>
           <p className="text-[15.5px]">{left} days left. Change your mind any time before then. Nothing is lost until the {DELETE_GRACE_DAYS} days are over.</p>
           {r.ctx.minor && <p className="text-[14px]">We have told your guardian by email.</p>}
           <form action={cancelDeletionAction}><button type="submit" className="dc-btn dc-btn-forest h-[52px]">Keep my account</button></form>

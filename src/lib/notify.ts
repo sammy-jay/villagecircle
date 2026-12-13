@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db } from "./db";
 import { sendEmail } from "./integrations/email";
 import { esc } from "./account";
+import { richHtml } from "./domain/rich-text";
 
 const APP = () => process.env.APP_URL || process.env.NEXTAUTH_URL || "http://localhost:3000";
 export const appUrl = (path: string) => `${APP()}${path}`;
@@ -27,7 +28,7 @@ export async function notify(userId: string, event: string, title: string, body:
   const u = await db.user.findUnique({ where: { id: userId }, select: { email: true } });
   if (!u) return;
   const btn = o.link ? `<p><a href="${appUrl(o.link)}" style="background:#1F4D36;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;display:inline-block">Open The Village Circle</a></p>` : "";
-  await sendEmail({ to: u.email, subject: title, html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1D1914"><h2 style="font-family:Georgia,serif">${esc(title)}</h2><p>${esc(body)}</p>${btn}</div>`, attachments: o.attachments }).catch(() => undefined);
+  await sendEmail({ to: u.email, subject: title, html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1D1914"><h2 style="font-family:Georgia,serif">${esc(title)}</h2>${richHtml(body)}${btn}</div>`, attachments: o.attachments }).catch(() => undefined);
 }
 
 /** Everyone who can act on safeguarding. */

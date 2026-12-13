@@ -1,6 +1,7 @@
 /** Pure rules for Step 5 admin group 1: incidents, suspension, accounts, roles, audit, data requests, help. No database here. */
 import type { AccountStatus, IncidentCategory, IncidentSeverity, IncidentState, Role } from "@prisma/client";
 import { scrubOthers } from "./safety-user";
+import { APP_TZ, fmtTime } from "./scheduling";
 
 const has = (roles: readonly Role[], r: Role) => roles.includes(r);
 export const isSafeguardingLead = (roles: readonly Role[]) => has(roles, "SAFEGUARDING_LEAD");
@@ -98,6 +99,7 @@ export const PERMISSIONS: { label: string; roles: TeamRole[] }[] = [
   { label: "Suspend an account or connection", roles: ["PROGRAM_LEAD", "SAFEGUARDING_LEAD"] },
   { label: "Edit configuration and templates", roles: ["PROGRAM_LEAD"] },
   { label: "Export reports (CSV)", roles: ["PROGRAM_LEAD", "READ_ONLY"] },
+  { label: "Nudge an inactive mentor", roles: ["PROGRAM_LEAD", "REVIEWER", "VOLUNTEER_REVIEWER"] },
   { label: "Manage team roles", roles: ["PROGRAM_LEAD"] },
 ];
 export const teamRoleAllows = (r: TeamRole, perm: string) => PERMISSIONS.find((p) => p.label === perm)?.roles.includes(r) ?? false;
@@ -148,9 +150,9 @@ export function actorLabel(a: { name: string; roles: readonly Role[] } | null): 
   if (isAdmin(a.roles) || isSafeguardingLead(a.roles)) { const p = a.name.trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1]![0]!.toUpperCase()}.` : p[0] ?? ""; }
   return a.roles.includes("GUARDIAN") ? "Guardian" : a.roles.includes("MENTOR") ? "Mentor" : "Participant";
 }
-const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-export const fmtDayMon = (d: Date) => `${d.getUTCDate()} ${MON[d.getUTCMonth()]}`;
-export const fmtStamp = (d: Date) => { const h = d.getUTCHours(); return `${fmtDayMon(d)} ${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
+/** "Dec 9 6:05 pm" in the app's time zone (it used to read the UTC clock, six hours off in Chicago). */
+export const fmtDayMon = (d: Date, tz = APP_TZ()) => new Intl.DateTimeFormat("en-US", { timeZone: tz, month: "short", day: "numeric" }).format(d);
+export const fmtStamp = (d: Date, tz = APP_TZ()) => `${fmtDayMon(d, tz)} ${fmtTime(d, tz)}`;
 export function auditCsv(rows: { actor: string; action: string; object: string; change: string; when: Date }[]): string {
   const cell = (v: string) => { const s = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   return ["Actor,Action,Object,Before and after,When (UTC)", ...rows.map((r) => [r.actor, r.action, r.object, r.change, r.when.toISOString()].map(cell).join(","))].join("\n");
@@ -158,7 +160,7 @@ export function auditCsv(rows: { actor: string; action: string; object: string; 
 
 /* ───────── Data requests ───────── */
 export const addMonth = (d: Date) => { const x = new Date(d.getTime()); x.setUTCMonth(x.getUTCMonth() + 1); return x; };
-export const KEPT_AFTER_DELETION: [string, string][] = [["Consent and attestation records", "Statutory period [TBC with counsel]"], ["Closed Asks", "Deleted after 24 months"], ["Incident records", "Kept, restricted access"], ["Thanks", "Anonymised"]];
+export const KEPT_AFTER_DELETION: [string, string][] = [["Consent and attestation records", "Statutory period [TBC with counsel]"], ["Closed Asks", "Deleted after 24 months"], ["Incident records", "Kept, restricted access"], ["Thanks", "Anonymized"]];
 export type DataStatusTone = "good" | "warn" | "bad" | "neutral";
 /** The status a request shows, from facts only. */
 export function dataRequestStatus(r: { kind: "EXPORT" | "DELETE"; minor: boolean; exportExpired?: boolean; cancelled?: boolean; completed?: boolean; teamState?: string | null }): { label: string; tone: DataStatusTone; needsAction: boolean; done: boolean } {

@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 export const metadata = { title: "Your responses" };
 export const dynamic = "force-dynamic";
 
-const day = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), weekday: "short", day: "numeric", month: "short" }).format(d);
+const day = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), weekday: "short", day: "numeric", month: "short" }).format(d);
 const TONE: Record<string, string> = { Booked: "bg-mint text-mint-ink", "Waiting for the team": "bg-butter text-butter-ink", "Closer fit found": "bg-sand", Passed: "bg-sand", "Suggested a colleague": "bg-blush text-blush-ink" };
 const CHOICES: [IconName, string, string, string][] = [
   ["check", "bg-mint text-mint-ink", "Step forward", "You offer up to three times from your windows. The team confirms who takes the Ask. For a minor, their guardian approves you and the time."],

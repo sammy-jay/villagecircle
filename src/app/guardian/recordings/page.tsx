@@ -7,6 +7,8 @@ import { guardianPage } from "@/lib/guardian-ctx";
 import { guardianRecordings, withdrawView } from "@/lib/safety-user";
 import { DataRequests, RequestRecording } from "../forms";
 import { cn } from "@/lib/cn";
+import { RichText } from "@/components/app/rich-text";
+import { asList } from "@/lib/domain/rich-text";
 
 export const metadata = { title: "Calls and recordings" };
 export const dynamic = "force-dynamic";
@@ -68,7 +70,7 @@ export default async function Recordings({ searchParams }: { searchParams: { f?:
               </div>
             </div>
             <p className="text-[14px] leading-normal text-bark">{i.upcoming ? `Recording will be available after it ends. You and ${i.mentor.split(" ")[0]} are told before it starts.` : `${i.attended}${i.attended.endsWith("attended") ? "." : ", not present."}`}</p>
-            {i.nextSteps && <div className="rounded-field bg-sand px-3.5 py-3"><p className="text-[13px] font-bold text-bark">Agreed next steps</p><p className="mt-0.5 whitespace-pre-line text-[14.5px] leading-normal">{i.nextSteps}</p></div>}
+            {i.nextSteps && <div className="rounded-field bg-sand px-3.5 py-3"><p className="text-[13px] font-bold text-bark">Agreed next steps</p><RichText body={asList(i.nextSteps)} size="sm" className="mt-1" /></div>}
             {i.ready ? <Link href={`/guardian/recordings/${i.id}`} className="dc-btn dc-btn-primary h-[46px]"><Icon name="play" size={18} />Watch recording</Link> : !i.expired && <RequestRecording connectionId={i.id} />}
           </Card>
         );

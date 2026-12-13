@@ -6,14 +6,14 @@ import { cn } from "@/lib/cn";
 /**
  * A formatted resource body (see lib/domain/rich-text.ts), the same on every page that shows one: the library,
  * the public page, the moderation screen and the editor's preview. Built from parsed blocks only, never from HTML.
- * `## ` headings get anchors s0, s1… for "In this article".
+ * `## ` headings get anchors s0, s1… for "In this article". `inherit`: take the text colour from the parent (on a coloured card).
  */
-export function RichText({ body, className, size = "md" }: { body: string | null | undefined; className?: string; size?: "md" | "sm" }) {
+export function RichText({ body, className, size = "md", inherit }: { body: string | null | undefined; className?: string; size?: "md" | "sm"; inherit?: boolean }) {
   const blocks = parseRich(body);
   let h = 0;
   const text = size === "sm" ? "text-[15px] leading-[1.6]" : "text-[16px] leading-[1.65]";
   return (
-    <div className={cn("flex flex-col gap-3.5 text-ink", text, className)}>
+    <div className={cn("flex flex-col gap-3.5", !inherit && "text-ink", text, className)}>
       {blocks.map((b, i) => <BlockView key={i} b={b} id={b.t === "h2" ? `s${h++}` : undefined} first={i === 0} size={size} />)}
     </div>
   );
@@ -58,4 +58,15 @@ function inl(c: Inline[]): ReactNode {
       </a>
     );
   });
+}
+
+/** A formatted answer under a small label: Ask answers, notes, anything a person wrote with the editor. */
+export function LabeledText({ label, body, className, size = "sm" }: { label: ReactNode; body: string | null | undefined; className?: string; size?: "md" | "sm" }) {
+  if (!body?.trim()) return null;
+  return (
+    <div className={className}>
+      <p className="mb-1 text-[12.5px] font-extrabold uppercase tracking-[.05em] text-stone">{label}</p>
+      <RichText body={body} size={size} />
+    </div>
+  );
 }

@@ -11,6 +11,7 @@ import { CONTINUE_AT, EXTRA_PROMPT, PROMPTS, completeness, promptDone } from "@/
 import { areasFor } from "@/lib/domain/ask-areas";
 import { sendAction, tellAction, topicAction, type AskFormState } from "@/app/asks/actions";
 import { cn } from "@/lib/cn";
+import { RichEditor, RichEditorField } from "@/components/app/rich-editor";
 
 const TONES = ["bg-butter text-butter-ink", "bg-mint text-mint-ink", "bg-blush text-blush-ink"];
 export const MENTOR_TYPES = ["Someone in the industry I am aiming for", "Someone who changed careers", "A business owner or founder", "A manager or senior leader", "A doctor or health worker", "An engineer or scientist", "Someone in business or finance", "Someone in tech", "An educator", "Someone who studied or worked abroad", "No preference"].map((s) => ({ value: s, label: s }));
@@ -59,7 +60,6 @@ export function TopicStep({ askId, topics, more, current }: { askId?: string; to
 /* ───────── D2 Tell us: "How can your village help?" ───────── */
 type Answers = { q1: string; q2: string; q3: string; q4?: string; areas?: string[]; sessionLength: number; soon?: string; soonMore?: string; mentorType?: string; mentorTypeMore?: string };
 const PROGRESS_EVENT = "vc-ask-progress";
-const boxClass = (flagged: boolean) => cn("min-h-[70px] w-full rounded-field border-2 bg-card px-3.5 py-3 text-[15.5px] leading-normal text-ink placeholder:italic placeholder:text-stone focus:border-ink focus:outline-none", flagged ? "border-clay" : "border-line");
 
 export function TellStep({ askId, a, topics, topicSlug }: { askId: string; a: Answers; topics: { value: string; label: string }[]; topicSlug: string }) {
   const [state, action] = useFormState<AskFormState, FormData>(tellAction, {});
@@ -99,14 +99,14 @@ export function TellStep({ askId, a, topics, topicSlug }: { askId: string; a: An
                 {done ? <span className="flex size-[26px] shrink-0 items-center justify-center rounded-full bg-forest text-forest-ink"><Icon name="check" size={15} strokeWidth={3} /></span>
                   : flagged ? <span className="flex size-[26px] shrink-0 items-center justify-center rounded-full bg-clay font-display text-[15px] font-extrabold text-clay-ink">!</span> : null}
               </div>
-              <textarea id={`q-${p.key}`} name={p.key} value={v[p.key]} maxLength={1500} rows={i === 2 ? 2 : 3} placeholder={p.example} onChange={(e) => setV({ ...v, [p.key]: e.target.value })} className={boxClass(flagged)} />
+              <RichEditor id={`q-${p.key}`} name={p.key} label={p.label} value={v[p.key]} max={1500} rows={i === 2 ? 3 : 4} placeholder={p.example} onChange={(t) => setV({ ...v, [p.key]: t })} invalid={flagged} noLinks />
               {flagged && <div className="flex gap-2 rounded-saymore bg-blush px-3 py-2.5 text-[13.5px] leading-[1.4] text-blush-ink"><Icon name="pencil" size={17} className="shrink-0" /><p>{p.nudge}</p></div>}
             </div>
           );
         })}
         <div className="flex flex-col gap-[7px]">
           <label htmlFor="q-q4"><span className="block text-[15px] font-extrabold">{EXTRA_PROMPT.label}</span><span className="mt-0.5 block text-[13px] text-stone">{EXTRA_PROMPT.hint}</span></label>
-          <textarea id="q-q4" name="q4" defaultValue={a.q4 ?? ""} maxLength={1500} rows={2} placeholder={EXTRA_PROMPT.example} className={boxClass(false)} />
+          <RichEditorField id="q-q4" name="q4" label={EXTRA_PROMPT.label} defaultValue={a.q4 ?? ""} max={1500} rows={3} placeholder={EXTRA_PROMPT.example} noLinks />
         </div>
       </section>
 

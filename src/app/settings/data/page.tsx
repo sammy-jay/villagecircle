@@ -22,7 +22,7 @@ export default async function DataExport() {
     ["Your Asks and notes", "Every answer and next step you saved", "Included"],
     ["Conversation records", r.ctx.minor ? "Dates, mentors' first names, outcomes. Recordings stay with your guardian and the team." : "Dates, mentors' first names, outcomes", "Summary only"],
   ];
-  const d = (x: Date) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(x);
+  const d = (x: Date) => new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short" }).format(x);
   return (
     <RoleShell c={r.ctx} phone={{ back: "/settings", title: "Your data" }}>
       <h1 className="font-display text-[30px] font-extrabold leading-[1.12] tracking-[-.01em] lg:text-[40px]">{s ? "Your data export is ready" : "Download my data"}</h1>

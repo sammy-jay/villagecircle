@@ -19,7 +19,7 @@ describe("who may do what (enforced by server functions, not only hidden)", () =
 describe("permission matrix (A19)", () => {
   it("recordings are visible to the safeguarding lead only (NFR-05)", () => { for (const r of TEAM_ROLES) expect(teamRoleAllows(r, "See recordings")).toBe(r === "SAFEGUARDING_LEAD"); });
   it("only the program lead manages roles and edits configuration", () => { for (const p of ["Manage team roles", "Edit configuration and templates"]) expect(PERMISSIONS.find((x) => x.label === p)!.roles).toEqual(["PROGRAM_LEAD"]); });
-  it("has the nine board rows", () => expect(PERMISSIONS).toHaveLength(9));
+  it("has the nine board rows, plus nudging a quiet mentor from Reports", () => expect(PERMISSIONS).toHaveLength(10));
 });
 
 describe("incident state machine (A11)", () => {

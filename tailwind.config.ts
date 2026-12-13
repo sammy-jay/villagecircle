@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 /** Colours come from CSS variables in globals.css (RGB channels) so the dark theme is a variable swap. */
 const v = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
@@ -51,6 +52,9 @@ const config: Config = {
       minHeight: { target: "44px" }, minWidth: { target: "44px" },
     },
   },
-  plugins: [],
+  plugins: [
+    // `menu-hidden:` applies when the person has hidden the desktop side menu (see lib/sidebar-pref.ts). Pair it with lg:.
+    plugin(({ addVariant }) => { addVariant("menu-hidden", 'html[data-sidebar="hidden"] &'); }),
+  ],
 };
 export default config;

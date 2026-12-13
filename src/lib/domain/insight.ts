@@ -122,5 +122,5 @@ export function relativeTime(d: Date, now: Date) {
   if (hrs < 24 && d.getUTCDate() === now.getUTCDate()) return `${hrs} hour${hrs === 1 ? "" : "s"} ago`;
   const y = new Date(now.getTime() - 86400_000);
   if (monthKey(d) === monthKey(y) && d.getUTCDate() === y.getUTCDate()) return "Yesterday";
-  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]!.slice(0, 3)}`;
+  return `${MONTHS[d.getUTCMonth()]!.slice(0, 3)} ${d.getUTCDate()}`;
 }

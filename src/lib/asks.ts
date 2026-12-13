@@ -9,6 +9,7 @@ import { askAnswersSchema, parseAnswers, completeness, CONTINUE_AT, screenText, 
 import { reviewDue, addHours, WINDOWS } from "./domain/service-windows";
 import { toParticipantAsk, shortName } from "./domain/views";
 import { perRequest } from "./request-cache";
+import { firstSentence } from "./domain/rich-text";
 
 export type R<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 const fail = (error: string): { ok: false; error: string } => ({ ok: false, error });
@@ -176,7 +177,7 @@ export async function reopenAsk(userId: string, askId: string): Promise<R<{ id: 
 export async function listOwnAsks(userId: string) {
   const p = await participantFor(userId); if (!p) return null;
   const asks = await db.ask.findMany({ where: { participantId: p.profile.id, deletedAt: { isSet: false } }, include: { topic: true, connection: { include: { mentor: { include: { user: true } } } }, review: true }, orderBy: { updatedAt: "desc" } });
-  return { minor: p.minor, name: p.user.name, asks: asks.map((a) => ({ id: a.id, state: a.state, topic: a.topic.name, title: parseAnswers(a.answers).q1.split(/[.?!]/)[0]?.trim() || "Untitled draft", submittedAt: a.submittedAt, updatedAt: a.updatedAt, exitedAt: a.exitedAt, reasonCode: a.reasonCode, returned: a.state === "IN_TEAM_REVIEW" && a.review?.decision === "RETURN_FOR_INFO", scheduledAt: a.connection?.scheduledAt ?? null, guardianApprovedAt: a.connection?.guardianTimeApprovedAt ?? null, mentorShort: a.connection ? shortName(a.connection.mentor.user.name) : null, connectionStatus: a.connection?.status ?? null, handMatching: a.reasonCode === "R_NOONE" || a.reasonCode === "R_QUIET", sessionLength: parseAnswers(a.answers).sessionLength })) };
+  return { minor: p.minor, name: p.user.name, asks: asks.map((a) => ({ id: a.id, state: a.state, topic: a.topic.name, title: firstSentence(parseAnswers(a.answers).q1) || "Untitled draft", submittedAt: a.submittedAt, updatedAt: a.updatedAt, exitedAt: a.exitedAt, reasonCode: a.reasonCode, returned: a.state === "IN_TEAM_REVIEW" && a.review?.decision === "RETURN_FOR_INFO", scheduledAt: a.connection?.scheduledAt ?? null, guardianApprovedAt: a.connection?.guardianTimeApprovedAt ?? null, mentorShort: a.connection ? shortName(a.connection.mentor.user.name) : null, connectionStatus: a.connection?.status ?? null, handMatching: a.reasonCode === "R_NOONE" || a.reasonCode === "R_QUIET", sessionLength: parseAnswers(a.answers).sessionLength })) };
 }
 
 /** Resources that may already answer the Ask (D11). Only approved library items. */

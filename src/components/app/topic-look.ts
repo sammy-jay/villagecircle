@@ -10,7 +10,7 @@ const LOOKS: [RegExp, IconName, string][] = [
   [/entrepreneur|start|business/, "rocket", "Ideas, business, projects"],
   [/wellbeing|stress|health/, "heart", "Stress, confidence, balance"],
   [/life|after|leader/, "users", "Moving, work, independence"],
-  [/resume|cv|r[eé]sum/, "doc", "A CV that gets read"],
+  [/resume|cv|r[eé]sum/, "doc", "A résumé that gets read"],
   [/interview/, "message", "Practice and what to expect"],
   [/intern/, "briefcase", "Finding and making the most of one"],
   [/network|introduc/, "users", "Meeting people in your field"],

@@ -8,6 +8,7 @@ import { Providers } from "@/components/Providers";
 import { CookieBanner } from "@/components/public/cookie-banner";
 import { MaintenanceNotice } from "@/components/public/maintenance-notice";
 import { Analytics } from "@vercel/analytics/next"
+import { SIDEBAR_SCRIPT } from "@/lib/sidebar-pref";
 
 const DESCRIPTION = "Ask the village. A short question about school, work or life, answered by people who have been there.";
 
@@ -29,13 +30,18 @@ export const viewport: Viewport = { themeColor: "#F7F5F0", width: "device-width"
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-GB">
+    // suppressHydrationWarning: the script below may add data-sidebar to <html> before React loads.
+    <html lang="en-US" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_SCRIPT }} />
+      </head>
       <body>
         <a href="#main" className="dc-skip">Skip to content</a>
         <MaintenanceNotice />
         <Providers>{children}</Providers>
         <CookieBanner />
-        <Analytics/>
+        {/* Vercel serves the analytics script; elsewhere (local, other hosts) it would 404 on every page. */}
+        {process.env.VERCEL ? <Analytics /> : null}
       </body>
     </html>
   );

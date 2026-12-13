@@ -83,7 +83,7 @@ export default function Families() {
             <figure className="dc-card flex-1 p-[22px] lg:p-[34px]">
               <OTag className="text-blush-ink">A guardian&apos;s words</OTag>
               <blockquote className="mt-3 font-display text-[26px] font-bold leading-[1.2] lg:mt-4 lg:text-[34px]">&quot;I could see everything. That is why I said yes.&quot;</blockquote>
-              <figcaption className="mt-2.5 text-caption leading-[1.4] text-stone lg:mt-3.5 lg:text-[13px]">Guardian in Ibadan. Sample text until a consented quote is ready.</figcaption>
+              <figcaption className="mt-2.5 text-caption leading-[1.4] text-stone lg:mt-3.5 lg:text-[13px]">Guardian in Naperville, Illinois. Sample text until a consented quote is ready.</figcaption>
             </figure>
             <div className="flex flex-col gap-4 lg:w-[380px] lg:flex-none lg:gap-[18px]">
               <section className="rounded-card bg-butter p-5 text-butter-ink lg:rounded-[28px] lg:p-6">

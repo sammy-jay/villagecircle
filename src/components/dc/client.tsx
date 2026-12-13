@@ -290,7 +290,7 @@ export function Signature({ statement, nameField = "legalName", attestField = "a
   const [attested, setAttested] = useState(false);
   const id = useId();
   const signed = name.trim().length > 1;
-  const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const today = new Date().toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
   useEffect(() => { onChange?.({ name, attested }); }, [name, attested, onChange]);
   return (
     <div className="flex flex-col gap-3.5 rounded-[22px] border-2 border-line bg-card px-5 py-[18px]">

@@ -13,6 +13,7 @@ import { randomUUID } from "crypto";
 import { SMART_PARTS, SMART_MAX, TITLE_MAX, TASK_MAX, TASKS_MAX, cleanTaskLines, goalHealth, goalPct, progressFromTasks, smartFilled, type GoalHealth } from "./domain/goals";
 import { APP_TZ, fmtDayShort, fmtWhen, tzLabel } from "./domain/scheduling";
 import { firstName, shortName } from "./domain/views";
+import { listItems } from "./domain/rich-text";
 import {
   MONTHS, PROGRESS_LABEL, PROGRESS_PCT, aggregateImpact, canRaiseHours, checkInDue, checkInDueAt, hoursAtCap, monthKey, monthName, monthStartUtc, monthlyHoursAfterReset,
   movedForward, nextMonthStartUtc, nextWindowTimes, parseAvailability, raiseHours, shouldResetMonth, isFirstBusinessDay, thanksAttribution, yearStartUtc, fmtHours, type Availability, type CheckInAnswer, CHECKIN_ANSWERS,
@@ -21,7 +22,7 @@ import {
 export type Res<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 const fail = (error: string): { ok: false; error: string } => ({ ok: false, error });
 const oid = (s: string) => /^[0-9a-f]{24}$/i.test(s);
-const dayMonth = (d: Date) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(d);
+const dayMonth = (d: Date) => new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", timeZone: "UTC" }).format(d);
 
 // ───────── D17 Goals and notes ─────────
 export async function goalsAndNotes(userId: string) {
@@ -32,7 +33,7 @@ export async function goalsAndNotes(userId: string) {
   const steps = await db.setting.findMany({ where: { key: { in: conns.map((c) => `steps:${userId}:${c.askId}`) } } });
   const notes = conns.filter((c) => (c.notes ?? "").trim() || (c.nextSteps ?? "").trim()).map((c) => {
     const done = (steps.find((s) => s.key === `steps:${userId}:${c.askId}`)?.value ?? []) as number[];
-    const lines = (c.nextSteps ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
+    const lines = listItems(c.nextSteps);
     return { askId: c.askId, title: c.ask.topic.name, when: `${dayMonth(c.endedAt ?? c.updatedAt)} with ${shortName(c.mentor.user.name)}`, notes: (c.notes ?? "").trim(), steps: lines.map((t, i) => ({ text: t, done: Array.isArray(done) && done.includes(i) })) };
   });
   const saved = (await listSavedResources(userId)).map((r) => ({ id: r.id, title: r.title, meta: `${r.kind}. Reviewed ${r.reviewed}` }));
@@ -176,7 +177,7 @@ export async function monthlyReview(userId: string, now = new Date()) {
   const events = await db.goalEvent.findMany({ where: { userId, createdAt: { gte: from } } });
   const forward = [...new Set(events.filter((e) => movedForward(e.progress)).map((e) => e.goalId))];
   const goals = forward.length ? await db.goal.findMany({ where: { id: { in: forward } } }) : [];
-  const stepCount = held.reduce((n, c) => n + (c.nextSteps ?? "").split("\n").filter((x) => x.trim()).length, 0);
+  const stepCount = held.reduce((n, c) => n + listItems(c.nextSteps).length, 0);
   const parts: string[] = [];
   if (resources.length) parts.push(`You saved ${resources.length === 1 ? resources[0]!.title : `${resources.length} resources`}${stepCount && held[0] ? ` and wrote ${stepCount} next step${stepCount === 1 ? "" : "s"} after speaking with ${firstName(held[0].mentor.user.name)}` : ""}.`);
   else if (stepCount && held[0]) parts.push(`You wrote ${stepCount} next step${stepCount === 1 ? "" : "s"} after speaking with ${firstName(held[0].mentor.user.name)}.`);
@@ -356,7 +357,7 @@ export async function mentorSettings(userId: string, now = new Date()) {
   const hours = (await db.connection.aggregate({ where: { mentorId: m.id, hoursCounted: true, status: "HELD", endedAt: { gte: yearStartUtc(now) } }, _sum: { durationMinutes: true } }))._sum.durationMinutes ?? 0;
   return {
     name: m.user.name, monthlyHours: m.monthlyHours, length: m.conversationLength, grid: a.grid, paused: a.paused, tz: tzLabel(now), listed: m.visibility === "LISTED", approved: m.verification === "APPROVED" && !!m.codeOfConductAt && !!m.orientationDoneAt,
-    lastSaved: m.updatedAt, hoursYear: Math.round(hours / 6) / 10, due: due ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(due) : null,
+    lastSaved: m.updatedAt, hoursYear: Math.round(hours / 6) / 10, due: due ? new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long", timeZone: "UTC" }).format(due) : null,
   };
 }
 export async function reaffirmSafeguarding(userId: string, ip: string): Promise<Res> {

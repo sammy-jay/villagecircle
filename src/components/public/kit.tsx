@@ -138,8 +138,8 @@ export function FactRows({ rows, compact }: { rows: [string, string][]; compact?
 }
 
 const SAMPLE_APPROVAL: [string, string][] = [
-  ["Mentor", "Emergency physician, cleared for young adults"],
-  ["Proposed time", "Thursday 29 October, 6:00 pm WAT"],
+  ["Mentor", "Pediatrician, cleared for young adults"],
+  ["Proposed time", "Thursday, October 29, 6:00 pm CT"],
   ["Length", "60 minutes"],
   ["Recording", "On, and you can ask for it any time"],
 ];
@@ -153,7 +153,7 @@ export function ApprovalSample({ header, compact, className }: { header: ReactNo
   return (
     <figure aria-label="Example of what a guardian sees" className={cn("dc-card", className)}>
       {header}
-      <p className={cn("mt-3 font-display font-extrabold leading-[1.12] tracking-[-.01em]", compact ? "text-[21px] lg:text-[23px]" : "text-[22px]")}>Amara wants to talk with Kwame M. about medicine</p>
+      <p className={cn("mt-3 font-display font-extrabold leading-[1.12] tracking-[-.01em]", compact ? "text-[21px] lg:text-[23px]" : "text-[22px]")}>Ava wants to talk with Dr. Priya N. about medicine</p>
       <div className={compact ? "mt-3 lg:mt-3.5" : "mt-3"}><FactRows rows={SAMPLE_APPROVAL} compact={compact} /></div>
       <div className={cn("flex flex-col gap-2 lg:flex-row lg:gap-2.5", compact ? "mt-3.5 lg:mt-4" : "mt-3.5")} aria-hidden="true">
         <span className={cn(fake, "border-forest bg-forest text-forest-ink", compact ? "h-[50px]" : "h-12")}>Approve mentor and time</span>

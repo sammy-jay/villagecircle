@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useFormState } from "react-dom";
 import { Icon } from "@/components/dc/icons";
-import { CheckList, FieldError, FieldWrap, SelectField, SubmitButton, TextField, areaClass, sayMoreClass } from "@/components/forms/fields";
+import { CheckList, FieldError, FieldWrap, SelectField, SubmitButton, TextField, sayMoreClass } from "@/components/forms/fields";
 import { StepBars } from "@/components/account/shells";
 import { RingAvatar } from "@/components/public/kit";
 import { initials } from "@/components/dc";
@@ -13,6 +13,7 @@ import { SupportPicker } from "@/components/account/support-picker";
 import { JOURNEY_NOTE_MAX, JOURNEY_OPTIONS } from "@/lib/domain/participant-journey";
 import { onboardingAction, type ActionState } from "@/app/account-actions";
 import { cn } from "@/lib/cn";
+import { RichEditor, RichEditorField } from "@/components/app/rich-editor";
 
 export type OnboardingData = { first: string; band: string; cohort?: string | null; country?: string | null; region?: string | null; town?: string | null; journey: string[]; journeyNote?: string | null; support: string[] };
 
@@ -60,7 +61,7 @@ export function OnboardingStep({ step, data }: { step: 1 | 2 | 3; data: Onboardi
                 <CheckList name="journey" options={JOURNEY_OPTIONS} defaultValue={data.journey} label="Your current situation" />
               </FieldWrap>
               <FieldWrap label={<>Anything else you would like us to know?<span className="mt-0.5 block font-normal text-stone">Share anything that could help us better support your journey (optional). Only the team reads this.</span></>} htmlFor="o-note">
-                <textarea id="o-note" name="journeyNote" rows={3} maxLength={JOURNEY_NOTE_MAX} defaultValue={data.journeyNote ?? ""} aria-invalid={state.field === "journeyNote" || undefined} className={areaClass} />
+                <RichEditorField id="o-note" name="journeyNote" label="Anything else you would like us to know" rows={4} max={JOURNEY_NOTE_MAX} defaultValue={data.journeyNote ?? ""} invalid={state.field === "journeyNote"} noLinks />
               </FieldWrap>
               {state.field === "journeyNote" && <FieldError>{state.error}</FieldError>}
             </>

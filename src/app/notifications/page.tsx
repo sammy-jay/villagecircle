@@ -12,6 +12,8 @@ import { APP_TZ } from "@/lib/domain/scheduling";
 import { db } from "@/lib/db";
 import { markAllReadAction, openNotificationAction } from "@/app/participant-actions";
 import { cn } from "@/lib/cn";
+import { RichText } from "@/components/app/rich-text";
+import { plainText } from "@/lib/domain/rich-text";
 import { ALL_CATEGORIES, CATEGORY_LABEL, CATEGORY_LOOK, countByCategory, groupByWhen, noticeCategory, noticeIcon, noticeLink, noticeTime, visibleCategories, type NoticeCategory } from "@/lib/domain/notification-kind";
 
 export const metadata = { title: "Notifications" };
@@ -90,6 +92,7 @@ export default async function Notifications({ searchParams }: { searchParams: { 
             {list.map((n, idx) => {
               const look = CATEGORY_LOOK[n.category];
               const to = noticeLink(n.event, n.link) ?? (role === "PARTICIPANT" ? fallback(n.event) : home);
+              const rich = n.event === "broadcast.announcement"; // announcements are written with formatting and read here in full
               return (
                 <form key={n.id} action={openNotificationAction} className={cn(idx > 0 && "border-t border-line")}>
                   <input type="hidden" name="id" value={n.id} /><input type="hidden" name="to" value={to} />
@@ -100,7 +103,7 @@ export default async function Notifications({ searchParams }: { searchParams: { 
                         <span className={cn("min-w-0 flex-1 text-[15.5px] leading-[1.25] lg:text-[16px]", n.unread ? "font-extrabold" : "font-semibold")}>{n.title}</span>
                         <span className="shrink-0 pt-0.5 text-[12.5px] text-stone">{noticeTime(n.createdAt, now, tz)}</span>
                       </span>
-                      <span className="mt-1 block text-[14px] leading-[1.45] text-bark">{n.body}</span>
+                      {!rich && <span className="mt-1 block text-[14px] leading-[1.45] text-bark">{plainText(n.body)}</span>}
                       <span className="mt-2 flex items-center gap-2">
                         <span className={cn("rounded-full px-2.5 py-[3px] text-[12px] font-bold", look.tag)}>{CATEGORY_LABEL[n.category]}</span>
                         {n.unread && <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-clay"><span className="size-2 rounded-full bg-clay" />New</span>}
@@ -108,6 +111,7 @@ export default async function Notifications({ searchParams }: { searchParams: { 
                     </span>
                     <Icon name="chevronRight" size={20} className="mt-3 shrink-0 text-stone" />
                   </button>
+                  {rich && <div className="px-3.5 pb-4 pl-[70px] text-bark lg:pl-[84px] lg:pr-5"><RichText body={n.body} size="sm" inherit /></div>}
                 </form>
               );
             })}

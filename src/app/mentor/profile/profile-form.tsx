@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import { Icon } from "@/components/dc/icons";
-import { CountedTextarea, Select } from "@/components/dc/client";
+import { Select } from "@/components/dc/client";
 import { profileAction, type MState } from "../actions";
 import { cn } from "@/lib/cn";
+import { RichEditorField } from "@/components/app/rich-editor";
 
 function Save() {
   const { pending } = useFormStatus();
@@ -20,7 +21,7 @@ export function ProfileForm({ p, options }: { p: { bio: string; primaryExpertise
   const flip = (v: string) => setExtra((x) => (x.includes(v) ? x.filter((y) => y !== v) : x.length >= 2 ? x : [...x, v]));
   return (
     <form action={action} className="flex flex-col gap-4">
-      <div><label htmlFor="bio" className="dc-label">Bio</label><CountedTextarea id="bio" name="bio" max={600} rows={4} defaultValue={p.bio} /><span className="dc-hint">If you change your bio, the team looks at it again before it shows. Until then your last cleared bio stays visible.</span></div>
+      <div><label htmlFor="bio" className="dc-label">Bio</label><RichEditorField id="bio" name="bio" label="Bio" max={600} rows={5} defaultValue={p.bio} noLinks /><span className="dc-hint">If you change your bio, the team looks at it again before it shows. Until then your last cleared bio stays visible.</span></div>
       <div><p className="dc-label">Main field of expertise</p><Select name="primaryExpertise" options={options} value={primary} onChange={(v) => { setPrimary(v); setExtra((x) => x.filter((y) => y !== v)); }} sayMore={{ name: "expertiseOther", defaultValue: p.expertiseOther, placeholder: "If Other, tell us your field", show: "selected" }} /></div>
       <div>
         <p className="dc-label">Up to two more fields</p>

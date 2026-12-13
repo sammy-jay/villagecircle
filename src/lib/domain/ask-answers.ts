@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { detectContactDetails } from "./contact-detect";
+import { plainText } from "./rich-text";
 
 /** What a participant writes in the wizard (D2 / D12). */
 export const askAnswersSchema = z.object({
@@ -33,7 +34,7 @@ export const PROMPTS = [
 export const EXTRA_PROMPT = { key: "q4", label: "4. Is there anything else we should know?", hint: "Optional", example: "Any additional information that might help us understand your needs.", short: "Anything else" } as const;
 
 /** A prompt counts once it has a few honest sentences (at least 5 words and 25 characters). */
-export const promptDone = (s: string) => s.trim().length >= 25 && s.trim().split(/\s+/).length >= 5;
+export const promptDone = (s: string) => { const t = plainText(s); return t.length >= 25 && t.split(/\s+/).length >= 5; }; // formatting marks do not count
 /** Topic is worth 10, each prompt 30. D2 shows 70% with one thin prompt; the line to continue is 80%. */
 export const CONTINUE_AT = 80;
 export function completeness(a: Partial<AskAnswers>, hasTopic = true): number {

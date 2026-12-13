@@ -11,7 +11,7 @@ import { ReportForm } from "./report-form";
 export const metadata = { title: "Report a concern" };
 export const dynamic = "force-dynamic";
 
-const dm = (d: Date) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(d);
+const dm = (d: Date) => new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short" }).format(d);
 const first = (n: string) => n.split(" ")[0] ?? n;
 const short = (n: string) => { const [a, b] = n.split(" "); return b ? `${a} ${b[0]}.` : a ?? n; };
 

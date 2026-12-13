@@ -4,7 +4,7 @@ import { useFormState } from "react-dom";
 import { FieldWrap, SelectField, SubmitButton } from "@/components/forms/fields";
 import { giveBackAction, type ExState } from "@/app/asks/exception-actions";
 
-const TOPICS = ["Choosing a college or course", "JAMB and exams", "Writing a CV", "Starting something", "Money and scholarships", "Something else"].map((x) => ({ value: x, label: x }));
+const TOPICS = ["Choosing a college or course", "SAT, ACT and exams", "Writing a résumé", "Starting something", "Money and scholarships", "Something else"].map((x) => ({ value: x, label: x }));
 const HOW = ["Answer a question in writing", "Be a guest at a Q&A", "Share my story", "Mentor when I am 18"].map((x) => ({ value: x, label: x }));
 
 /** EX17: a note of interest. Nothing is set up until the team gets in touch. */

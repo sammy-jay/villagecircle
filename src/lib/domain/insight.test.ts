@@ -65,5 +65,5 @@ describe("impact is counts only", () => {
 
 describe("relative time", () => {
   const now = new Date("2026-10-14T12:00:00Z");
-  it("reads naturally", () => { expect(relativeTime(new Date("2026-10-14T10:00:00Z"), now)).toBe("2 hours ago"); expect(relativeTime(new Date("2026-10-13T09:00:00Z"), now)).toBe("Yesterday"); expect(relativeTime(new Date("2026-10-03T09:00:00Z"), now)).toBe("3 Oct"); });
+  it("reads naturally", () => { expect(relativeTime(new Date("2026-10-14T10:00:00Z"), now)).toBe("2 hours ago"); expect(relativeTime(new Date("2026-10-13T09:00:00Z"), now)).toBe("Yesterday"); expect(relativeTime(new Date("2026-10-03T09:00:00Z"), now)).toBe("Oct 3"); });
 });

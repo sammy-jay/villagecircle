@@ -12,7 +12,7 @@ export const waitingOnGuardianTime = (t: { state: string; minor: boolean; connec
   !!t && t.minor && t.state === "CONNECTION_APPROVED" && !!t.connection?.scheduledAt && !t.connection.guardianTimeApprovedAt;
 
 const greetingFor = (d: Date) => {
-  const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), hour: "numeric", hourCycle: "h23" }).format(d));
+  const h = Number(new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), hour: "numeric", hourCycle: "h23" }).format(d));
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 };
 
@@ -35,7 +35,7 @@ export async function homeFor(userId: string) {
   return {
     first: user.name.split(" ")[0] ?? "friend",
     minor: own.minor,
-    dateLine: `${new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), weekday: "long", day: "numeric", month: "long" }).format(now).toUpperCase()}${user.town ? ` · ${user.town.toUpperCase()}` : ""}`,
+    dateLine: `${new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), weekday: "long", day: "numeric", month: "long" }).format(now).toUpperCase()}${user.town ? ` · ${user.town.toUpperCase()}` : ""}`,
     greeting: greetingFor(now),
     guardian,
     // N09: nobody has sent an Ask yet.

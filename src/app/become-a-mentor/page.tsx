@@ -24,7 +24,7 @@ const SIGN = [
 
 function Challenge({ className }: { className?: string }) {
   return (
-    <section id="challenge" className={cn("dc-card scroll-mt-6 p-6", className)}>
+    <section className={cn("dc-card p-6", className)}>
       <H as="h2" className="text-[22px]">One Hour Challenge</H>
       <div className="mt-3.5 flex items-center gap-4">
         <IconTile icon="clock" tone="butter" size={72} iconSize={36} radius={16} />

@@ -39,7 +39,7 @@ export default async function DataRequests({ searchParams }: { searchParams: { k
           {d.minor && d.request === "Delete account" && <p className="mt-2 text-[14.5px] text-bark">A child cannot delete an account alone. We wait for the guardian to confirm before anything is removed. Due {day(d.due)}.</p>}
           <div className="mt-2"><KV rows={[["Open incidents involving them", String(d.openIncidents)], ["Team state", d.teamState ? d.teamState.toLowerCase() : "Not started"], ["Delete now", d.canDeleteNow ? "Allowed" : d.deleteBlocked ?? "Not allowed"]]} /></div>
           {!d.status.done && (
-            <ActionForm action={dataRequestAction} className="mt-3" ok={{ CONFIRM: "Confirmed.", HOLD: "Legal hold placed.", RELEASE: "Hold lifted.", DONE: "Marked complete.", DELETE_NOW: "Deleted. The account is anonymised." }}>
+            <ActionForm action={dataRequestAction} className="mt-3" ok={{ CONFIRM: "Confirmed.", HOLD: "Legal hold placed.", RELEASE: "Hold lifted.", DONE: "Marked complete.", DELETE_NOW: "Deleted. The account is anonymized." }}>
               <input type="hidden" name="key" value={d.key} />
               <input name="note" className="dc-saymore" placeholder="Add a note for the audit log (optional)" aria-label="Note for the audit log" />
               <div className="flex flex-wrap gap-2.5">
@@ -54,7 +54,7 @@ export default async function DataRequests({ searchParams }: { searchParams: { k
       )}
       <Panel>
         <h2 className="font-display text-[19px] font-extrabold">What is kept after deletion</h2>
-        <div className="mt-2"><KV rows={[["Consent and attestation records", "Statutory period (to be confirmed with counsel)"], ["Closed Asks", "Deleted after 24 months"], ["Incident records", "Kept, restricted access"], ["Thanks", "Anonymised"]]} /></div>
+        <div className="mt-2"><KV rows={[["Consent and attestation records", "Statutory period (to be confirmed with counsel)"], ["Closed Asks", "Deleted after 24 months"], ["Incident records", "Kept, restricted access"], ["Thanks", "Anonymized"]]} /></div>
       </Panel>
       <Note tone="butter" icon="info">Retention periods here are placeholders until counsel confirms them.</Note>
     </AdminShell>

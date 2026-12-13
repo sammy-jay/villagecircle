@@ -11,6 +11,7 @@ import { parseAnswers } from "./domain/ask-answers";
 import { shortName } from "./domain/views";
 import { reviewSteps } from "./domain/review-steps";
 import { STATUS_VIEW, rolesLabel, actionLabel, actorLabel, fmtStamp } from "./domain/admin-safety-1";
+import { firstSentence, plainText } from "./domain/rich-text";
 import {
   cleanTopic, slugify, type TopicInput, type Audience, audienceRoles, validateBroadcast, canSendBroadcast, queueStatus, durationLabel, windowEndsLabel, breachingSoon, loadWidth,
   maskEmail, canRevealContact, canSeeIncidentDetail, type SearchScope, showScope, planBulk, BULK_MAX, type BulkAction, type BulkItem, HEALTH_LABEL, REVIEW_STEPS, currentStep, PLAYBOOK,
@@ -201,7 +202,7 @@ export async function bulkQueue(now: Date = new Date()) {
     rows: asks.map((a) => {
       const item: BulkItem = { state: a.state, reason: a.reasonCode, flags: a.review?.flags ?? [], minor: !!a.participant.user.dateOfBirth && isMinor(a.participant.user.dateOfBirth), pausedForCrisis: a.pausedForCrisis, hasIncident: flagged.has(a.participant.userId) };
       const age = a.participant.user.dateOfBirth ? ageOn(a.participant.user.dateOfBirth) : null;
-      const title = (parseAnswers(a.answers).q1.split(/[.?!]/)[0]?.trim() || a.topic.name);
+      const title = (firstSentence(parseAnswers(a.answers).q1) || a.topic.name);
       return { id: a.id, title: `${a.topic.name}${age != null ? (age < 18 ? `, ${age >= 16 ? "16 to 17" : "15"}` : ", 18+") : ""}`, sub: title, reason: a.reasonCode ? a.reasonCode.replace("_", "-") : "R-NEW", waiting: durationLabel(now.getTime() - (a.submittedAt ?? a.createdAt).getTime()), reviewer: a.review?.reviewerId ? nameOf.get(a.review.reviewerId) ?? "Reviewer" : "Unassigned", locked: !planBulk("ASSIGN", [{ id: a.id, ...item }]).eligible.length, safeguarding: item.pausedForCrisis || item.hasIncident || a.reasonCode === "R_FLAG" || a.reasonCode === "R_CONCERN" || item.flags.some((f) => f !== "CONTACT_DETAILS"), tone: (a.reasonCode === "R_TIME" ? "warn" : a.reasonCode === "R_THIN" || a.reasonCode === "R_FLAG" || a.reasonCode === "R_CONCERN" ? "bad" : "neutral") as "warn" | "bad" | "neutral" };
     }),
   };
@@ -245,7 +246,7 @@ export async function playbookContext(askId: string | undefined, asked?: string)
   // Done from the work itself (expertise, summary, release) as well as the reviewer's ticks, like the step bar.
   const done = ask ? reviewSteps({ state: ask.state, review: ask.review }).done : [];
   const step = currentStep(done, asked);
-  const q = ask ? parseAnswers(ask.answers).q1 : "";
+  const q = ask ? plainText(parseAnswers(ask.answers).q1) : "";
   return {
     ask: ask ? { id: ask.id, title: ask.topic.name, question: q, reason: ask.reasonCode ? ask.reasonCode.replace("_", "-") : "R-NEW" } : null,
     steps: REVIEW_STEPS.map(([letter, label]) => ({ letter, label, state: done.includes(letter) ? ("done" as const) : letter === step ? ("now" as const) : ("todo" as const) })),

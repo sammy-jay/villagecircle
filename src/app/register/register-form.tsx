@@ -20,7 +20,7 @@ export function RegisterForm({ role, minAge }: { role: SignupRole; minAge: numbe
   const router = useRouter();
   const [state, action] = useFormState<ActionState, FormData>(registerAction, {});
   const [band, setBand] = useState<Band>(role === "participant" ? "" : "adult");
-  const [country, setCountry] = useState("Nigeria");
+  const [country, setCountry] = useState("United States");
   const regions = regionsFor(country);
   const err = (f: string) => (state.field === f ? state.error : undefined);
   const pickBand = (b: Band) => { if (b === "under") router.push("/under-15"); else setBand(b); };

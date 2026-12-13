@@ -6,6 +6,7 @@ import { ActionForm, Submit } from "@/components/app/action-form";
 import { adminPage } from "@/lib/admin-ctx";
 import { getReviewDetail } from "@/lib/review";
 import { confirmAction } from "../../../asks-actions";
+import { tzAbbr } from "@/lib/domain/scheduling";
 
 export const metadata = { title: "Step forward" };
 export const dynamic = "force-dynamic";
@@ -51,7 +52,7 @@ export default async function StepForward({ params }: { params: { id: string } }
           <Panel>
             <h2 className="font-display text-[21px] font-extrabold">Facilitate scheduling</h2>
             <p className="mt-1 text-[14px] text-bark">The confirmed mentor offered these times. The family picks one{d.participant.minor ? " and the guardian approves it" : ""}.</p>
-            <ul className="mt-3 flex flex-col gap-2">{d.connection.offered.map((t) => <li key={t.toISOString()} className="flex justify-between rounded-[14px] bg-sand px-4 py-2.5 text-[14.5px]"><b>{when(t)} WAT</b>{d.connection?.scheduledAt && +d.connection.scheduledAt === +t && <Pill tone="mint">Chosen</Pill>}</li>)}</ul>
+            <ul className="mt-3 flex flex-col gap-2">{d.connection.offered.map((t) => <li key={t.toISOString()} className="flex justify-between rounded-[14px] bg-sand px-4 py-2.5 text-[14.5px]"><b>{when(t)} {tzAbbr(t)}</b>{d.connection?.scheduledAt && +d.connection.scheduledAt === +t && <Pill tone="mint">Chosen</Pill>}</li>)}</ul>
           </Panel>
           <Panel className="py-2 lg:py-2"><KV rows={[
             ["Guardian approval of mentor", d.participant.minor ? (d.connection.mentorApproved ? `Received ${day(d.connection.mentorApproved)}` : "Waiting") : "Not needed"],

@@ -22,7 +22,7 @@ export default async function Thanks({ params }: { params: { id: string } }) {
       <ul className="mt-2.5 flex list-disc flex-col gap-1.5 pl-5 text-[13.5px] text-bark">
         <li>{v.mentorFirst} sees your first name, the chips and your message.</li>
         {v.minor && <li>Your guardian can read it too, because you are under 18.</li>}
-        <li>Nobody sees your surname, school or contact details.</li>
+        <li>Nobody sees your last name, school or contact details.</li>
         <li>The team reads every thank-you before it is seen by anyone else.</li>
       </ul>
     </Card>

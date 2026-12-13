@@ -8,7 +8,7 @@ import { SignOutButton } from "@/components/app/sign-out";
 import { mentorPage } from "@/lib/mentor-ctx";
 import { mentorSettings } from "@/lib/insight";
 import { reaffirmView } from "@/lib/reaffirm";
-import { APP_TZ } from "@/lib/domain/scheduling";
+import { APP_TZ, tzLabel } from "@/lib/domain/scheduling";
 import { listedAction } from "../actions";
 import { AvailabilityForm } from "../availability-form";
 import { ChallengeRing } from "../mentor-kit";
@@ -17,7 +17,7 @@ import { ReaffirmForm } from "../reaffirm-form";
 export const metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
 
-const day = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), day: "numeric", month: "long" }).format(d);
+const day = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), day: "numeric", month: "long" }).format(d);
 
 /** D7 Settings (both states of the re-affirmation card): how much and when, the yearly promise, the challenge, privacy and data. */
 export default async function MentorSettings() {
@@ -41,7 +41,7 @@ export default async function MentorSettings() {
         <h2 className="font-display text-[24px] font-extrabold">How much, and when</h2>
         <p className="text-[14.5px] text-bark">You decide. Change it any time. Hours a month: <b>{s.monthlyHours}</b>, conversations of <b>{s.length} minutes</b>. <Link href="/mentor/availability" className="font-bold text-clay">Change limits</Link></p>
       </section>
-      <AvailabilityForm compact grid={s.grid} monthlyHours={s.monthlyHours} length={s.length} paused={s.paused} lastSaved={day(s.lastSaved)} />
+      <AvailabilityForm compact tzName={tzLabel()} grid={s.grid} monthlyHours={s.monthlyHours} length={s.length} paused={s.paused} lastSaved={day(s.lastSaved)} />
 
       <Card className="flex flex-col gap-3 p-5 lg:p-6">
         <div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-sand px-3 py-1.5 text-[12.5px] font-semibold">Every 12 months</span>{v.nextDueAt && <span className={`rounded-full px-3 py-1.5 text-[12.5px] font-semibold ${v.dueSoon || v.kind === "LAPSED" ? "bg-blush text-blush-ink" : "bg-mint text-mint-ink"}`}>Due {day(v.nextDueAt)}</span>}</div>

@@ -33,11 +33,17 @@ function VideoLesson({ module, done }: { module: (typeof ORIENTATION_MODULES)[nu
         <span className="text-[13px] text-stone">{module.duration}</span>
       </summary>
       <div className="flex flex-col gap-3 border-t border-line bg-sand/50 p-4">
-        <div className="flex min-h-36 flex-col items-center justify-center gap-2 rounded-[16px] border border-line bg-card px-5 py-6 text-center">
-          <span className="flex size-11 items-center justify-center rounded-full bg-mint text-mint-ink"><Icon name="play" size={20} /></span>
-          <p className="font-semibold">Video coming soon</p>
-          <p className="max-w-md text-[13.5px] leading-normal text-stone">This is a temporary placeholder for the recorded lesson. Replace it with the orientation video when it is ready.</p>
-        </div>
+        {module.video ? (
+          /\.(mp4|webm)(\?|$)/i.test(module.video)
+            ? <video controls preload="metadata" className="aspect-video w-full rounded-[16px] bg-ink" src={module.video} aria-label={module.title} />
+            : <iframe src={module.video} title={module.title} className="aspect-video w-full rounded-[16px] border-0 bg-ink" allow="fullscreen; picture-in-picture" allowFullScreen />
+        ) : (
+          <div className="flex min-h-36 flex-col items-center justify-center gap-2 rounded-[16px] border border-line bg-card px-5 py-6 text-center">
+            <span className="flex size-11 items-center justify-center rounded-full bg-mint text-mint-ink"><Icon name="play" size={20} /></span>
+            <p className="font-semibold">Video coming soon</p>
+            <p className="max-w-md text-[13.5px] leading-normal text-stone">We are finishing the recording of this lesson. You can mark it as watched for now; the video will appear here once it is ready.</p>
+          </div>
+        )}
         {complete ? (
           <p className="flex items-center gap-2 text-[14px] font-semibold text-forest"><Icon name="check" size={17} />Watched</p>
         ) : (

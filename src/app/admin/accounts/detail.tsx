@@ -36,7 +36,7 @@ export function AccountDetail({ a, canSuspend, canDelete }: { a: A; canSuspend: 
         <Panel>
           <h3 className="font-display text-[19px] font-extrabold">Delete account and data</h3>
           <p className="mt-1 text-[14px] text-bark">Personal data is removed after a 30-day hold, and consent records are kept for the statutory period.</p>
-          <ActionForm action={deleteAccountAction} className="mt-3" ok="Deletion scheduled. The account is suspended now and anonymised after 30 days." confirm={{ title: `Schedule deletion of ${a.name}?`, body: "The account is suspended now and anonymised after 30 days. This cannot be undone after the hold.", confirmLabel: "Schedule deletion", danger: true }}>
+          <ActionForm action={deleteAccountAction} className="mt-3" ok="Deletion scheduled. The account is suspended now and anonymized after 30 days." confirm={{ title: `Schedule deletion of ${a.name}?`, body: "The account is suspended now and anonymized after 30 days. This cannot be undone after the hold.", confirmLabel: "Schedule deletion", danger: true }}>
             <input type="hidden" name="id" value={a.id} />
             <div><label htmlFor="typed" className="dc-label">Type the name to confirm</label><input id="typed" name="typed" autoComplete="off" placeholder={a.name} className="dc-input" /></div>
             <Submit variant="outline" icon="trash" className="self-start">Delete account and data</Submit>

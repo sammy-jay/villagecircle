@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { db } from "./db";
 import { audit } from "./audit";
-import { isMinor } from "./domain/age";
+import { ageOn } from "./domain/age";
+import { ageBandText, type SharedDetail } from "./domain/views";
+import { GOALS, STAGES } from "@/components/account/options";
 import { detectContactDetails } from "./domain/contact-detect";
 import { checkJourneyNote, cleanJourney } from "./domain/participant-journey";
 import { cleanSupport } from "./domain/participant-support";
@@ -24,10 +26,25 @@ export async function profileView(userId: string) {
   const show = Object.fromEntries(SHOW_KEYS.map((k) => [k, v[k] !== false])) as Record<ShowKey, boolean>;
   const goal = u.participant.goalsText;
   return {
-    first: u.name.split(" ")[0] ?? "", band: u.dateOfBirth && isMinor(u.dateOfBirth) ? "15 to 17" : "18 and over", cohort: u.participant.cohort, country: u.countryOfResidence, region: u.region, town: u.town,
+    first: u.name.split(" ")[0] ?? "", band: ageBandText(u.dateOfBirth ? ageOn(u.dateOfBirth) : null), cohort: u.participant.cohort, country: u.countryOfResidence, region: u.region, town: u.town,
     journey: u.participant.journey, journeyNote: u.participant.journeyNote ?? "", support: u.participant.support, goal: goal[0] ?? "", goalMore: goal[1] ?? "", languages: u.languages,
     show, updatedAt: u.participant.updatedAt,
   };
+}
+
+/**
+ * What a matched mentor sees beyond first name and age band: only the parts the participant left switched on in
+ * My profile and privacy (stage, what they want help with, goal, state). Same rows as the settings preview.
+ */
+export async function sharedWithMentor(userId: string): Promise<SharedDetail[]> {
+  const p = await profileView(userId); if (!p) return [];
+  const rows: SharedDetail[] = [];
+  const stage = STAGES.find(([k]) => k === p.cohort)?.[1];
+  if (p.show.stage && stage) rows.push({ label: "Where they are", value: stage });
+  if (p.show.goal && GOALS.includes(p.goal)) rows.push({ label: "Their goal", value: p.goal }); // fixed choices only: free text is never passed on unreviewed
+  if (p.show.support && p.support.length) rows.push({ label: "Looking for help with", value: p.support });
+  if (p.show.state && p.region) rows.push({ label: "State", value: p.region });
+  return rows;
 }
 
 const input = z.object({

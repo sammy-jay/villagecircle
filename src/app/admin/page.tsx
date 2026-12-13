@@ -24,7 +24,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: { 
   const sees = (p: string) => c.perms.includes(p as never);
   const o = await overview(c.roles);
   const now = new Date();
-  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), hour: "numeric", hourCycle: "h23" }).format(now));
+  const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), hour: "numeric", hourCycle: "h23" }).format(now));
   const actions = o.actions.filter((a) => sees(a.href.startsWith("/admin/incidents") ? "safety.view" : a.href.startsWith("/admin/help") ? "help" : a.href.startsWith("/admin/moderation") ? "moderation" : a.href.startsWith("/admin/mentors") || a.href.startsWith("/admin/guardians") ? "applications.view" : "asks.view"));
   const first = actions[0];
   const pipeTotal = Math.max(1, ...STAGES.map(([k]) => o.pipeline[k] ?? 0));

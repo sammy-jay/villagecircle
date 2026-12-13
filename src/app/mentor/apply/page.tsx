@@ -4,16 +4,17 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/dc/icons";
 import { Field, Input, initials } from "@/components/dc";
-import { CountedTextarea, Select } from "@/components/dc/client";
+import { Select } from "@/components/dc/client";
 import { COUNTRIES, EXPERIENCE_YEARS, MENTOR_AREAS, MENTOR_HEARD, MONTHLY_HOURS, SENIORITY, TIME_ZONES, opts } from "@/components/account/options";
 import { mentorHome, mentorPage } from "@/lib/mentor-ctx";
 import { applyView } from "@/lib/mentor";
 import { EXPERTISE, expertiseLabel } from "@/lib/domain/expertise";
 import { ATTESTATION_VERSION } from "@/lib/domain/mentor-application";
-import { APP_TZ } from "@/lib/domain/scheduling";
+import { APP_TZ, fmtTime, tzLabel } from "@/lib/domain/scheduling";
 import { cn } from "@/lib/cn";
 import { AreaChips, ApplyForm, Commitments, SendForm, type CommitmentDoc } from "./apply-forms";
 import { NextSteps, Note, Panel, Review, Rows, Why } from "../mentor-kit";
+import { RichEditorField } from "@/components/app/rich-editor";
 
 export const metadata = { title: "Become a mentor" };
 export const dynamic = "force-dynamic";
@@ -28,8 +29,8 @@ const COMMITMENTS: [string, string, CommitmentDoc?][] = [
   ["No contact details", "I will never swap phone numbers, emails or social handles with a young person, or move a conversation off the platform."],
 ];
 const SIGN_STATEMENT = "I confirm everything above is true, that I have read and agree to the Code of Conduct and Safeguarding Policy, and that typing my legal name is my signature.";
-const longDate = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), day: "numeric", month: "long", year: "numeric" }).format(d);
-const time = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), hour: "numeric", minute: "2-digit" }).format(d);
+const longDate = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), day: "numeric", month: "long", year: "numeric" }).format(d);
+const time = (d: Date) => fmtTime(d);
 
 type Rec = Record<string, unknown>;
 const s = (o: Rec | null | undefined, k: string) => (o && o[k] != null ? (Array.isArray(o[k]) ? (o[k] as string[]).join(", ") : String(o[k])) : "");
@@ -63,22 +64,22 @@ export default async function Apply({ searchParams }: { searchParams: { step?: s
           <div className="grid gap-4 lg:grid-cols-2">
             <Field label="Full legal name" htmlFor="name" hint="From your account."><Input id="name" value={u.name} readOnly aria-readonly /></Field>
             <Field label="Email" htmlFor="email"><Input id="email" value={u.email} readOnly aria-readonly /></Field>
-            <Field label="Date of birth" htmlFor="dob" hint="Mentors must be 21 or older."><Input id="dob" value={u.dateOfBirth ? new Intl.DateTimeFormat("en-GB", { timeZone: "UTC" }).format(u.dateOfBirth) : "Not given"} readOnly aria-readonly /></Field>
+            <Field label="Date of birth" htmlFor="dob" hint="Mentors must be 21 or older."><Input id="dob" value={u.dateOfBirth ? new Intl.DateTimeFormat("en-US", { timeZone: "UTC" }).format(u.dateOfBirth) : "Not given"} readOnly aria-readonly /></Field>
             <Field label="Mobile number" htmlFor="phone" hint="Only the team can see this."><Input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="+234 801 234 5678" defaultValue={s(s1, "phone") || u.phone || ""} /></Field>
             <Field label="Country of residence"><Select name="country" options={opts(COUNTRIES)} defaultValue={s(s1, "country") || u.countryOfResidence || ""} /></Field>
-            <Field label="State or region" htmlFor="region"><Input id="region" name="region" placeholder="For example, Lagos or Texas" defaultValue={s(s1, "region")} /></Field>
+            <Field label="State or region" htmlFor="region"><Input id="region" name="region" placeholder="For example, Texas or Illinois" defaultValue={s(s1, "region")} /></Field>
           </div>
           <Field label="Languages you can mentor in" htmlFor="languages">
-            <Input id="languages" name="languages" placeholder="English, Yoruba" defaultValue={s(s1, "languages") || u.languages.join(", ")} />
-            <input name="languagesMore" defaultValue={s(s1, "languagesMore")} placeholder="Say more (optional), for example: I can switch to Pidgin" aria-label="Say more about languages (optional)" className="dc-saymore mt-[7px]" />
+            <Input id="languages" name="languages" placeholder="English, Spanish" defaultValue={s(s1, "languages") || u.languages.join(", ")} />
+            <input name="languagesMore" defaultValue={s(s1, "languagesMore")} placeholder="Say more (optional), for example: I can switch to Spanish" aria-label="Say more about languages (optional)" className="dc-saymore mt-[7px]" />
           </Field>
           <div className="grid gap-4 lg:grid-cols-2">
-            <Field label="Time zone" hint="Young adults see your times in WAT."><Select name="timeZone" options={opts(TIME_ZONES)} defaultValue={s(s1, "timeZone")} /></Field>
+            <Field label="Time zone" hint={`Participants see your times in ${tzLabel()}.`}><Select name="timeZone" options={opts(TIME_ZONES)} defaultValue={s(s1, "timeZone")} /></Field>
             <Field label="Years of experience"><Select name="experience" options={opts(EXPERIENCE_YEARS)} defaultValue={s(s1, "experience")} /></Field>
           </div>
           <Field label="How did you hear about us?"><Select name="heard" options={opts(MENTOR_HEARD)} defaultValue={s(s1, "heard")} sayMore={{ name: "heardMore", defaultValue: s(s1, "heardMore"), show: "always" }} /></Field>
           <Field label="Short bio" htmlFor="bio" hint="Shown to the team, and in short on your profile. Write like you talk.">
-            <CountedTextarea id="bio" name="bio" max={600} rows={4} defaultValue={bio} placeholder="What you do, the road you took, and what you are happy to talk about." />
+            <RichEditorField id="bio" name="bio" label="Bio" max={600} rows={5} defaultValue={bio} noLinks placeholder="What you do, the road you took, and what you are happy to talk about." />
           </Field>
         </Panel>
         <p className="flex items-center gap-2.5 rounded-[18px] bg-mint px-4 py-3 text-[13.5px] text-mint-ink lg:hidden"><Icon name="info" size={18} className="shrink-0" />Country, languages and time zone are used for matching and counts only.</p>
@@ -97,7 +98,7 @@ export default async function Apply({ searchParams }: { searchParams: { step?: s
             <Field label="Hours a month" hint="One hour is enough. Change it any time."><Select name="monthlyHours" options={MONTHLY_HOURS.map(([value, label]) => ({ value, label }))} defaultValue={s(s2, "monthlyHours") || "1"} /></Field>
             <Field label="Conversation length"><Select name="conversationLength" options={[{ value: "30", label: "30 minutes" }, { value: "60", label: "60 minutes" }]} defaultValue={s(s2, "conversationLength") || "60"} /></Field>
           </div>
-          <Field label="LinkedIn page (optional)" htmlFor="li" hint="A CV or LinkedIn never blocks you. If the team needs more, a person asks you."><Input id="li" name="linkedinUrl" placeholder="linkedin.com/in/yourname" defaultValue={s(s2, "linkedinUrl")} /></Field>
+          <Field label="LinkedIn page (optional)" htmlFor="li" hint="A résumé or LinkedIn never blocks you. If the team needs more, a person asks you."><Input id="li" name="linkedinUrl" placeholder="linkedin.com/in/yourname" defaultValue={s(s2, "linkedinUrl")} /></Field>
           <fieldset className="rounded-[20px] bg-sand p-4 lg:p-5">
             <legend className="sr-only">Meet young adults under 18</legend>
             <p className="text-[16px] font-extrabold">Meet young adults under 18, with a guardian?</p>
@@ -150,7 +151,7 @@ export default async function Apply({ searchParams }: { searchParams: { step?: s
   }
 
   const titles = ["Tell us about yourself", "What do you do, and what could you help with?", "Keeping young adults safe", "Ready to step into the village?"];
-  const subs = ["You do not need a perfect profile. We only ask what helps us place you well and keep young adults safe.", "Pick from the list so the right Asks find you. Takes about two minutes.", "Someone will trust you with a real question. These four commitments are how we honour that trust.", "Have a last look. You can edit anything before you send."];
+  const subs = ["You do not need a perfect profile. We only ask what helps us place you well and keep young adults safe.", "Pick from the list so the right Asks find you. Takes about two minutes.", "Someone will trust you with a real question. These four commitments are how we honor that trust.", "Have a last look. You can edit anything before you send."];
   const phoneSubs = ["Only what helps us place you well and keep young adults safe.", "Pick from the list so the right Asks find you.", "Four promises, then sign with your legal name.", "Have a last look before you send."];
   const saved = v.savedAt && v.state === "DRAFT";
   const closeBtn = step < 4

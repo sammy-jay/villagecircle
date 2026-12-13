@@ -5,14 +5,14 @@ import { ParticipantShell } from "@/components/app/app-shell";
 import { Card } from "@/components/app/feed";
 import { participantPage } from "@/lib/participant-ctx";
 import { preJoinView, trackerView } from "@/lib/connections";
-import { APP_TZ, joinOpensAt } from "@/lib/domain/scheduling";
+import { APP_TZ, joinOpensAt, ampm } from "@/lib/domain/scheduling";
 import { JoinButton, Preview, Questions } from "./prejoin";
 import { CallHeadline } from "@/components/app/call-clock";
 
 export const metadata = { title: "Before the call" };
 export const dynamic = "force-dynamic";
 
-const f = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), ...o }).format(d);
+const f = (d: Date, o: Intl.DateTimeFormatOptions) => ampm(new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), ...o }).format(d));
 const clock = (d: Date) => f(d, { hour: "numeric", minute: "2-digit", hour12: true });
 
 /** CL1 Before the call: preview, checks, questions, join. Opens 10 minutes before the start. */

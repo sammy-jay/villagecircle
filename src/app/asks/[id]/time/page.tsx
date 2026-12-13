@@ -4,14 +4,15 @@ import { ParticipantShell } from "@/components/app/app-shell";
 import { Card, PASTEL } from "@/components/app/feed";
 import { participantPage } from "@/lib/participant-ctx";
 import { trackerView } from "@/lib/connections";
-import { APP_TZ } from "@/lib/domain/scheduling";
+import { APP_TZ, ampm } from "@/lib/domain/scheduling";
 import { cn } from "@/lib/cn";
 import { TimePicker, type Day } from "./time-picker";
+import { RichText } from "@/components/app/rich-text";
 
 export const metadata = { title: "Pick a time" };
 export const dynamic = "force-dynamic";
 
-const f = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), ...o }).format(d);
+const f = (d: Date, o: Intl.DateTimeFormatOptions) => ampm(new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), ...o }).format(d));
 const clock = (d: Date) => f(d, { hour: "numeric", minute: "2-digit", hour12: true });
 
 /** D14 Pick a time from the times the mentor offered. Only while the connection is approved and unbooked. */
@@ -38,7 +39,7 @@ export default async function PickTime({ params }: { params: { id: string } }) {
     <>
       <Card className="flex flex-col gap-2.5 p-[18px]">
         <h2 className="font-display text-[18px] font-extrabold leading-[1.12] tracking-[-.01em]">Your Ask</h2>
-        <p className="text-[14.5px] leading-normal text-bark">{t.answers.q1}</p>
+        <div className="text-bark"><RichText body={t.answers.q1} size="sm" inherit /></div>
         <div className="flex flex-wrap gap-1.5">{[t.topic, `${t.connection.minutes} min`].map((x) => <span key={x} className="rounded-full bg-sand px-[13px] py-[7px] text-[12.5px] font-semibold">{x}</span>)}</div>
       </Card>
       <Card className="p-[18px]">

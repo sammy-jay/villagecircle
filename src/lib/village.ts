@@ -181,11 +181,11 @@ export async function thanksWall(limit = 12, mentorId?: string): Promise<(Thanks
 }
 
 // ───────── Events (D9, D20) ─────────
-const wd = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), weekday: "long" }).format(d);
-const parts = (d: Date) => { const f = new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), day: "numeric", month: "numeric" }).formatToParts(d); return { day: f.find((x) => x.type === "day")!.value.padStart(2, "0"), month: MONTH_ABBR[Number(f.find((x) => x.type === "month")!.value) - 1]! }; };
+const wd = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), weekday: "long" }).format(d);
+const parts = (d: Date) => { const f = new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), day: "numeric", month: "numeric" }).formatToParts(d); return { day: f.find((x) => x.type === "day")!.value.padStart(2, "0"), month: MONTH_ABBR[Number(f.find((x) => x.type === "month")!.value) - 1]! }; };
 const tzWord = (d: Date) => (APP_TZ() === "America/Chicago" ? "Central" : new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), timeZoneName: "short" }).formatToParts(d).find((x) => x.type === "timeZoneName")?.value ?? "");
 const tzAbbr = (d: Date) => (APP_TZ() === "America/Chicago" ? "CT" : tzWord(d));
-export const dayMonthShort = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), day: "numeric", month: "short" }).format(d);
+export const dayMonthShort = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), day: "numeric", month: "short" }).format(d);
 const NUM = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 function hostsPhrase(host: string) { const n = host.split(",").map((x) => x.trim()).filter(Boolean).length; return n >= 2 ? `hosted by ${NUM[n] ?? n} mentors` : host ? `hosted by ${scrubText(host)}` : ""; }
 
@@ -244,7 +244,7 @@ export async function setEventVolunteerRoles(eventId: string, roles: { role: str
 const digestKey = (userId: string) => `digest:${userId}`;
 export async function digestOn(userId: string) { const s = await db.setting.findUnique({ where: { key: digestKey(userId) } }); return s ? (s.value as { on?: boolean }).on !== false : true; }
 export async function setDigest(userId: string, on: boolean) { await db.setting.upsert({ where: { key: digestKey(userId) }, update: { value: { on } }, create: { key: digestKey(userId), value: { on } } }); }
-export const digestTitle = (d = new Date()) => `The Village Notes, ${new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), month: "long" }).format(d)}`;
+export const digestTitle = (d = new Date()) => `The Village Notes, ${new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), month: "long" }).format(d)}`;
 
 /** Leadership corner: latest approved post. Under-18s see mentor stories only. */
 export async function latestPosts(viewer: { minor: boolean }, limit = 3) {

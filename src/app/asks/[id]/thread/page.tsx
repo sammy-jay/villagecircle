@@ -5,15 +5,16 @@ import { ParticipantShell } from "@/components/app/app-shell";
 import { Card } from "@/components/app/feed";
 import { participantPage } from "@/lib/participant-ctx";
 import { threadView } from "@/lib/ask-thread";
-import { APP_TZ } from "@/lib/domain/scheduling";
+import { APP_TZ, ampm } from "@/lib/domain/scheduling";
 import { db } from "@/lib/db";
 import { cn } from "@/lib/cn";
 import { Composer } from "./composer";
+import { plainText } from "@/lib/domain/rich-text";
 
 export const metadata = { title: "Messages" };
 export const dynamic = "force-dynamic";
 
-const f = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), ...o }).format(d);
+const f = (d: Date, o: Intl.DateTimeFormatOptions) => ampm(new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), ...o }).format(d));
 const dayKey = (d: Date) => f(d, { year: "numeric", month: "2-digit", day: "2-digit" });
 const stamp = (d: Date) => `${f(d, { weekday: "short" })} ${f(d, { hour: "numeric", minute: "2-digit", hour12: true })}`;
 const initialsOf = (n: string) => n.replace(/^Dr\s+/, "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
@@ -55,7 +56,7 @@ export default async function Thread({ params }: { params: { id: string } }) {
     <>
       <Card className="flex flex-col gap-2.5 p-[18px]">
         <h2 className="font-display text-[18px] font-extrabold leading-[1.12] tracking-[-.01em]">About {m.short}</h2>
-        <p className="text-[14px] leading-normal text-bark">{[m.area, m.country].filter(Boolean).join(" · ")}.{m.bio ? ` ${m.bio.slice(0, 140)}` : ""}</p>
+        <p className="text-[14px] leading-normal text-bark">{[m.area, m.country].filter(Boolean).join(" · ")}.{m.bio ? ` ${plainText(m.bio).slice(0, 140)}` : ""}</p>
         <div className="flex flex-wrap gap-1.5">{m.expertise.map((e) => <span key={e} className="rounded-full bg-sand px-[11px] py-1.5 text-[12.5px] font-semibold">{e}</span>)}<span className="inline-flex items-center gap-1 rounded-full bg-mint px-[11px] py-1.5 text-[12.5px] font-semibold text-mint-ink"><Icon name="shieldCheck" size={14} />Reviewed by the team</span></div>
         <p className="text-[12.5px] text-stone">{m.short} never sees your last name, school or contact details.</p>
       </Card>

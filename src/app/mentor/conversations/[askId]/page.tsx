@@ -6,15 +6,17 @@ import { Card } from "@/components/app/feed";
 import { mentorPage } from "@/lib/mentor-ctx";
 import { mentorAfterView, preJoinView } from "@/lib/connections";
 import { mentorChangeView } from "@/lib/mentor-extra";
-import { APP_TZ } from "@/lib/domain/scheduling";
+import { APP_TZ, fmtWhen } from "@/lib/domain/scheduling";
 import { Preview } from "@/app/asks/[id]/call/prejoin";
 import { CloseOut, MentorJoin } from "./forms";
 import { StartsLine } from "@/components/app/call-clock";
+import { RichText } from "@/components/app/rich-text";
+import { asList } from "@/lib/domain/rich-text";
 
 export const metadata = { title: "Your conversation" };
 export const dynamic = "force-dynamic";
 
-const longWhen = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }).format(d);
+const longWhen = (d: Date) => fmtWhen(d);
 
 /** CL4 Before you join (including too early), or D8 After the call once it has ended. `?after=1` comes from leaving the room. */
 export default async function Conversation({ params, searchParams }: { params: { askId: string }; searchParams: { after?: string } }) {
@@ -38,8 +40,18 @@ export default async function Conversation({ params, searchParams }: { params: {
         </Card>
         <Card className="p-5">
           <h2 className="font-display text-[19px] font-extrabold">Who you will meet</h2>
-          <div className="mt-3 flex items-center gap-3"><span className="flex size-12 items-center justify-center rounded-full bg-blush font-display text-[17px] font-bold text-blush-ink" aria-hidden="true">{card.firstName[0]}</span><p className="leading-tight"><b className="block text-[16px]">{card.firstName}</b><span className="text-[13.5px] text-stone">{card.ageLabel === "adult" ? "Adult" : `Age ${card.ageLabel}`}</span></p></div>
-          <p className="mt-3 text-[13px] text-stone">First name only is shown in the call. School and contact details are never shared.</p>
+          <div className="mt-3 flex items-center gap-3"><span className="flex size-12 items-center justify-center rounded-full bg-blush font-display text-[17px] font-bold text-blush-ink" aria-hidden="true">{card.firstName[0]}</span><p className="leading-tight"><b className="block text-[16px]">{card.firstName}</b><span className="text-[13.5px] text-stone">{card.ageLabel}</span></p></div>
+          {card.shared.length > 0 && (
+            <dl className="mt-3 flex flex-col gap-2.5 border-t border-line pt-3">
+              {card.shared.map((d) => (
+                <div key={d.label}>
+                  <dt className="text-[11.5px] font-extrabold uppercase tracking-[.05em] text-stone">{d.label}</dt>
+                  <dd className="mt-0.5 text-[14.5px] font-semibold">{Array.isArray(d.value) ? <span className="mt-1 flex flex-wrap gap-1.5">{d.value.map((v) => <span key={v} className="rounded-full bg-sand px-2.5 py-1 text-[12.5px] font-semibold">{v}</span>)}</span> : d.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <p className="mt-3 text-[13px] text-stone">{card.firstName} chose what to share here. Last name, school or workplace and contact details are never shared.</p>
         </Card>
         <Card className="p-5"><h2 className="font-display text-[19px] font-extrabold">If anything feels wrong</h2><p className="mt-1.5 text-[14px] leading-normal text-bark">Use Report a concern. It is in the call at all times. One press pauses the connection and alerts our safeguarding lead.</p></Card>
       </>
@@ -94,8 +106,8 @@ export default async function Conversation({ params, searchParams }: { params: {
           <>
             <Card className="flex flex-col gap-2 p-5 lg:p-6">
               <h2 className="font-display text-[20px] font-extrabold">Your notes</h2>
-              <p className="whitespace-pre-line text-[15px] leading-normal text-bark">{av.notes || "No notes were written."}</p>
-              {av.nextSteps && <><h3 className="mt-2 text-[15px] font-extrabold">Next steps</h3><ul className="list-disc pl-5 text-[15px] text-bark">{av.nextSteps.split("\n").filter(Boolean).map((x) => <li key={x}>{x}</li>)}</ul></>}
+              {av.notes ? <div className="text-bark"><RichText body={av.notes} size="sm" inherit /></div> : <p className="text-[15px] text-bark">No notes were written.</p>}
+              {av.nextSteps && <><h3 className="mt-2 text-[15px] font-extrabold">Next steps</h3><div className="text-bark"><RichText body={asList(av.nextSteps)} size="sm" inherit /></div></>}
               <p className="mt-1 text-[13px] text-stone">{av.hours === 1 ? "1 hour" : `${Math.round(av.hours * 60)} minutes`} logged.</p>
             </Card>
             {thanks}

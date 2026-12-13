@@ -6,14 +6,14 @@ import { Card } from "@/components/app/feed";
 import { participantPage } from "@/lib/participant-ctx";
 import { afterParticipantView } from "@/lib/connections";
 import { upcomingEvents } from "@/lib/village";
-import { APP_TZ } from "@/lib/domain/scheduling";
+import { APP_TZ, ampm } from "@/lib/domain/scheduling";
 import { followUpAction, outcomeAction } from "@/app/asks/actions";
 import { AfterForm } from "./after-form";
 
 export const metadata = { title: "After the call" };
 export const dynamic = "force-dynamic";
 
-const f = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), ...o }).format(d);
+const f = (d: Date, o: Intl.DateTimeFormatOptions) => ampm(new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), ...o }).format(d));
 
 /** D16 After the call. If the call is still marked as booked, first ask whether it happened. */
 export default async function AfterCall({ params, searchParams }: { params: { id: string }; searchParams: { sent?: string } }) {

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { RichEditorField } from "@/components/app/rich-editor";
+import { RichText } from "@/components/app/rich-text";
 import { redirect } from "next/navigation";
 import { AdminHead, AdminShell } from "@/components/app/admin-shell";
 import { Empty, FilterPills, Note, Panel, Person, Pill, day } from "@/components/app/admin-kit";
@@ -37,14 +39,14 @@ export default async function Help({ searchParams }: { searchParams: { id?: stri
             <div className="flex min-w-0 flex-col gap-4">
               <Panel>
                 <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-display text-[21px] font-extrabold">{detail.from} · {detail.about}</h2><Pill tone={STATUS[detail.status]?.[1] ?? "sand"}>{STATUS[detail.status]?.[0] ?? detail.status}</Pill></div>
-                <p className="mt-2 font-display text-[18px] leading-snug">&ldquo;{detail.message}&rdquo;</p>
-                {detail.reply && <p className="mt-3 rounded-[16px] bg-mint px-4 py-3 text-[14.5px] text-mint-ink"><b>Your reply: </b>{detail.reply}</p>}
+                <RichText body={detail.message} className="mt-2" />
+                {detail.reply && <div className="mt-3 rounded-[16px] bg-mint px-4 py-3 text-mint-ink"><p className="mb-1.5 text-[13px] font-bold">Your reply</p><RichText body={detail.reply} size="sm" inherit /></div>}
               </Panel>
               {detail.status !== "REPLIED" && (
                 <Panel>
                   <ActionForm action={helpReplyAction} ok={{ reply: "Reply sent.", waiting: "Marked as waiting.", resend: "A new approval link was sent to the guardian's email." }}>
                     <input type="hidden" name="id" value={detail.id} />
-                    <div><label htmlFor="reply" className="dc-label">Your reply</label><textarea id="reply" name="reply" rows={4} className="dc-textarea" placeholder="Plain words. No other person's details." /></div>
+                    <div><label htmlFor="reply" className="dc-label">Your reply</label><RichEditorField key={detail.id} id="reply" name="reply" label="Your reply" rows={5} max={4000} placeholder="Plain words. No other person's details." /></div>
                     <div className="flex flex-wrap gap-2.5">
                       <Submit icon="send">Send reply</Submit>
                       {detail.canResend && <Submit name="intent" value="resend" variant="soft">Resend approval link</Submit>}

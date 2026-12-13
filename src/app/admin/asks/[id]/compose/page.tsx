@@ -10,6 +10,7 @@ import { releaseAction, stepAction, summaryAction } from "../../../asks-actions"
 import { StepBar } from "../step-bar";
 import { reviewSteps } from "@/lib/domain/review-steps";
 import { Composer } from "./composer";
+import { RichText } from "@/components/app/rich-text";
 
 export const metadata = { title: "Compose summary" };
 export const dynamic = "force-dynamic";
@@ -30,8 +31,8 @@ export default async function Compose({ params }: { params: { id: string } }) {
     <>
       <Panel>
         <h2 className="font-display text-[19px] font-extrabold">What the participant wrote</h2>
-        <p className="mt-2 text-[14.5px] leading-normal">{d.answers.q1}</p>
-        {d.answers.q3 && <p className="mt-2 text-[14.5px] leading-normal text-bark">{d.answers.q3}</p>}
+        <RichText body={d.answers.q1} size="sm" className="mt-2" />
+        {d.answers.q3 && <div className="mt-2 text-bark"><RichText body={d.answers.q3} size="sm" inherit /></div>}
         <p className="mt-2 text-[12.5px] text-stone">Visible to the team{d.participant.minor ? " and the guardian" : ""} only.</p>
       </Panel>
       <Panel>

@@ -104,3 +104,31 @@ describe("resource templates", () => {
     expect(Math.max(...max)).toBeLessThanOrEqual(BODY_MAX);
   });
 });
+
+describe("rich text outside the library", async () => {
+  const { asList, firstSentence, richHtml } = await import("./rich-text");
+  it("makes titles from the words only", () => {
+    expect(firstSentence("**I want** to study *nursing*. Where do I start?")).toBe("I want to study nursing");
+  });
+  it("turns old plain lines into a list, and leaves formatted text alone", () => {
+    expect(asList("Email the counselor\nDraft a résumé")).toBe("- Email the counselor\n- Draft a résumé");
+    expect(asList("1. First\n2. Second")).toBe("1. First\n2. Second");
+    expect(asList("")).toBe("");
+  });
+  it("writes email HTML from parsed text and escapes everything", () => {
+    expect(richHtml("Hi <b>there</b>\nline two")).toBe('<p style="margin:0 0 12px;line-height:1.55">Hi &lt;b&gt;there&lt;/b&gt;<br>line two</p>');
+    expect(richHtml("- **one**\n- two")).toContain("<li><strong>one</strong></li><li>two</li>");
+    expect(richHtml("[aid](https://studentaid.gov) and [x](https://evil.com)")).toContain('<a href="https://studentaid.gov"');
+    expect(richHtml("[x](https://evil.com)")).not.toContain("evil.com");
+  });
+});
+
+describe("next steps as items", async () => {
+  const { listItems } = await import("./rich-text");
+  it("reads lists, checklists and old plain lines the same way", () => {
+    expect(listItems("- [ ] Email **Ms. Lee**\n- [x] Draft a résumé")).toEqual(["Email Ms. Lee", "Draft a résumé"]);
+    expect(listItems("Shadow a ward doctor\nList three universities")).toEqual(["Shadow a ward doctor", "List three universities"]);
+    expect(listItems("1. One\n2. Two")).toEqual(["One", "Two"]);
+    expect(listItems(null)).toEqual([]);
+  });
+});

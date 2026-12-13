@@ -8,6 +8,7 @@ import { Icon } from "@/components/dc/icons";
 import { Select } from "@/components/dc/client";
 import { sendHelp, sendReport, type FormState } from "@/app/help/actions";
 import { H, OTag } from "./kit";
+import { RichEditor, RichEditorField } from "@/components/app/rich-editor";
 
 const fieldBox = "h-[54px] w-full rounded-field border-2 border-line bg-card px-4 text-[16px] text-ink placeholder:text-stone focus:border-ink focus:outline-none";
 const areaBox = "w-full rounded-field border-2 border-line bg-card px-4 py-3.5 text-[16px] leading-normal text-ink placeholder:text-stone focus:border-ink focus:outline-none";
@@ -53,7 +54,7 @@ export function ContactForm() {
         <Select id="c-about" name="about" options={ABOUT} className="[&>button]:h-[54px]" />
         <p className="text-caption text-stone"><span className="lg:hidden">Pick the closest one.</span><span className="max-lg:hidden">Pick the closest one. It helps us reply faster.</span></p>
       </div>
-      <div className="flex flex-col gap-[7px]"><Label htmlFor="c-msg">Message</Label><textarea id="c-msg" name="message" rows={4} maxLength={3000} className={cn(areaBox, "min-h-[100px] lg:min-h-[110px]")} /></div>
+      <div className="flex flex-col gap-[7px]"><Label htmlFor="c-msg">Message</Label><RichEditorField id="c-msg" name="message" label="Message" rows={5} max={3000} noLinks /></div>
       {state.error && <p role="alert" className="text-[14px] font-semibold text-clay">{state.error}</p>}
       <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-4">
         <Submit className="h-[54px] max-lg:w-full">Send message</Submit>

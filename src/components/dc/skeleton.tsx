@@ -133,13 +133,14 @@ export function DashboardSkeleton({ rail = true, tabs = "bones" }: { rail?: bool
       <PhoneSkeleton tabs={tabs} />
       <div className="hidden lg:block">
         <div className="flex h-[68px] items-center border-b border-line bg-card">
-          <div className="w-[262px] px-8"><Bone className="size-11 rounded-full" /></div>
+          <div className="flex w-[262px] items-center gap-3 pl-[19px] pr-8 menu-hidden:w-auto"><Bone className="size-10 rounded-full" /><Bone className="size-11 rounded-full" /></div>
           <div className="flex flex-1 items-center gap-4 px-10"><Bone className="h-11 w-full max-w-[460px] rounded-full" /><span className="ml-auto flex items-center gap-3"><Bone className="size-11 rounded-full" /><Bone className="h-9 w-28" /></span></div>
         </div>
         <div className="flex">
-          <div className="flex w-[262px] flex-none flex-col gap-3 border-r border-line bg-card px-3 py-5">{[0, 1, 2, 3, 4, 5].map((i) => <Bone key={i} className="h-11" />)}</div>
+          {/* Follows the hidden-menu choice too, so loading never flashes the menu back in. */}
+          <div className="flex w-[262px] flex-none flex-col gap-3 border-r border-line bg-card px-3 py-5 menu-hidden:hidden">{[0, 1, 2, 3, 4, 5].map((i) => <Bone key={i} className="h-11" />)}</div>
           <div className="flex min-w-0 flex-1 gap-8 px-10">
-            <div className="flex w-full max-w-[700px] flex-col gap-5 py-8">
+            <div className="flex w-full max-w-[700px] flex-col gap-5 py-8 menu-hidden:max-w-none">
               <div className="flex gap-3">{[0, 1, 2, 3, 4].map((i) => <Bone key={i} className="size-[62px] rounded-full" />)}</div>
               <span aria-hidden="true" className="block h-[170px] rounded-[28px] bg-butter/70" />
               <div className="flex flex-col gap-3 rounded-card border border-line bg-card p-5"><div className="flex items-center gap-3"><Bone className="size-11 rounded-full" /><Bone className="h-4 w-40" /></div><Bone className="h-5 w-4/5" /><Bone className="h-4 w-3/5" /><Bone className="h-[120px]" /></div>

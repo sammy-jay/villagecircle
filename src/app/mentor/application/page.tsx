@@ -14,7 +14,7 @@ import { Appeal, InfoReply } from "./forms";
 export const metadata = { title: "Your application" };
 export const dynamic = "force-dynamic";
 
-const day = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), day: "numeric", month: "long" }).format(d);
+const day = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), day: "numeric", month: "long" }).format(d);
 const BARS = ["Sent", "In review", "Orientation", "Active"];
 
 /** M14 / DK11 application status, and EX10 when the application was declined (with one appeal). */

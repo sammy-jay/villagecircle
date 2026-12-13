@@ -1,9 +1,9 @@
 import type { AskState, Cohort } from "@prisma/client";
 import { db } from "./db";
 import { EXPERTISE, expertiseLabel } from "./domain/expertise";
+import { toRange } from "./domain/reports";
 
 /** A4: aggregates only. Nothing here returns a name, an email or a phone number. */
-export const RANGES = [[30, "Last 30 days"], [90, "Last 90 days"], [365, "Last 12 months"]] as const;
 export const COHORTS: [string, string][] = [["", "All cohorts"], ["HIGH_SCHOOL", "High school"], ["COLLEGE", "College"], ["GRADUATE", "Graduate"], ["EARLY_CAREER", "Early career"]];
 const MATCHED: AskState[] = ["CONNECTION_APPROVED", "SCHEDULED", "HELD", "COMPLETE", "FOLLOW_UP_REQUESTED", "ONGOING_MENTORSHIP"];
 export const STATE_LABEL: Partial<Record<AskState, string>> = { DRAFT: "Draft", AWAITING_GUARDIAN: "Awaiting guardian", SUBMITTED: "Submitted", IN_TEAM_REVIEW: "In team review", OPEN_TO_MENTORS: "Open to mentors", MENTOR_STEPPED_FORWARD: "Mentor stepped forward", CONNECTION_APPROVED: "Connection approved", SCHEDULED: "Scheduled", HELD: "Held", COMPLETE: "Complete", FOLLOW_UP_REQUESTED: "Follow-up requested", ONGOING_MENTORSHIP: "Ongoing mentorship", WITHDRAWN: "Withdrawn", ANSWERED_BY_RESOURCE: "Answered by a resource", REDIRECTED: "Redirected", NOT_PROCEEDING: "Not proceeding", GUARDIAN_DECLINED: "Guardian declined", LAPSED: "Lapsed" };
@@ -14,7 +14,7 @@ export function hoursLabel(h: number | null) { if (h === null) return "No data";
 export interface Report { range: number; cohort: string; submitted: number; matchedPct: number | null; hoursHeld: number; conversations: number; thanksShared: number; medianFirstResponseH: number | null; mentorHoursGiven: number; byState: { state: string; label: string; n: number }[]; areas: { code: string; name: string; demand: number; supply: number; demandBar: number; supplyBar: number; note: string }[] }
 
 export async function buildReport(rangeDays: number, cohort: string): Promise<Report> {
-  const range = RANGES.some(([d]) => d === rangeDays) ? rangeDays : 90;
+  const range = toRange(rangeDays);
   const coh = COHORTS.some(([c]) => c === cohort) ? cohort : "";
   const since = new Date(Date.now() - range * 86400000);
   const pWhere = coh ? { participant: { cohort: coh as Cohort } } : {};

@@ -9,18 +9,19 @@ import { JoinCallLink } from "@/components/app/call-clock";
 import { participantPage } from "@/lib/participant-ctx";
 import { trackerView } from "@/lib/connections";
 import { resourcesForTopic } from "@/lib/asks";
-import { APP_TZ } from "@/lib/domain/scheduling";
+import { APP_TZ, ampm } from "@/lib/domain/scheduling";
 import { isExit } from "@/lib/domain/ask-state";
 import type { AskState } from "@prisma/client";
 import { cn } from "@/lib/cn";
 import { WithdrawInline } from "./withdraw-dialog";
 import { ExitView } from "./exit-views";
 import { SuggestedReads } from "./suggested-reads";
+import { firstSentence, plainText } from "@/lib/domain/rich-text";
 
 export const metadata = { title: "Your Ask" };
 export const dynamic = "force-dynamic";
 
-const f = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), ...o }).format(d);
+const f = (d: Date, o: Intl.DateTimeFormatOptions) => ampm(new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), ...o }).format(d));
 const tz = APP_TZ() === "Africa/Lagos" ? "WAT" : "";
 
 /** D3 Ask journey. Exits and team returns (EX5 to EX8) render their own view. */
@@ -31,7 +32,7 @@ export default async function AskPage({ params, searchParams }: { params: { id: 
   if (!t) redirect("/asks");
   if (t.state === "DRAFT") redirect(`/asks/${params.id}/edit`);
   const ctx = { name: r.ctx.name, openCount: r.ctx.openCount, unread: r.ctx.unread };
-  const title = t.answers.q1.split(/[.?!]/)[0]?.trim() || t.topic;
+  const title = firstSentence(t.answers.q1) || t.topic;
   const exit = isExit(t.state as AskState) || t.handMatching || (t.state === "IN_TEAM_REVIEW" && (t.reason === "R_THIN" || !!t.lastMentor));
   if (exit) return <ExitView t={t} ctx={ctx} title={title} withdrawn={searchParams.withdrawn === "1"} withdraw={searchParams.withdraw === "1"} />;
 
@@ -113,7 +114,7 @@ export default async function AskPage({ params, searchParams }: { params: { id: 
       )}
       <Card className="flex flex-col gap-2.5 p-[18px]">
         <h2 className="font-display text-[18px] font-extrabold leading-[1.12] tracking-[-.01em]">Your Ask</h2>
-        <p className="text-[14.5px] italic leading-normal text-bark">&ldquo;{t.answers.q1}&rdquo;</p>
+        <p className="line-clamp-4 text-[14.5px] italic leading-normal text-bark">&ldquo;{plainText(t.answers.q1)}&rdquo;</p>
         <p className="text-[12.5px] leading-[1.4] text-stone">{t.mentor ? t.mentor.shortName : "A mentor"} sees your topic, question, what would help, {t.minor ? "your age band " : ""}and session length. Not your name or school.</p>
       </Card>
       {t.notes.length > 0 && (

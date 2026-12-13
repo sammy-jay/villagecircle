@@ -11,7 +11,7 @@ import { EmailCodeInstead, LockedTime, NeverShare, RenewLink } from "./invite-st
 export const metadata = { title: "Guardian authorization" };
 export const dynamic = "force-dynamic";
 
-const day = (d: Date) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" }).format(d);
+const day = (d: Date) => new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long" }).format(d);
 /** State icon: 76px on phone, 84px on desktop. */
 const Tile = (p: Omit<Parameters<typeof TiltTile>[0], "size" | "className">) => <><TiltTile {...p} size={76} className="lg:hidden" /><TiltTile {...p} size={84} className="mt-6 max-lg:hidden" /></>;
 const LogIn = ({ className }: { className?: string }) => <p className={className}>Already approved? <Link href="/login" className="font-bold text-clay">Log in</Link></p>;

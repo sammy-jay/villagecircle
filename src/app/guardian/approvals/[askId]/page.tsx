@@ -5,16 +5,17 @@ import { GuardianShell } from "@/components/app/app-shell";
 import { Card } from "@/components/app/feed";
 import { guardianPage } from "@/lib/guardian-ctx";
 import { guardianApprovalView } from "@/lib/call-extra";
-import { APP_TZ } from "@/lib/domain/scheduling";
+import { APP_TZ, fmtTime, tzAbbr } from "@/lib/domain/scheduling";
 import { AskDecision } from "../../forms";
 import { ApproveForm } from "./approve-form";
 import { cn } from "@/lib/cn";
+import { LabeledText, RichText } from "@/components/app/rich-text";
 
 export const metadata = { title: "Approvals" };
 export const dynamic = "force-dynamic";
 
-const when = (d: Date) => `${new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), weekday: "long", day: "numeric", month: "long" }).format(d)}, ${new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), hour: "numeric", minute: "2-digit", hour12: true }).format(d)}`;
-const day = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), day: "numeric", month: "short" }).format(d);
+const when = (d: Date) => `${new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), weekday: "long", day: "numeric", month: "long" }).format(d)}, ${fmtTime(d)}`;
+const day = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), day: "numeric", month: "short" }).format(d);
 
 function Step({ n, title, state, children, active }: { n: number; title: string; state: "done" | "now" | "wait"; children?: React.ReactNode; active?: boolean }) {
   const tag = state === "done" ? ["Done", "bg-mint text-mint-ink"] : state === "now" ? ["Needs you", "bg-butter text-butter-ink"] : ["Waiting", "bg-sand text-ink"];
@@ -43,7 +44,7 @@ export default async function Approval({ params }: { params: { askId: string } }
   const askDone = v.state !== "AWAITING_GUARDIAN";
   const pending = v.state === "CONNECTION_APPROVED" && conn?.status === "AWAITING_GUARDIAN" && !!m;
   const booked = !!conn?.guardianTimeApprovedAt;
-  const times = (conn?.offered.length ? conn.offered : conn?.scheduledAt ? [conn.scheduledAt] : []).map((t) => ({ iso: t.toISOString(), label: `${when(t)}${APP_TZ() === "Africa/Lagos" ? " WAT" : ""}` }));
+  const times = (conn?.offered.length ? conn.offered : conn?.scheduledAt ? [conn.scheduledAt] : []).map((t) => ({ iso: t.toISOString(), label: `${when(t)} ${tzAbbr(t)}` }));
 
   const aside = (
     <>
@@ -70,8 +71,8 @@ export default async function Approval({ params }: { params: { askId: string } }
 
       <Step n={1} title="Authorize the Ask" state={askDone ? "done" : "now"} active={!askDone}>
         {askDone && v.authorizedAt && <p className="-mt-1.5 mb-3 text-[13px] text-stone">Done {day(v.authorizedAt)}</p>}
-        <blockquote className="rounded-[18px] bg-sand px-4 py-3.5 text-[15.5px] leading-normal">&ldquo;{v.answers.q1}&rdquo;</blockquote>
-        {(v.answers.q2 || v.answers.q3 || v.answers.q4) && <p className="mt-2.5 text-[14px] leading-normal text-bark">{[v.answers.q2, v.answers.q3, v.answers.q4].filter(Boolean).join(" ")}</p>}
+        <blockquote className="rounded-[18px] bg-sand px-4 py-3.5"><RichText body={v.answers.q1} size="sm" /></blockquote>
+        <div className="mt-3 flex flex-col gap-3"><LabeledText label="Their journey so far" body={v.answers.q2} /><LabeledText label="Support that would make a difference" body={v.answers.q3} /><LabeledText label="Anything else" body={v.answers.q4} /></div>
         <p className="mt-2.5 text-[13.5px] leading-normal text-stone">You see {f}&apos;s full words. Mentors only see a short summary prepared by our team.</p>
         {!askDone && <div className="mt-3.5"><AskDecision askId={v.askId} first={f} /></div>}
       </Step>

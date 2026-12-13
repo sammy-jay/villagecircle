@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import { Icon } from "@/components/dc/icons";
 import { useConfirmSubmit } from "@/components/app/confirm";
@@ -44,11 +44,12 @@ export function VolunteerButton({ eventId, role, mine, full }: { eventId: string
 /** D26 "Share your story": propose a talk; the team helps shape it. */
 export function ProposeTalk() {
   const [state, action] = useFormState<MState, FormData>(talkAction, {});
+  const id = useId(); // the form shows in the side panel and on the phone, so each copy needs its own id
   if (state.ok) return <p role="status" className="text-[14.5px] font-semibold text-forest">Thank you. The team will be in touch to shape it with you.</p>;
   return (
     <form action={action} className="flex flex-col gap-2.5">
-      <label htmlFor="talk" className="sr-only">Your talk idea</label>
-      <textarea id="talk" name="note" rows={3} maxLength={1000} placeholder="What would you talk about, and who is it for?" className="dc-textarea" aria-invalid={state.field === "note" || undefined} />
+      <label htmlFor={id} className="sr-only">Your talk idea</label>
+      <textarea id={id} name="note" rows={3} maxLength={1000} placeholder="What would you talk about, and who is it for?" className="dc-textarea" aria-invalid={state.field === "note" || undefined} />
       {state.error && <p role="alert" className="text-[13.5px] font-semibold text-clay">{state.error}</p>}
       <Btn label="Propose a talk" busy="Sending…" soft />
     </form>

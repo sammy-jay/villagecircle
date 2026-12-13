@@ -11,6 +11,7 @@ import { resourcesForTopic } from "@/lib/asks";
 import { db } from "@/lib/db";
 import { cn } from "@/lib/cn";
 import { WithdrawDialog } from "../withdraw-dialog";
+import { RichText } from "@/components/app/rich-text";
 
 export const metadata = { title: "Ask sent" };
 export const dynamic = "force-dynamic";
@@ -37,7 +38,7 @@ export default async function Sent({ params, searchParams }: { params: { id: str
   const guardianCard = t.minor && (
     <section className="flex flex-col gap-2.5 rounded-card bg-mint p-5 text-mint-ink">
       <div className="flex items-center gap-2.5"><Icon name="shieldCheck" size={22} /><h2 className="font-display text-[19px] font-extrabold leading-[1.12]">{t.guardianName ? `${t.guardianName} approves` : "Your guardian approves"}</h2></div>
-      <p className="text-[14.5px] leading-normal opacity-[.92]">You are under 18, so {g} approves each Ask, mentor and time. Mentors never see your surname, school or contact details.</p>
+      <p className="text-[14.5px] leading-normal opacity-[.92]">You are under 18, so {g} approves each Ask, mentor and time. Mentors never see your last name, school or contact details.</p>
     </section>
   );
   const editCard = !closed && (
@@ -63,7 +64,7 @@ export default async function Sent({ params, searchParams }: { params: { id: str
           <span className="rounded-full border-[1.5px] border-butter-ink px-3 py-[5px] text-[12.5px] font-bold text-butter-ink">Your Ask</span>
           {t.marks.submitted && <span className="text-[12.5px] leading-[1.4] text-stone">Sent {whenLong(t.marks.submitted)}</span>}
         </div>
-        <p className="text-[15.5px] leading-normal">{a.q1}</p>
+        <RichText body={a.q1} size="sm" />
         <div className="flex flex-wrap items-center gap-2">
           {[`Topic: ${t.topic}`, a.stage && `Stage: ${a.stage}`, a.preferredMentorName && `Preferred: ${a.preferredMentorName}`].filter(Boolean).map((x) => <span key={x as string} className="rounded-full bg-sand px-[13px] py-[7px] text-[12.5px] font-semibold">{x}</span>)}
         </div>

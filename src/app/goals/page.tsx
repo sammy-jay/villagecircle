@@ -10,6 +10,7 @@ import { stepAction, taskDoneAction } from "@/app/self-actions";
 import { HEALTH_LABEL, SMART_PARTS, type GoalHealth } from "@/lib/domain/goals";
 import { cn } from "@/lib/cn";
 import { AddTask, DeleteGoal, GoalForm, TaskRow } from "./goal-forms";
+import { RichText } from "@/components/app/rich-text";
 
 export const metadata = { title: "My goals" };
 export const dynamic = "force-dynamic";
@@ -170,7 +171,7 @@ export default async function Goals({ searchParams }: { searchParams: { tab?: st
         {g.notes.length ? g.notes.map((n) => (
           <Card key={n.askId} className="flex flex-col gap-3 p-5">
             <div><p className="font-display text-[18px] font-extrabold leading-[1.15]">{n.title}</p><p className="text-[13px] text-stone">{n.when}</p></div>
-            {n.notes && <p className="whitespace-pre-line text-[14.5px] leading-normal text-bark">{n.notes}</p>}
+            {n.notes && <div className="text-bark"><RichText body={n.notes} size="sm" inherit /></div>}
             {n.steps.length > 0 && (
               <div>
                 <p className="text-[12px] font-extrabold tracking-[.05em] text-stone">NEXT STEPS</p>

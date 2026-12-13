@@ -8,6 +8,7 @@ import { disallowedLinks, LINK_RULE, linksIn, resourceContactHits } from "./doma
 import { hostsForEdit, resolveHosts, type HostOption } from "./domain/event-hosts";
 import { cycleMonths, dueDate, cycleState, daysUntil, type CycleState } from "./domain/review-cycle";
 import { shortName } from "./domain/views";
+import { APP_TZ } from "./domain/scheduling";
 import { expertiseLabel, EXPERTISE } from "./domain/expertise";
 
 export type Res = { ok: true; [k: string]: unknown } | { ok: false; error: string };
@@ -31,7 +32,7 @@ export async function moderationQueue() {
   ]);
   const items: ModItem[] = [
     ...thanks.map((t) => ({ kind: "THANKS" as const, id: t.id, label: "Thanks", preview: `"${t.body.slice(0, 120)}"`, tag: "Names removed", createdAt: t.createdAt })),
-    ...posts.map((p) => ({ kind: "POST" as const, id: p.id, label: "Community feed", preview: p.body.slice(0, 120), tag: "Anonymised", createdAt: p.createdAt })),
+    ...posts.map((p) => ({ kind: "POST" as const, id: p.id, label: "Community feed", preview: p.body.slice(0, 120), tag: "Anonymized", createdAt: p.createdAt })),
     ...resources.map((r) => ({ kind: "RESOURCE" as const, id: r.id, label: "Resource", preview: r.title, tag: r.contributorId ? "Contributed" : "New", createdAt: r.createdAt })),
   ];
   return { items, counts: { thanks: thanks.length, posts: posts.length, resources: resources.length, events: 0 } };
@@ -134,7 +135,7 @@ export async function moderateItem(kind: string, id: string, action: ModAction, 
 /* ───────── Library (A13) and review cycle (A27) ───────── */
 export const TYPE_LABEL: Record<ResourceType, string> = { ARTICLE: "Article", GUIDE: "Guide", TEMPLATE: "Template", VIDEO: "Video", EVENT_RECORDING: "Recording" };
 export const COHORT_LABEL: Record<Cohort, string> = { HIGH_SCHOOL: "High school", COLLEGE: "College", GRADUATE: "Graduate", EARLY_CAREER: "Early career" };
-const monthYear = (d: Date | null) => (d ? d.toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }).replace("Sep ", "Sept ") : null);
+const monthYear = (d: Date | null) => (d ? d.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }).replace("Sep ", "Sept ") : null);
 
 async function reviewOverrides(): Promise<Record<string, number>> {
   const s = await db.setting.findUnique({ where: { key: "resource-review-months" } });
@@ -224,7 +225,7 @@ export async function eventRows(): Promise<EventRowA[]> {
     const held = e.startsAt.getTime() < now; const full = e.capacity != null && e.registrations.length >= e.capacity;
     const rec = e.recordingKey ? (recs.some((r) => r.fileKey === e.recordingKey && r.moderation === "APPROVED") ? "LIVE" : "PENDING") : "NONE";
     const hosts = hostsForEdit({ host: e.host, hostIds: e.hostIds }, hostOpts);
-    return { id: e.id, title: e.title, type: e.type, startsAtISO: e.startsAt.toISOString(), dateLabel: e.startsAt.toLocaleDateString("en-GB", { day: "numeric", month: "short" }), host: e.host, hostValues: hosts.values, hostUnmatched: hosts.unmatched, capacity: e.capacity, registered: e.registrations.length, recordingKey: e.recordingKey ?? "", description: info?.description ?? "", location: info?.location ?? "", status: held ? "HELD" : full ? "FULL" : "OPEN", recording: rec };
+    return { id: e.id, title: e.title, type: e.type, startsAtISO: e.startsAt.toISOString(), dateLabel: e.startsAt.toLocaleDateString("en-US", { timeZone: APP_TZ(), day: "numeric", month: "short" }), host: e.host, hostValues: hosts.values, hostUnmatched: hosts.unmatched, capacity: e.capacity, registered: e.registrations.length, recordingKey: e.recordingKey ?? "", description: info?.description ?? "", location: info?.location ?? "", status: held ? "HELD" : full ? "FULL" : "OPEN", recording: rec };
   });
 }
 /** `hostIds`: what was picked on A14, mentor profile ids or TEAM_HOST. Every check runs before anything is written. */

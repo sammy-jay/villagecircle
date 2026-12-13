@@ -72,7 +72,7 @@ export default async function Me() {
           <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-butter font-display text-[17px] font-bold text-butter-ink">{initials(link.guardian.user.name)}</span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2"><b className="text-[16px]">{gName} is linked</b><Pill icon="check" className="px-0">Linked</Pill></div>
-            <p className="mt-[3px] text-[13.5px] leading-[1.4]">Your guardian. Approves your calls and times. Linked {new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(link.createdAt)}.</p>
+            <p className="mt-[3px] text-[13.5px] leading-[1.4]">Your guardian. Approves your calls and times. Linked {new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", year: "numeric" }).format(link.createdAt)}.</p>
           </div>
           <Icon name="chevronRight" size={18} />
         </Link>

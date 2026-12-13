@@ -18,6 +18,7 @@ import {
   ongoingEndsOn, ONGOING_DECISIONS, type ConcernKind, type OngoingDecision,
 } from "./domain/safety-user";
 import type { Role } from "@prisma/client";
+import { firstSentence } from "./domain/rich-text";
 
 const fail = (error: string): { ok: false; error: string } => ({ ok: false, error });
 const OPEN_ASKS = ["AWAITING_GUARDIAN", "SUBMITTED", "IN_TEAM_REVIEW", "OPEN_TO_MENTORS", "MENTOR_STEPPED_FORWARD", "CONNECTION_APPROVED", "SCHEDULED"] as const;
@@ -121,19 +122,19 @@ export async function guardianOverview(userId: string) {
   const p = await db.participantProfile.findUnique({ where: { id: link.participantId }, include: { user: true } }); if (!p) return null;
   const dob = p.user.dateOfBirth;
   const asks = await db.ask.findMany({ where: { participantId: p.id }, include: { topic: true, connection: { include: { mentor: { include: { user: true } } } } }, orderBy: { updatedAt: "desc" } });
-  const title = (a: (typeof asks)[number]) => parseAnswers(a.answers).q1.split(/[.?!]/)[0]?.trim() || a.topic.name;
+  const title = (a: (typeof asks)[number]) => firstSentence(parseAnswers(a.answers).q1) || a.topic.name;
   type Waiting = { id: string; kind: "ASK" | "CONN"; title: string; sub: string; topic: string; quote?: string; submittedAt?: Date | null; mentor?: { short: string; headline: string; cleared: boolean; initials: string }; times?: { iso: string; label: string }[]; attends?: boolean };
   const waiting = asks.flatMap((a): Waiting[] => {
     if (a.state === "AWAITING_GUARDIAN") return [{ id: a.id, kind: "ASK" as const, title: "Authorize an Ask", sub: title(a), topic: a.topic.name, quote: parseAnswers(a.answers).q1, submittedAt: a.submittedAt }];
     if (a.state === "CONNECTION_APPROVED" && a.connection?.status === "AWAITING_GUARDIAN" && a.connection) {
       const c = a.connection; const times = c.offeredTimes.length ? c.offeredTimes : c.scheduledAt ? [c.scheduledAt] : [];
-      return [{ id: a.id, kind: "CONN" as const, title: "Approve a mentor and time", sub: `${shortName(c.mentor.user.name)}${times[0] ? `, ${fmtWhen(times[0])}` : ""}`, topic: a.topic.name, mentor: { short: shortName(c.mentor.user.name), headline: c.mentor.bio.split(/[.]/)[0] ?? "", cleared: c.mentor.clearedForMinors, initials: shortName(c.mentor.user.name).split(" ").map((x) => x[0]).join("").slice(0, 2) }, times: times.map((t) => ({ iso: t.toISOString(), label: `${new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" }).format(t)} · ${fmtTime(t)} · ${c.durationMinutes} min` })), attends: c.guardianAttends }];
+      return [{ id: a.id, kind: "CONN" as const, title: "Approve a mentor and time", sub: `${shortName(c.mentor.user.name)}${times[0] ? `, ${fmtWhen(times[0])}` : ""}`, topic: a.topic.name, mentor: { short: shortName(c.mentor.user.name), headline: c.mentor.bio.split(/[.]/)[0] ?? "", cleared: c.mentor.clearedForMinors, initials: shortName(c.mentor.user.name).split(" ").map((x) => x[0]).join("").slice(0, 2) }, times: times.map((t) => ({ iso: t.toISOString(), label: `${new Intl.DateTimeFormat("en-US", { weekday: "short", day: "numeric", month: "short" }).format(t)} · ${fmtTime(t)} · ${c.durationMinutes} min` })), attends: c.guardianAttends }];
     }
     return [];
   });
   const now = new Date();
   const up = asks.find((a) => a.state === "SCHEDULED" && a.connection?.scheduledAt && a.connection.scheduledAt > now);
-  const upc = up?.connection ? { askId: up.id, when: fmtWhen(up.connection.scheduledAt!), short: new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" }).format(up.connection.scheduledAt!) + " · " + fmtTime(up.connection.scheduledAt!), minutes: up.connection.durationMinutes, mentor: shortName(up.connection.mentor.user.name), topic: up.topic.name.toLowerCase(), attends: up.connection.guardianAttends, calendar: googleCalendarLink({ uid: up.id, title: `${firstName(p.user.name)}'s conversation`, startsAt: up.connection.scheduledAt!, minutes: up.connection.durationMinutes, description: `${up.topic.name} on The Village Circle`, organizerEmail: "" }) } : null;
+  const upc = up?.connection ? { askId: up.id, when: fmtWhen(up.connection.scheduledAt!), short: new Intl.DateTimeFormat("en-US", { weekday: "short", day: "numeric", month: "short" }).format(up.connection.scheduledAt!) + " · " + fmtTime(up.connection.scheduledAt!), minutes: up.connection.durationMinutes, mentor: shortName(up.connection.mentor.user.name), topic: up.topic.name.toLowerCase(), attends: up.connection.guardianAttends, calendar: googleCalendarLink({ uid: up.id, title: `${firstName(p.user.name)}'s conversation`, startsAt: up.connection.scheduledAt!, minutes: up.connection.durationMinutes, description: `${up.topic.name} on The Village Circle`, organizerEmail: "" }) } : null;
   const ids = asks.map((a) => a.id);
   const changes = ids.length ? await db.askStateChange.findMany({ where: { askId: { in: ids }, to: { in: ["IN_TEAM_REVIEW", "MENTOR_STEPPED_FORWARD", "SCHEDULED"] } }, orderBy: { createdAt: "desc" }, take: 8 }) : [];
   const auths = ids.length ? await db.guardianAuthorization.findMany({ where: { guardianId: g.id, askId: { in: ids }, kind: "ASK", approved: true }, orderBy: { decidedAt: "desc" }, take: 4 }) : [];
@@ -166,7 +167,7 @@ export async function guardianRecordings(userId: string) {
     items: conns.filter((c) => c.scheduledAt).map((c) => {
       const end = c.endedAt ?? new Date(c.scheduledAt!.getTime() + c.durationMinutes * 60_000);
       const ready = !!c.recordingKey && end.getTime() <= now; const expires = new Date(end.getTime() + 90 * 86400_000);
-      return { id: c.id, dateLabel: new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(c.scheduledAt!), topic: c.ask.topic.name, mentor: shortName(c.mentor.user.name), attended: c.guardianAttends ? "You attended" : "You were reachable", upcoming: c.scheduledAt!.getTime() > now, ready: ready && expires.getTime() > now, expired: !!c.recordingKey && expires.getTime() <= now, nextSteps: c.nextSteps ?? "" };
+      return { id: c.id, dateLabel: new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), weekday: "long", day: "numeric", month: "long" }).format(c.scheduledAt!), topic: c.ask.topic.name, mentor: shortName(c.mentor.user.name), attended: c.guardianAttends ? "You attended" : "You were reachable", upcoming: c.scheduledAt!.getTime() > now, ready: ready && expires.getTime() > now, expired: !!c.recordingKey && expires.getTime() <= now, nextSteps: c.nextSteps ?? "" };
     }),
   };
 }

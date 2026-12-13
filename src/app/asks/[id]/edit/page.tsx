@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { LabeledText } from "@/components/app/rich-text";
+import { plainText } from "@/lib/domain/rich-text";
 import { redirect } from "next/navigation";
 import { Icon } from "@/components/dc/icons";
 import { ParticipantShell } from "@/components/app/app-shell";
@@ -90,7 +92,7 @@ export default async function EditAsk({ params, searchParams }: { params: { id: 
           <h2 className="font-display text-[19px] font-extrabold leading-[1.12] tracking-[-.01em]">How mentors see it</h2>
           <p className="text-[12.5px] text-stone">Only after the team has read it</p>
           <div className="flex items-center gap-2.5"><span className="flex size-[38px] items-center justify-center rounded-full bg-sand font-display text-[14px] font-bold text-stone">?</span><div className="text-[14px]"><b>{c.minor ? "A member, 15 to 17" : "A member, 18 or over"}</b><p className="text-[12.5px] text-stone">No name. No workplace or school.</p></div></div>
-          {a?.q1 && <p className="line-clamp-3 text-[14px] leading-normal text-bark">{a.q1}</p>}
+          {a?.q1 && <p className="line-clamp-3 text-[14px] leading-normal text-bark">{plainText(a.q1)}</p>}
         </Card>
         {openCard()}
         {minorNote}{draftNote}
@@ -116,7 +118,7 @@ export default async function EditAsk({ params, searchParams }: { params: { id: 
       ["How soon", [SOON_LABEL[a.soon ?? ""] ?? "No rush", a.soonMore].filter(Boolean).join(". "), "tell"],
       ["Call length", `${a.sessionLength} minutes, on video`, "tell"], ["Mentor type", a.mentorType ?? "No preference", "tell"],
     ];
-    const chars = `${a.q1}${a.q2}${a.q3}${a.q4}`.length;
+    const chars = [a.q1, a.q2, a.q3, a.q4 ?? ""].map(plainText).join("").length;
     const next: [string, string][] = [
       ...(c.minor ? [["Your guardian says yes", `${gName ?? "Your guardian"} gets an email now. Usually within 2 days.`] as [string, string]] : []),
       ["The team reads it", "Within 2 working days. They may suggest a small edit."], ["A mentor steps forward", "Usually 3 to 5 days. You will get a notification."],
@@ -131,10 +133,10 @@ export default async function EditAsk({ params, searchParams }: { params: { id: 
               <span className="flex size-11 items-center justify-center rounded-full bg-blush font-display text-[16px] font-bold text-blush-ink">{c.first.charAt(0)}</span>
               <div><p className="text-[15px] font-bold">Asking as {c.first}</p><p className="flex items-center gap-[5px] text-[12.5px] text-stone"><Icon name="lock" size={13} />Private. Mentors never see your name.</p></div>
             </div>
-            <p className="font-display text-[22px] font-bold leading-[1.25] tracking-[-.01em]">{a.q1}</p>
-            {a.q2 && <p className="text-[15px] leading-normal text-bark"><b className="text-ink">My journey so far.</b> {a.q2}</p>}
-            {a.q3 && <p className="text-[15px] leading-normal text-bark"><b className="text-ink">Support that would make a difference.</b> {a.q3}</p>}
-            {a.q4 && <p className="text-[15px] leading-normal text-bark"><b className="text-ink">Anything else.</b> {a.q4}</p>}
+            <LabeledText label="What I would like guidance on" body={a.q1} size="md" />
+            <LabeledText label="My journey so far" body={a.q2} />
+            <LabeledText label="Support that would make a difference" body={a.q3} />
+            <LabeledText label="Anything else" body={a.q4} />
             <p className="text-right text-[12.5px] text-stone">{chars} characters. Names and identifying details are taken out.</p>
           </Card>
           <Card className="p-5 lg:p-[22px] max-lg:hidden">

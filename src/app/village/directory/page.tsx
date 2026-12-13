@@ -7,6 +7,7 @@ import { SelectField } from "@/components/forms/fields";
 import { participantPage } from "@/lib/participant-ctx";
 import { directoryFor, filterDirectory, type DirectoryCard, type DirectoryFilter } from "@/lib/village";
 import { cn } from "@/lib/cn";
+import { plainText } from "@/lib/domain/rich-text";
 
 export const metadata = { title: "Explore the village" };
 export const dynamic = "force-dynamic";
@@ -18,7 +19,7 @@ function MentorCard({ m, i }: { m: DirectoryCard; i: number }) {
         <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-full font-display text-[17px] font-bold", PASTEL[pastelAt(i)].both)}>{m.initials}</span>
         <div className="min-w-0"><p className="text-[16px] font-bold">{m.name}</p><p className="text-[13px] text-stone">{[m.role, m.country].filter(Boolean).join(" · ")}</p></div>
       </div>
-      {m.bio && <p className="line-clamp-2 text-[14px] leading-normal text-bark">{m.bio}</p>}
+      {m.bio && <p className="line-clamp-2 text-[14px] leading-normal text-bark">{plainText(m.bio)}</p>}
       <div className="flex flex-wrap gap-1.5">{m.expertise.slice(1, 3).map((e) => <span key={e} className="rounded-full bg-sand px-[11px] py-1.5 text-[12.5px] font-semibold">{e}</span>)}</div>
       <div className="mt-auto flex items-center justify-between gap-2">
         <span className="text-[12.5px] text-stone">{m.languages.join(", ")}</span>

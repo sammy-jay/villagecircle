@@ -90,7 +90,7 @@ export function ThanksForm({ askId, mentor, me, band }: { askId: string; mentor:
       </section>
       <section className="flex flex-col gap-3 rounded-card border border-line bg-card p-5 lg:p-[22px]">
         <h2 className="font-display text-[20px] font-extrabold leading-[1.12] tracking-[-.01em]">Add a few words</h2>
-        <p className="rounded-saymore bg-butter px-3 py-2.5 text-[13.5px] leading-[1.45] text-butter-ink"><b>No names or numbers, please.</b> First names only. Leave out surnames, schools, phone numbers and social handles. The team takes them out if they slip in.</p>
+        <p className="rounded-saymore bg-butter px-3 py-2.5 text-[13.5px] leading-[1.45] text-butter-ink"><b>No names or numbers, please.</b> First names only. Leave out last names, schools, phone numbers and social handles. The team takes them out if they slip in.</p>
         <label htmlFor="th-body" className="text-[13px] font-bold text-bark">Your message (optional)</label>
         <textarea id="th-body" name="body" value={body} onChange={(e) => setBody(e.target.value)} maxLength={200} rows={3} className={cn("w-full rounded-field border-2 bg-card px-4 py-3.5 text-[16px] leading-normal focus:border-ink focus:outline-none", contact ? "border-clay" : "border-line")} />
         <div className="flex justify-between text-[12.5px] text-stone"><span className={cn(contact && "font-semibold text-clay")}>{contact ? "That looks like contact details. Take them out and we will keep the rest." : ""}</span><span>{body.length} of 200 characters</span></div>

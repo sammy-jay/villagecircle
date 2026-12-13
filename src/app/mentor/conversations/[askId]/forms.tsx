@@ -9,6 +9,7 @@ import { changeTimeAction, completeAction, mentorJoinAction, type MState } from 
 import { TimePicker } from "../../time-picker";
 import { useConfirmSubmit } from "@/components/app/confirm";
 import { cn } from "@/lib/cn";
+import { RichEditorField } from "@/components/app/rich-editor";
 import { OpensLine, useCallClock, type CallClock } from "@/components/app/call-clock";
 
 function Btn({ label, busy, icon, disabled, className }: { label: string; busy: string; icon: "video" | "check" | "send"; disabled?: boolean; className?: string }) {
@@ -57,9 +58,9 @@ export function CloseOut({ askId, minutes, defaultNotes, minor, children }: { as
       <section className="flex flex-col gap-3 rounded-card border border-line bg-card p-5 lg:p-6">
         <h2 className="font-display text-[21px] font-extrabold">Notes and next steps</h2>
         <label htmlFor="notes" className="text-[14.5px] text-bark">What did you cover? Anything you would suggest next?</label>
-        <textarea id="notes" name="notes" rows={5} maxLength={2000} defaultValue={defaultNotes} aria-invalid={state.field === "notes" || undefined} className="dc-textarea" />
-        <label htmlFor="next-steps" className="text-[14.5px] text-bark">Next steps, one per line (optional)</label>
-        <textarea id="next-steps" name="nextSteps" rows={3} maxLength={1000} placeholder={"Shadow a ward doctor for a week\nList three universities to compare"} className="dc-textarea" />
+        <RichEditorField id="notes" name="notes" label="Notes" rows={6} max={2000} defaultValue={defaultNotes ?? ""} invalid={state.field === "notes"} noLinks />
+        <label htmlFor="next-steps" className="text-[14.5px] text-bark">Next steps (optional). One step per line; they show as a list.</label>
+        <RichEditorField id="next-steps" name="nextSteps" label="Next steps" rows={4} max={1000} placeholder="Shadow a ward doctor for a week" noLinks />
         <p className="text-[13px] text-stone">Shared with the participant{minor ? " and their guardian" : ""}. Please do not add contact details.</p>
       </section>
       <section className="flex flex-col gap-3 rounded-card border border-line bg-card p-5 lg:p-6">

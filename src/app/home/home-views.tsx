@@ -7,6 +7,7 @@ import {
 import { AskDetails } from "@/components/app/ask-journey";
 import type { HomeData } from "@/lib/participant-home";
 import { cn } from "@/lib/cn";
+import { APP_TZ, ampm } from "@/lib/domain/scheduling";
 
 /** D1 feed, or N09 Welcome until the first Ask is sent. `overlay` renders on top (D2a Quick Ask). */
 export function HomeView({ h, ctx, overlay }: { h: HomeData; ctx: Ctx; overlay?: React.ReactNode }) {
@@ -54,7 +55,7 @@ function Welcome({ h, ctx }: { h: HomeData; ctx: Ctx }) {
   const done = [true, h.steps.profileDone, h.steps.askSent, h.steps.timePicked];
   const n = done.filter(Boolean).length;
   const current = done.findIndex((d) => !d);
-  const when = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }).format(h.steps.accountAt);
+  const when = ampm(new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }).format(h.steps.accountAt));
   const steps: [string, string, string?][] = [
     ["Create your account", `Done ${when}`],
     ["Finish your profile", "Pick your stage and a goal. 2 minutes.", "/onboarding"],

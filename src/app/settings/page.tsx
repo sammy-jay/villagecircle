@@ -45,7 +45,7 @@ export default async function Settings() {
       {s.deletionPending && (
         <section className="flex flex-col gap-2.5 rounded-card bg-blush p-5 text-blush-ink">
           <h2 className="font-display text-[20px] font-extrabold">Your account is set to be deleted</h2>
-          <p className="text-[14.5px]">On {new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(s.deletionPending)}. You can change your mind until then.</p>
+          <p className="text-[14.5px]">On {new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long", year: "numeric" }).format(s.deletionPending)}. You can change your mind until then.</p>
           <form action={cancelDeletionAction}><button type="submit" className="dc-btn dc-btn-forest h-11">Keep my account</button></form>
         </section>
       )}

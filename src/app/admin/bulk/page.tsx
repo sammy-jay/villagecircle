@@ -29,7 +29,7 @@ export default async function Bulk({ searchParams }: { searchParams: { reason?: 
   const href = (o: Record<string, string | undefined>) => `/admin/bulk?${new URLSearchParams(Object.entries({ reason: searchParams.reason, unassigned: searchParams.unassigned, ...o }).filter(([, v]) => v) as [string, string][])}`;
   return (
     <AdminShell ctx={r.ctx} phone={{ title: "Bulk actions" }}>
-      <AdminHead eyebrow="Asks" title="Bulk actions" sub={`Organise up to ${BULK_MAX} Asks at once: assign a reviewer, set expertise, or send a gentle reminder.`} />
+      <AdminHead eyebrow="Asks" title="Bulk actions" sub={`Organize up to ${BULK_MAX} Asks at once: assign a reviewer, set expertise, or send a gentle reminder.`} />
       <nav aria-label="Filter" className="flex flex-wrap gap-2 text-[14px] font-bold">
         <Link href={href({ reason: undefined })} aria-current={!searchParams.reason ? "page" : undefined} className={cn("rounded-full px-3.5 py-2", !searchParams.reason ? "bg-forest text-forest-ink" : "bg-sand")}>All reasons</Link>
         {reasons.map((x) => <Link key={x} href={href({ reason: x })} aria-current={searchParams.reason === x ? "page" : undefined} className={cn("rounded-full px-3.5 py-2", searchParams.reason === x ? "bg-forest text-forest-ink" : "bg-sand")}>{x}</Link>)}
@@ -39,7 +39,7 @@ export default async function Bulk({ searchParams }: { searchParams: { reason?: 
         <ActionForm action={bulkAction} ok={{ ASSIGN: "Assigned.", SET_EXPERTISE: "Expertise set.", REMIND: "Reminders sent." }}>
           <ScrollX variant="table" label="columns" className="overflow-x-auto rounded-card border border-line bg-card">
             <table className="w-full min-w-[720px] text-left text-[14.5px]">
-              <caption className="sr-only">Asks you can organise</caption>
+              <caption className="sr-only">Asks you can organize</caption>
               <thead className="bg-sand"><tr>{["", "Ask", "Reason", "Waiting", "Reviewer"].map((h) => <th key={h} scope="col" className="px-5 py-3.5 text-[12px] font-extrabold uppercase tracking-[.06em] text-bark">{h}</th>)}</tr></thead>
               <tbody className="divide-y divide-line">
                 {rows.map((x) => (
@@ -60,7 +60,7 @@ export default async function Bulk({ searchParams }: { searchParams: { reason?: 
             <Panel className="flex flex-col gap-2.5"><h2 className="font-display text-[18px] font-extrabold">Reminder to participants</h2><p className="text-[13.5px] text-bark">&ldquo;The team is still working on your Ask. There is nothing you need to do.&rdquo;</p><Submit name="action" value="REMIND" variant="soft">Send reminder</Submit></Panel>
           </div>
         </ActionForm>
-      ) : <Empty title="Nothing to organise">No Asks match these filters.</Empty>}
+      ) : <Empty title="Nothing to organize">No Asks match these filters.</Empty>}
       <Note tone="butter" icon="lock">Release is always one Ask at a time. Releasing to mentors needs a person to read and compose the summary, so there is no bulk release or bulk approve. Nothing that reaches a mentor or a minor can be bulk-done.</Note>
     </AdminShell>
   );

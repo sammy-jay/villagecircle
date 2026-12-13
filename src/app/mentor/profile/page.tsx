@@ -15,7 +15,7 @@ import { ProfileForm } from "./profile-form";
 export const metadata = { title: "Profile and privacy" };
 export const dynamic = "force-dynamic";
 
-const day = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), day: "numeric", month: "short", year: "numeric" }).format(d);
+const day = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), day: "numeric", month: "short", year: "numeric" }).format(d);
 
 /** D28 Profile and privacy: what participants see, who can find you, and the five steps for under-18 Asks. */
 export default async function Profile() {

@@ -5,14 +5,14 @@ import { MentorShell } from "@/components/app/app-shell";
 import { Card } from "@/components/app/feed";
 import { mentorPage } from "@/lib/mentor-ctx";
 import { REAFFIRM_TEXT, reaffirmDates, reaffirmView } from "@/lib/reaffirm";
-import { APP_TZ } from "@/lib/domain/scheduling";
+import { APP_TZ, fmtTime, tzAbbr } from "@/lib/domain/scheduling";
 import { Disclose, ReaffirmForm } from "../reaffirm-form";
 
 export const metadata = { title: "Annual re-affirmation" };
 export const dynamic = "force-dynamic";
 
-const day = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), day: "numeric", month: "short", year: "numeric" }).format(d);
-const time = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), hour: "2-digit", minute: "2-digit" }).format(d);
+const day = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), day: "numeric", month: "short", year: "numeric" }).format(d);
+const time = (d: Date) => fmtTime(d);
 const PLAIN = [
   "I have never been charged with or convicted of an offence involving child endangerment, abuse, neglect or exploitation.",
   "I am not on any child abuse register or sex offender registry, in any country.",
@@ -54,12 +54,12 @@ export default async function Reaffirm({ searchParams }: { searchParams: { done?
         <section className="rounded-[28px] bg-mint p-6 text-mint-ink lg:px-8 lg:py-7">
           <h1 className="font-display text-[30px] font-extrabold leading-[1.1] tracking-[-.02em] lg:text-[38px]">Thank you, {c.first}. You are all set.</h1>
           <p className="mt-2 text-[15.5px] leading-normal">Your statement is confirmed and your mentoring is on. New Asks can reach you.</p>
-          <div className="mt-4 rounded-[20px] bg-card/70 px-5 py-4"><p className="text-[11.5px] font-extrabold uppercase tracking-[.08em]">Signed by</p><p className="mt-1 font-hand text-[36px] font-semibold leading-none text-ink">{c.name}</p><p className="mt-1.5 text-[13px]">{day(signed)} · {time(signed)} WAT</p></div>
+          <div className="mt-4 rounded-[20px] bg-card/70 px-5 py-4"><p className="text-[11.5px] font-extrabold uppercase tracking-[.08em]">Signed by</p><p className="mt-1 font-hand text-[36px] font-semibold leading-none text-ink">{c.name}</p><p className="mt-1.5 text-[13px]">{day(signed)} · {time(signed)} {tzAbbr(signed)}</p></div>
         </section>
         <Card className="p-5 lg:p-6">
           <h2 className="font-display text-[20px] font-extrabold">What happens now</h2>
           <ol className="mt-3 flex flex-col gap-3 text-[14.5px]">
-            <li className="flex gap-3"><Icon name="check" size={18} className="mt-0.5 text-forest" /><span><b className="block">Statement confirmed</b><span className="text-stone">{day(signed)} at {time(signed)} WAT</span></span></li>
+            <li className="flex gap-3"><Icon name="check" size={18} className="mt-0.5 text-forest" /><span><b className="block">Statement confirmed</b><span className="text-stone">{day(signed)} at {time(signed)} {tzAbbr(signed)}</span></span></li>
             <li className="flex gap-3"><Icon name="check" size={18} className="mt-0.5 text-forest" /><span><b className="block">Mentoring on</b><span className="text-stone">New Asks can reach you from now</span></span></li>
             <li className="flex gap-3"><Icon name="calendar" size={18} className="mt-0.5 text-stone" /><span><b className="block">Next re-affirmation</b><span className="text-stone">{v.nextDueAt ? `We will remind you from ${day(new Date(v.nextDueAt.getTime() - 14 * 86400_000))}` : "In 12 months"}</span></span></li>
           </ol>

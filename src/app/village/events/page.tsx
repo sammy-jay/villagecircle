@@ -45,7 +45,7 @@ export default async function Events({ searchParams }: { searchParams: { tab?: s
       {tab === "past" ? (
         past.length ? past.map((e) => (
           <Card key={e.id} className="flex items-center gap-3.5 p-4">
-            <DateTile month={new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), month: "short" }).format(e.startsAt).toUpperCase()} day={new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), day: "numeric" }).format(e.startsAt)} size="sm" tone="sand" />
+            <DateTile month={new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), month: "short" }).format(e.startsAt).toUpperCase()} day={new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), day: "numeric" }).format(e.startsAt)} size="sm" tone="sand" />
             <div className="min-w-0 flex-1"><p className="text-[12px] font-bold text-stone">Past event</p><p className="text-[15.5px] font-bold">{e.title}</p><p className="text-[13px] text-stone">{e.registrations.length} came{e.recordingKey ? " · recording in the Library" : ""}</p></div>
           </Card>
         )) : <Card className="p-6 text-center text-[15px] text-bark">No past events yet.</Card>

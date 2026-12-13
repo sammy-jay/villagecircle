@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 import { claimAction, decisionAction, overrideAction, rebookAction, scopeAction, shortlistAction, stepAction } from "../../asks-actions";
 import { StepBar } from "./step-bar";
 import { reviewSteps } from "@/lib/domain/review-steps";
+import { RichText } from "@/components/app/rich-text";
 
 export const metadata = { title: "Ask review" };
 export const dynamic = "force-dynamic";
@@ -102,14 +103,14 @@ export default async function AskReview({ params }: { params: { id: string } }) 
       <Panel>
         <PanelHead title="Step A. Read what the participant wrote" />
         <dl className="flex flex-col gap-3 text-[15px]">
-          {([["Areas they picked", d.answers.areas.join(", ")], ["What they want guidance on", d.answers.q1], ["Their journey so far", d.answers.q2], ["Support that would make a difference", d.answers.q3], ["Anything else", d.answers.q4]] as const).filter(([, v]) => v).map(([k, v]) => <div key={k}><dt className="text-[13px] font-bold text-bark">{k}</dt><dd className="mt-0.5 leading-normal">{v}</dd></div>)}
+          {([["Areas they picked", d.answers.areas.join(", ")], ["What they want guidance on", d.answers.q1], ["Their journey so far", d.answers.q2], ["Support that would make a difference", d.answers.q3], ["Anything else", d.answers.q4]] as const).filter(([, v]) => v).map(([k, v]) => <div key={k}><dt className="text-[13px] font-bold text-bark">{k}</dt><dd className="mt-0.5 leading-normal">{k === "Areas they picked" ? v : <RichText body={v} size="sm" />}</dd></div>)}
         </dl>
         {(d.participant.journey.length > 0 || d.participant.support.length > 0 || d.participant.journeyNote) && (
           <div className="mt-3 flex flex-col gap-1 rounded-[16px] bg-sand px-4 py-3 text-[14px] leading-normal">
             <p className="text-[12px] font-extrabold tracking-[.05em] text-bark">FROM THEIR PROFILE</p>
             {d.participant.journey.length > 0 && <p><b>Their situation:</b> {d.participant.journey.join(", ")}</p>}
             {d.participant.support.length > 0 && <p><b>Looking for help with:</b> {d.participant.support.join(", ")}</p>}
-            {d.participant.journeyNote && <p><b>Their note:</b> {d.participant.journeyNote}</p>}
+            {d.participant.journeyNote && <div><b>Their note:</b><RichText body={d.participant.journeyNote} size="sm" className="mt-1" /></div>}
           </div>
         )}
         <p className="mt-3 text-[12.5px] text-stone">Visible to the team{d.participant.minor ? " and the guardian" : ""} only. {d.participant.first}, {ageText(d.participant.ageBand).toLowerCase()}{d.participant.age != null ? ` (${d.participant.age})` : ""}.</p>

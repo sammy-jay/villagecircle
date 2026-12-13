@@ -3,6 +3,7 @@ import { parseAnswers } from "./domain/ask-answers";
 import { isMinor } from "./domain/age";
 import { firstName } from "./domain/views";
 import { attentionReasons, isUpcoming, matchesFilter, STAGE_OF, type StageGroup, type TrackFilter } from "./domain/ask-tracking";
+import { firstSentence } from "./domain/rich-text";
 
 const band = (b: string | null) => (b === "AGE_13_15" ? "Age 15" : b === "AGE_16_17" ? "Age 16 to 17" : "Adult");
 
@@ -20,7 +21,7 @@ export async function allAsks(filter: TrackFilter = "ALL", q = "") {
     const minor = !!u.dateOfBirth && isMinor(u.dateOfBirth);
     const t = { state: a.state, minor, serviceWindowDue: a.serviceWindowDue, scheduledAt: a.connection?.scheduledAt ?? null, connectionStatus: a.connection?.status ?? null, attendance: a.connection?.attendance ?? null, updatedAt: a.updatedAt };
     const answers = parseAnswers(a.answers);
-    return { id: a.id, title: answers.q1.split(/[.?!]/)[0]?.trim() || a.topic.name, topic: a.topic.name, participant: firstName(u.name), ageLabel: band(u.ageBand), minor, state: a.state, stage: STAGE_OF[a.state] as StageGroup, mentor: a.connection?.mentor.user.name ?? null, scheduledAt: a.connection?.scheduledAt ?? null, updatedAt: a.updatedAt, submittedAt: a.submittedAt, attention: attentionReasons(t, now), upcoming: isUpcoming(t, now), t };
+    return { id: a.id, title: firstSentence(answers.q1) || a.topic.name, topic: a.topic.name, participant: firstName(u.name), ageLabel: band(u.ageBand), minor, state: a.state, stage: STAGE_OF[a.state] as StageGroup, mentor: a.connection?.mentor.user.name ?? null, scheduledAt: a.connection?.scheduledAt ?? null, updatedAt: a.updatedAt, submittedAt: a.submittedAt, attention: attentionReasons(t, now), upcoming: isUpcoming(t, now), t };
   });
   const needle = q.trim().toLowerCase();
   const kept = rows.filter((r) => matchesFilter(filter, r.t, now) && (!needle || [r.title, r.topic, r.participant, r.mentor ?? ""].some((s) => s.toLowerCase().includes(needle))));

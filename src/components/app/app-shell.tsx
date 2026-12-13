@@ -9,6 +9,7 @@ import { initials } from "@/components/dc";
 import { NotificationBell } from "./notification-bell";
 import { UserMenu } from "./user-menu";
 import { LiveUpdates } from "./live-updates";
+import { SidebarToggle } from "./sidebar-toggle";
 
 /** profileHref: where "Profile and settings" in the person menu goes. signOutTo: where they land after signing out. */
 export type ShellUser = { name: string; roleLabel: string; tone?: "blush" | "butter" | "mint"; profileHref?: string; signOutTo?: string };
@@ -30,9 +31,11 @@ export function AppShell({ nav, cta, user, unread, search = "Search mentors, tip
   const homeHref = home ?? nav[0]?.href ?? "/";
   return (
     <div className="min-h-screen">
-      {/* The top bar is split like the page below: a 262px block over the side menu, then the same gutter as the content, so the search box lines up with the main column. */}
+      {/* The top bar is split like the page below: a 262px block over the side menu, then the same gutter as the content, so the search box lines up with the main column.
+          The switch before the logo hides the side menu; the block then shrinks to fit and the content spans the full width. */}
       <header className="sticky top-0 z-20 hidden h-[68px] items-center border-b border-line bg-card lg:flex">
-        <div className="flex w-[262px] flex-none items-center px-8">
+        <div className="flex w-[262px] flex-none items-center gap-3 pl-[19px] pr-8 lg:menu-hidden:w-auto">
+          <SidebarToggle />
           <Link href={homeHref} aria-label="Dashboard home"><Image src="/brand/logo.png" alt="The Village Circle" width={51} height={46} priority /></Link>
         </div>
         <div className="flex min-w-0 flex-1 items-center gap-[18px] px-10">
@@ -50,12 +53,13 @@ export function AppShell({ nav, cta, user, unread, search = "Search mentors, tip
       {phoneSub && <div className="px-4 pb-1 pt-1 lg:hidden">{phoneSub}</div>}
       <div className="flex lg:min-h-[calc(100vh-68px)]">
         {/* Desktop side menu: pinned under the 68px top bar at the screen's height, so it never scrolls with the page. A menu taller than the screen scrolls inside it. */}
-        <div className="hidden w-[262px] flex-none border-r border-line bg-card px-3 py-5 [scrollbar-width:thin] lg:sticky lg:top-[68px] lg:block lg:h-[calc(100vh-68px)] lg:self-start lg:overflow-y-auto lg:overscroll-contain">
+        <div id="app-sidebar" className="hidden w-[262px] flex-none border-r border-line bg-card px-3 py-5 [scrollbar-width:thin] lg:sticky lg:top-[68px] lg:block lg:h-[calc(100vh-68px)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:menu-hidden:hidden">
           {sidebar ?? <SidebarNav items={nav} cta={cta} />}
         </div>
-        {/* Same gutter on every page: content starts a fixed distance from the side menu, whether or not there is an aside. */}
+        {/* Same gutter on every page: content starts a fixed distance from the side menu, whether or not there is an aside.
+            With the menu hidden, the main column drops its reading width and fills the screen (the aside keeps its 320px). */}
         <div className="flex min-w-0 flex-1 gap-8 px-5 lg:px-10">
-          <main id="main" className={`flex w-full min-w-0 ${wide ? "max-w-[940px]" : "max-w-[700px]"} flex-col gap-4 pb-6 pt-2 lg:gap-5 lg:py-8`}>{children}</main>
+          <main id="main" className={`flex w-full min-w-0 ${wide ? "max-w-[940px]" : "max-w-[700px]"} flex-col gap-4 pb-6 pt-2 lg:gap-5 lg:py-8 lg:menu-hidden:max-w-none`}>{children}</main>
           {aside && <aside className="hidden w-[320px] flex-none flex-col gap-5 self-start py-8 lg:sticky lg:top-[68px] lg:flex">{aside}</aside>}
         </div>
       </div>

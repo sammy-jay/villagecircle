@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/dc/icons";
 import { cn } from "@/lib/cn";
 import { ScrollX } from "@/components/dc/scroll-x";
-import { APP_TZ } from "@/lib/domain/scheduling";
+import { APP_TZ, ampm } from "@/lib/domain/scheduling";
 
 /* Pieces shared by the team console boards (A-series). Server components only. */
 
@@ -99,4 +99,4 @@ export function Person({ name, sub, tone = "butter", size = 44 }: { name: string
   );
 }
 
-export const day = (d: Date | string | null | undefined, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }) => (d ? new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), ...opts }).format(new Date(d)) : "");
+export const day = (d: Date | string | null | undefined, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }) => (d ? ampm(new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), ...opts }).format(new Date(d))) : "");

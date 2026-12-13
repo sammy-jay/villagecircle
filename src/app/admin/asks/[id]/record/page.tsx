@@ -9,6 +9,7 @@ import { askRecord } from "@/lib/admin-all-asks";
 import { STATE_LABEL } from "@/lib/domain/ask-tracking";
 import { REASON_LABEL } from "@/lib/review-labels";
 import { recordIssueAction } from "../../../asks-actions";
+import { firstSentence } from "@/lib/domain/rich-text";
 
 export const metadata = { title: "Ask record" };
 export const dynamic = "force-dynamic";
@@ -27,7 +28,7 @@ export default async function AskRecordPage({ params }: { params: { id: string }
   const cell = (k: string, v: string) => <div><dt className="text-[11.5px] font-extrabold uppercase tracking-[.07em] text-stone">{k}</dt><dd className="mt-0.5 text-[15px] font-bold">{v}</dd></div>;
   return (
     <AdminShell ctx={r.ctx} phone={{ back: "/admin/asks/all", title: "Ask record" }}>
-      <AdminHead eyebrow="Asks · All Asks" title={a.answers.q1.split(/[.?!]/)[0]?.trim() || a.topic} sub={`${a.topic} · ${a.participant.first} · ${a.participant.ageLabel}${a.participant.minor ? " · guardian involved" : ""}`} right={<Pill tone="butter">{STATE_LABEL[a.state] ?? a.state}</Pill>} />
+      <AdminHead eyebrow="Asks · All Asks" title={firstSentence(a.answers.q1) || a.topic} sub={`${a.topic} · ${a.participant.first} · ${a.participant.ageLabel}${a.participant.minor ? " · guardian involved" : ""}`} right={<Pill tone="butter">{STATE_LABEL[a.state] ?? a.state}</Pill>} />
       {["IN_TEAM_REVIEW", "SUBMITTED"].includes(a.state) && <Link href={`/admin/asks/${a.id}`} className="dc-btn dc-btn-forest h-11 self-start">Open in review</Link>}
       <Panel>
         <h2 className="font-display text-[21px] font-extrabold">Conversation</h2>

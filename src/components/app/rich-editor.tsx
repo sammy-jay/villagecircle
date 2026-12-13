@@ -15,10 +15,12 @@ const ANY_PREFIX = /^(\s*)(- \[[ xX]\] |[-*•] |\d{1,3}[.)] |> |#{2,3} )/;
  * checklist, a tip and links to trusted sites, plus Write / Preview. What is stored is the plain formatted text
  * (lib/domain/rich-text.ts); readers only ever see it rendered. Enter carries a list on; Enter on an empty item ends it.
  * `name` posts the value with the form. `sections`: the heading button makes a page section (##), not a sub-heading.
+ * The same editor serves every longer free-text box, so people format the same way everywhere. `noLinks`: for text
+ * where a link would count as contact details (BR-10), the link button is left out.
  */
-export function RichEditor({ id, name, value, onChange, max, rows = 6, placeholder, invalid, describedBy, sections, label }: {
+export function RichEditor({ id, name, value, onChange, max, rows = 6, placeholder, invalid, describedBy, sections, label, noLinks, required }: {
   id: string; name?: string; value: string; onChange: (v: string) => void; max: number; rows?: number; placeholder?: string;
-  invalid?: boolean; describedBy?: string; sections?: boolean; label: string;
+  invalid?: boolean; describedBy?: string; sections?: boolean; label: string; noLinks?: boolean; required?: boolean;
 }) {
   const ta = useRef<HTMLTextAreaElement>(null);
   const [mode, setMode] = useState<"write" | "preview">("write");
@@ -91,7 +93,7 @@ export function RichEditor({ id, name, value, onChange, max, rows = 6, placehold
     const mod = ev.metaKey || ev.ctrlKey;
     if (mod && ev.key.toLowerCase() === "b") { ev.preventDefault(); wrap("**", "bold text"); return; }
     if (mod && ev.key.toLowerCase() === "i") { ev.preventDefault(); wrap("*", "italic text"); return; }
-    if (mod && ev.key.toLowerCase() === "k") { ev.preventDefault(); openLink(); return; }
+    if (mod && ev.key.toLowerCase() === "k" && !noLinks) { ev.preventDefault(); openLink(); return; }
     if (ev.key !== "Enter" || ev.shiftKey || mod || ev.nativeEvent.isComposing) return;
     const el = ev.currentTarget; const { selectionStart: s, selectionEnd: e, value: v } = el;
     if (s !== e) return;
@@ -113,7 +115,7 @@ export function RichEditor({ id, name, value, onChange, max, rows = 6, placehold
     { icon: "listNumber", label: "Numbered steps", run: () => lines("ol") },
     { icon: "checklist", label: "Checklist", run: () => lines("check") },
     { icon: "sparkle", label: "Tip", run: () => lines("tip") },
-    { icon: "link", label: "Link (Ctrl+K)", run: openLink },
+    ...(noLinks ? [] : [{ icon: "link" as IconName, label: "Link (Ctrl+K)", run: openLink }]),
   ];
 
   return (
@@ -137,7 +139,7 @@ export function RichEditor({ id, name, value, onChange, max, rows = 6, placehold
 
       {linkOpen && mode === "write" && <LinkPanel uid={uid} initialText={linkOpen.text} onCancel={() => { setLinkOpen(null); ta.current?.focus(); }} onAdd={addLink} />}
 
-      <textarea ref={ta} id={id} name={name} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={onKey} rows={rows} maxLength={max}
+      <textarea ref={ta} id={id} name={name} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={onKey} rows={rows} maxLength={max} required={required}
         placeholder={placeholder} aria-invalid={invalid || undefined} aria-describedby={describedBy}
         className={cn("block w-full resize-y rounded-b-field bg-transparent px-4 py-3.5 text-field leading-6 text-ink placeholder:text-stone focus:outline-none", mode === "preview" && "hidden")} />
       {mode === "preview" && (

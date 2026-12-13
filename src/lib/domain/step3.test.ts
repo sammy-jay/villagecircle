@@ -105,6 +105,9 @@ describe("safeguarding: what a mentor can ever receive", () => {
   it("a mentor first sees only a first name and age, never a surname, school, email or DOB", () => {
     const card = toParticipantCard({ name: SECRET.fullName, age: 16, isMinor: true }, true); const s = dump(card);
     expect(card.firstName).toBe("Amara"); expect(s).not.toContain("Okafor"); expect(s).not.toContain(SECRET.school); expect(s).not.toContain(SECRET.dob);
+    expect(card.ageLabel).toBe("Age 16 to 17"); // a band, never the exact age
+    expect(toParticipantCard({ name: "Kai Lee", age: 15, isMinor: true }, false).ageLabel).toBe("Age 15");
+    expect(toParticipantCard({ name: "Kai Lee", age: 24, isMinor: false }, false).ageLabel).toBe("18 and over");
   });
 });
 describe("safeguarding: what a participant or guardian can ever learn about a mentor", () => {

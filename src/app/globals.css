@@ -53,6 +53,21 @@
     color-scheme: dark;
   }
 
+  /* Chart colours (A4 Reports). Brand hues stepped so neighbours stay apart for colour-blind readers;
+     checked with the dataviz validator against the card surface in both themes. Text never wears these. */
+  .vc-viz {
+    --viz-1: #2E8455;  /* green: completed, mentors */
+    --viz-2: #3F72B5;  /* blue: rescheduled, all profiles */
+    --viz-3: #C99A2E;  /* gold: cancelled (labels inside use ink) */
+    --viz-4: #B5462A;  /* clay: missed */
+    --viz-on-3: #1D1914;
+    --viz-grid: rgb(var(--line));
+    --viz-axis: #CBC3B4;
+  }
+  [data-theme="dark"] .vc-viz, .vc-viz[data-theme="dark"] {
+    --viz-1: #4E9F70; --viz-2: #6B8FD2; --viz-3: #B39530; --viz-4: #E2627A; --viz-on-3: #1D1914; --viz-axis: #4A4137;
+  }
+
   html { -webkit-text-size-adjust: 100%; }
   /* Boards leave line-height at the browser default unless a block sets it. */
   body { @apply bg-paper font-sans text-ink antialiased; font-size: 16px; line-height: normal; }

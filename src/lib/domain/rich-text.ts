@@ -189,3 +189,52 @@ export function plainText(md: string | null | undefined): string {
 export function headingsOf(md: string | null | undefined): { id: string; text: string }[] {
   return parseRich(md).filter((b): b is Extract<Block, { t: "h2" }> => b.t === "h2").map((b, i) => ({ id: `s${i}`, text: b.text }));
 }
+
+// ───────── Everywhere else people write ─────────
+
+/** The first sentence, without marks: titles made from an Ask's first answer. */
+export function firstSentence(md: string | null | undefined): string {
+  return plainText(md).split(/[.?!]/)[0]?.trim() ?? "";
+}
+
+/** A list the reader can tick through: plain lines written before formatting existed become bullets. */
+export function asList(md: string | null | undefined): string {
+  const s = (md ?? "").replace(/\r\n?/g, "\n").trim();
+  if (!s) return "";
+  if (parseRich(s).some((b) => b.t !== "p")) return s;
+  return s.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => `- ${l.replace(/^[-*•]\s*/, "")}`).join("\n");
+}
+
+const escHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+function inlineHtml(c: Inline[]): string {
+  return c.map((n) => n.t === "text" ? escHtml(n.v) : n.t === "bold" ? `<strong>${inlineHtml(n.c)}</strong>` : n.t === "italic" ? `<em>${inlineHtml(n.c)}</em>`
+    : `<a href="${escHtml(n.href)}" style="color:#A8472B">${inlineHtml(n.c)}</a>`).join("");
+}
+/**
+ * Formatted text as email HTML: the same blocks the pages render, built from parsed text and escaped, never passed
+ * through. A plain body comes out as paragraphs, as before.
+ */
+export function richHtml(md: string | null | undefined): string {
+  const p = "margin:0 0 12px;line-height:1.55";
+  return parseRich(md).map((b) => {
+    switch (b.t) {
+      case "h2": return `<h3 style="margin:18px 0 8px;font-size:17px">${inlineHtml(b.c)}</h3>`;
+      case "h3": return `<p style="${p};font-weight:bold">${inlineHtml(b.c)}</p>`;
+      case "p": return `<p style="${p}">${b.lines.map(inlineHtml).join("<br>")}</p>`;
+      case "ul": return `<ul style="${p};padding-left:22px">${b.items.map((i) => `<li>${inlineHtml(i)}</li>`).join("")}</ul>`;
+      case "ol": return `<ol start="${b.start}" style="${p};padding-left:22px">${b.items.map((i) => `<li>${inlineHtml(i)}</li>`).join("")}</ol>`;
+      case "check": return `<ul style="${p};padding-left:4px;list-style:none">${b.items.map((i) => `<li>${i.done ? "☑" : "☐"} ${inlineHtml(i.c)}</li>`).join("")}</ul>`;
+      case "tip": return `<p style="${p};background:#F7E4A8;padding:10px 14px;border-radius:10px">${b.lines.map(inlineHtml).join("<br>")}</p>`;
+    }
+  }).join("");
+}
+
+/** Each step as plain words: list items, checklist items or plain lines. Next steps become a goal's checklist this way. */
+export function listItems(md: string | null | undefined): string[] {
+  return parseRich(asList(md)).flatMap((b) => {
+    if (b.t === "ul" || b.t === "ol") return b.items.map(inlineText);
+    if (b.t === "check") return b.items.map((i) => inlineText(i.c));
+    if (b.t === "p" || b.t === "tip") return b.lines.map(inlineText);
+    return [inlineText(b.c)];
+  }).map((s) => s.trim()).filter(Boolean);
+}

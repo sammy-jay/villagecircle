@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { RichText } from "@/components/app/rich-text";
 import { Icon } from "@/components/dc/icons";
 import { ParticipantShell } from "@/components/app/app-shell";
 import { Card, DateTile } from "@/components/app/feed";
@@ -49,7 +50,7 @@ export default async function EventPage({ params }: { params: { id: string } }) 
           <p className="mt-1.5 text-[15px]">{e.when}</p>
         </div>
       </section>
-      {e.description && <Card className="p-5 lg:p-6"><h2 className="font-display text-[20px] font-extrabold leading-[1.12] tracking-[-.01em]">What to expect</h2><p className="mt-2 whitespace-pre-line text-[15px] leading-normal text-bark">{e.description}</p>
+      {e.description && <Card className="p-5 lg:p-6"><h2 className="font-display text-[20px] font-extrabold leading-[1.12] tracking-[-.01em]">What to expect</h2><div className="mt-2 text-bark"><RichText body={e.description} size="sm" inherit /></div>
         <div className="mt-3 flex flex-wrap gap-1.5">{[e.audience || "All ages", e.recording].map((x) => <span key={x} className="rounded-full bg-sand px-[13px] py-[7px] text-[12.5px] font-semibold">{x}</span>)}</div></Card>}
       {hosts.length > 0 && (
         <Card className="p-5"><h2 className="font-display text-[20px] font-extrabold leading-[1.12] tracking-[-.01em]">Your hosts</h2>

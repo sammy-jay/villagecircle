@@ -36,10 +36,10 @@ export function SectionHead({ eyebrow, title, phoneTitle, sub, phoneSub = true, 
 
 const shadow = "shadow-[0_14px_30px_rgba(60,40,10,.10)]";
 const MENTORS: { initials: string; tone: Tone; name: string; role: string; city: string; tags: [string, string] }[] = [
-  { initials: "KM", tone: "butter", name: "Kwame M.", role: "Emergency physician", city: "Ibadan", tags: ["Health", "Careers"] },
-  { initials: "TA", tone: "mint", name: "Tomi A.", role: "Product designer", city: "Lagos", tags: ["Tech", "Arts"] },
-  { initials: "IB", tone: "blush", name: "Ife B.", role: "Scholarship adviser", city: "Abuja", tags: ["School", "Money"] },
-  { initials: "SE", tone: "butter", name: "Sam E.", role: "Civil engineer", city: "Abuja", tags: ["Careers", "Tech"] },
+  { initials: "PN", tone: "butter", name: "Dr. Priya N.", role: "Pediatrician", city: "Houston", tags: ["Health", "Careers"] },
+  { initials: "RK", tone: "mint", name: "Rachel K.", role: "Product manager", city: "Seattle", tags: ["Tech", "Careers"] },
+  { initials: "JW", tone: "blush", name: "James W.", role: "Financial planner", city: "Chicago", tags: ["Money", "School"] },
+  { initials: "MB", tone: "butter", name: "Marcus B.", role: "Software engineer", city: "Atlanta", tags: ["Tech", "Careers"] },
 ];
 
 function Ticks({ items, size = 20 }: { items: string[]; size?: number }) {
@@ -55,7 +55,7 @@ function AskCard({ className }: { className?: string }) {
     <div className={cn("dc-card rounded-[26px] p-[18px]", shadow, className)}>
       <div className="flex flex-wrap items-center gap-2"><Pill tone="butter" className="text-caption">College guidance</Pill><Pill tone="mint" icon="check" className="text-caption">Scheduled</Pill></div>
       <p className="mt-3 font-display text-[19px] font-extrabold leading-[1.12] lg:text-[21px]">How do I prepare for pre-med as a junior?</p>
-      <p className="mt-1.5 text-caption leading-[1.4] text-stone">Asked by Amara, 16. Authorized by her guardian.</p>
+      <p className="mt-1.5 text-caption leading-[1.4] text-stone">Asked by Ava, 16. Authorized by her guardian.</p>
       <Ticks items={["Submitted 28 Sep", "Read by the village team", "A mentor stepped forward"]} />
     </div>
   );
@@ -64,7 +64,7 @@ function ThanksMini({ className }: { className?: string }) {
   return (
     <div className={cn("rounded-[26px] bg-blush p-[18px] text-blush-ink", shadow, className)}>
       <p className="font-display text-[18px] font-bold leading-[1.2] lg:text-[21px]">&quot;I finally know what to do this year. I almost did not ask.&quot;</p>
-      <p className="mt-2.5 text-[13px]"><b>Tunde, 17</b> thanked Sam E.</p>
+      <p className="mt-2.5 text-[13px]"><b>Kevin, 19</b> thanked Marcus B.</p>
       <div className="mt-3 flex gap-3.5 text-[14px] font-semibold"><span className="inline-flex items-center gap-1.5 text-clay"><Icon name="heart" filled size={20} />Helpful</span><span className="inline-flex items-center gap-1.5 text-stone"><Icon name="bookmark" size={20} />Save</span></div>
     </div>
   );

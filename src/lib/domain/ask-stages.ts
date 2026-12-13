@@ -4,7 +4,7 @@
  * moment is never described in two different ways. (The team console keeps its own, finer labels: ask-tracking.ts.)
  * Pure: no database, no React.
  */
-import { APP_TZ } from "./scheduling";
+import { APP_TZ, fmtTime } from "./scheduling";
 
 export const ASK_STAGES = [
   { key: "submitted", label: "Submitted", meaning: "Your Ask is sent. If you are under 18, your guardian approves it first." },
@@ -35,7 +35,7 @@ export function statusLabel(state: string): string | null {
   const s = stageNow(state); return s === null ? null : ASK_STAGES[s]!.label;
 }
 
-export const whenLong = (d: Date) => `${new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), weekday: "short", day: "numeric", month: "short" }).format(d)}, ${new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), hour: "numeric", minute: "2-digit", hour12: true }).format(d)}`;
+export const whenLong = (d: Date) => `${new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), weekday: "short", day: "numeric", month: "short" }).format(d)}, ${fmtTime(d)}`;
 
 export type JourneyInput = {
   state: string; minor: boolean; guardianName: string | null;

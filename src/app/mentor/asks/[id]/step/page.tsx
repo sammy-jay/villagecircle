@@ -4,7 +4,7 @@ import { Card } from "@/components/app/feed";
 import { mentorPage } from "@/lib/mentor-ctx";
 import { mentorAskDetail } from "@/lib/mentor-asks";
 import { windowOffers } from "@/lib/mentor-extra";
-import { APP_TZ } from "@/lib/domain/scheduling";
+import { APP_TZ, fmtWhen, tzLabel } from "@/lib/domain/scheduling";
 import { AskHero } from "../hero";
 import { StepForward } from "../respond-forms";
 
@@ -12,7 +12,7 @@ export const metadata = { title: "Step forward" };
 export const dynamic = "force-dynamic";
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
-const label = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }).format(d);
+const label = (d: Date) => fmtWhen(d);
 
 /** D27 "Step forward": a yes in principle, with up to three times from the mentor's windows. The team confirms who takes the Ask. */
 export default async function Step({ params }: { params: { id: string } }) {
@@ -22,7 +22,7 @@ export default async function Step({ params }: { params: { id: string } }) {
   if (!d) redirect("/mentor");
   if (!d.answerable) redirect(`/mentor/asks/${params.id}`);
   const offers = await windowOffers(r.ctx.userId, 6);
-  const suggestions = offers.map((t) => ({ iso: t.toISOString(), label: label(t), sub: `${d.summary.sessionLength} minutes, from your weekly windows (WAT)` }));
+  const suggestions = offers.map((t) => ({ iso: t.toISOString(), label: label(t), sub: `${d.summary.sessionLength} minutes, from your weekly windows (${tzLabel()})` }));
   return (
     <MentorShell ctx={r.ctx} phone={{ back: `/mentor/asks/${params.id}`, title: "Step forward" }} tabs={false}
       aside={<Card className="p-5"><h2 className="font-display text-[19px] font-extrabold">If the team chooses someone else</h2><p className="mt-1.5 text-[14px] leading-normal text-bark">Another mentor may be the closer fit. We will thank you and you will hear about the next Ask soon. Nobody else sees that you offered.</p></Card>}>

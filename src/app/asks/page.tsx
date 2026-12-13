@@ -14,15 +14,15 @@ import { waitingOnGuardianTime } from "@/lib/participant-home";
 import { ASK_STAGES, stageNow } from "@/lib/domain/ask-stages";
 import { MAX_OPEN_ASKS } from "@/lib/domain/limits";
 import { isOpen } from "@/lib/domain/ask-state";
-import { APP_TZ } from "@/lib/domain/scheduling";
+import { APP_TZ, fmtTime } from "@/lib/domain/scheduling";
 import type { AskState } from "@prisma/client";
 import { cn } from "@/lib/cn";
 
 export const metadata = { title: "My Asks" };
 export const dynamic = "force-dynamic";
 
-const day = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), weekday: "short", day: "numeric", month: "short" }).format(d);
-const when = (d: Date) => `${day(d)}, ${new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), hour: "numeric", minute: "2-digit", hour12: true }).format(d)}`;
+const day = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), weekday: "short", day: "numeric", month: "short" }).format(d);
+const when = (d: Date) => `${day(d)}, ${fmtTime(d)}`;
 
 /** One line under each Ask title. The tag above it names the stage; this line says what that means for this Ask. */
 function line(a: { state: string; mentorShort: string | null; scheduledAt: Date | null; returned: boolean; handMatching: boolean }, guardian: string) {

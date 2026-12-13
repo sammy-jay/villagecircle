@@ -16,7 +16,7 @@ export default async function AdminProfile() {
   if ("to" in r) redirect(r.to);
   const u = await db.user.findUnique({ where: { id: r.ctx.userId }, select: { name: true, email: true, mfaEnabled: true, createdAt: true } });
   if (!u) redirect("/admin/sign-in");
-  const since = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(u.createdAt);
+  const since = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long", year: "numeric" }).format(u.createdAt);
   const rows: [string, string][] = [["Name", u.name], ["Email", u.email], ["Team role", r.ctx.roleLabel], ["On the team since", since]];
   return (
     <AdminShell ctx={r.ctx} wide={false} phone={{ back: "/admin/more", title: "My profile" }}>

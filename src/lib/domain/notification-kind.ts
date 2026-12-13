@@ -3,6 +3,7 @@
  * coloured icon tile and the tag on the row. Pure, so the bell (client) and the page (server) group things the same way.
  */
 import type { IconName } from "@/components/dc/icons";
+import { ampm } from "./scheduling";
 
 export type NoticeCategory = "scheduling" | "messages" | "tasks" | "recognition" | "updates" | "safety";
 
@@ -31,7 +32,7 @@ export const CATEGORY_LOOK: Record<NoticeCategory, { tile: string; tag: string; 
 const SAFETY = /^(incident\..*|mentor\.(suspended|disclosure)|account\.suspended|thread\.(flagged|blocked_contact))$/;
 const SCHEDULING = /^(connection\..*|event\.(registered|new)|conversation\.ics|ask\.(guardian_approved_time|rebook))$/;
 const MESSAGES = /^(thread\.message|help\.reply|broadcast\.announcement)$/;
-const TASKS = /^(ask\.(authorize|approve|approve_mentor|approve_time|returned|window_at_risk|stepped_forward|released)|checkin\.due|review\.monthly|conversation\.(complete|close_out)|followup\.requested|mentor\.(reaffirm\..*|minors\.reminder)|team\.attention|ongoing\.question|help\.waiting)$/;
+const TASKS = /^(ask\.(authorize|approve|approve_mentor|approve_time|returned|window_at_risk|stepped_forward|released)|checkin\.due|review\.monthly|conversation\.(complete|close_out)|followup\.requested|mentor\.(reaffirm\..*|minors\.reminder|nudge)|team\.attention|ongoing\.question|help\.waiting)$/;
 const RECOGNITION = /^(thanks\..*|conversation\.thanks|hours\.reached|resource\.published)$/;
 
 export function noticeCategory(event: string): NoticeCategory {
@@ -88,11 +89,11 @@ export function whenGroup(d: Date, now: Date, tz: string): WhenGroup {
   return n <= 0 ? "Today" : n < 7 ? "This week" : "Earlier";
 }
 
-/** The time on the row: "10:24 AM" today, "Yesterday", "Mon" this week, then "Nov 28" (with the year once it is not this year). */
+/** The time on the row: "10:24 am" today, "Yesterday", "Mon" this week, then "Nov 28" (with the year once it is not this year). */
 export function noticeTime(d: Date, now: Date, tz: string) {
   const n = daysApart(d, now, tz);
   const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { timeZone: tz, ...o }).format(d);
-  if (n <= 0) return f({ hour: "numeric", minute: "2-digit" });
+  if (n <= 0) return ampm(f({ hour: "numeric", minute: "2-digit" }));
   if (n === 1) return "Yesterday";
   if (n < 7) return f({ weekday: "short" });
   const sameYear = f({ year: "numeric" }) === new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric" }).format(now);

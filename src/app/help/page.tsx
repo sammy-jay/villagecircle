@@ -6,7 +6,7 @@ import { PublicHeader } from "@/components/public/header";
 import { Eyebrow, Gutter, H, IconTile, TONE, type Tone, PAGE_STACK } from "@/components/public/kit";
 import { cn } from "@/lib/cn";
 
-export const metadata = { title: "Help centre" };
+export const metadata = { title: "Help center" };
 
 const TOPICS: { icon: IconName; tone: Tone; title: string; sub: string; topic: string }[] = [
   { icon: "rocket", tone: "butter", title: "Getting started", sub: "Signing up, the age check and guardian approval", topic: "start" },
@@ -15,7 +15,7 @@ const TOPICS: { icon: IconName; tone: Tone; title: string; sub: string; topic: s
   { icon: "lock", tone: "butter", title: "Privacy and data", sub: "Exporting or deleting your information", topic: "privacy" },
 ];
 
-/** HP3 Help centre. Search and topics go to the FAQ answers; the form creates a help request for the team. */
+/** HP3 Help center. Search and topics go to the FAQ answers; the form creates a help request for the team. */
 export default function Help() {
   return (
     <>
@@ -23,7 +23,7 @@ export default function Help() {
       <main id="main">
         <Gutter className={PAGE_STACK}>
           <section className="pt-8 lg:flex lg:flex-col lg:items-center lg:pt-14 lg:text-center">
-            <Eyebrow>Help centre</Eyebrow>
+            <Eyebrow>Help center</Eyebrow>
             <h1 className="mt-2.5 font-display text-[42px] font-extrabold leading-[1.12] tracking-[-.02em] lg:mt-3 lg:text-[72px] lg:tracking-[-.03em]">How can we help?</h1>
             <p className="mt-2.5 text-[16px] leading-normal text-bark lg:mt-3 lg:text-[19px]">Pick what is closest. You will get a reply from a person, not a bot.</p>
             <form action="/faq" role="search" className="mt-4 w-full lg:mt-[26px] lg:w-[640px]">

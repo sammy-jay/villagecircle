@@ -18,6 +18,7 @@ const paths = {
   chevronLeft: "M15 6l-6 6 6 6",
   chevronDown: "M6 9l6 6 6-6",
   menu: "M4 7h16M4 12h16M4 17h16",
+  sidebar: "M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1zM9.5 4v16", // app-only: show or hide the side menu
   search: "M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-4.5-4.5",
   send: "M21 3L3 11l7 3 3 7 8-18z",
   refresh: "M20 11a8 8 0 10-2 6M20 5v6h-6",

@@ -26,9 +26,17 @@ export function toMentorCard(m: MentorSource, label: (code: string) => string): 
 }
 
 /** What a mentor may know about a participant: first name only, and only after step-forward + approval. Never the school, DOB, email or last name. */
-export interface ParticipantCard { firstName: string; ageLabel: string; guardianWillAttend: boolean }
-export function toParticipantCard(p: { name: string; age: number; isMinor: boolean }, guardianAttends: boolean): ParticipantCard {
-  return { firstName: firstName(p.name), ageLabel: p.isMinor ? `${p.age}` : "adult", guardianWillAttend: p.isMinor && guardianAttends };
+/**
+ * The age a mentor sees, as a band like the rest of the mentor screens ("Age 15", "Age 16 to 17", "18 and over"):
+ * enough to know someone is under 18, never the exact age or birthday (what the participant's settings promise).
+ */
+export const ageBandText = (age: number | null | undefined) => (age == null || age >= 18 ? "18 and over" : age <= 15 ? "Age 15" : "Age 16 to 17");
+
+/** Profile details the participant chose to share (N07 switches), as label and value rows. */
+export type SharedDetail = { label: string; value: string | string[] };
+export interface ParticipantCard { firstName: string; ageLabel: string; guardianWillAttend: boolean; shared: SharedDetail[] }
+export function toParticipantCard(p: { name: string; age: number; isMinor: boolean }, guardianAttends: boolean, shared: SharedDetail[] = []): ParticipantCard {
+  return { firstName: firstName(p.name), ageLabel: ageBandText(p.isMinor ? Math.min(p.age, 17) : 18), guardianWillAttend: p.isMinor && guardianAttends, shared };
 }
 
 export const ageBandLabel = (b: "AGE_13_15" | "AGE_16_17" | "ADULT" | null | undefined): MentorFacingAsk["ageBand"] => (b === "AGE_13_15" ? "15" : b === "AGE_16_17" ? "16-17" : "18+");

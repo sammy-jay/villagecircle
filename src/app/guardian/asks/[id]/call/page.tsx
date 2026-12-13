@@ -6,14 +6,14 @@ import { Card } from "@/components/app/feed";
 import { guardianPage } from "@/lib/guardian-ctx";
 import { preJoinView } from "@/lib/connections";
 import { guardianApprovalView } from "@/lib/call-extra";
-import { APP_TZ, joinOpensAt } from "@/lib/domain/scheduling";
+import { APP_TZ, joinOpensAt, ampm } from "@/lib/domain/scheduling";
 import { GuardianJoin } from "./join";
 import { OpensLine } from "@/components/app/call-clock";
 
 export const metadata = { title: "Before you join" };
 export const dynamic = "force-dynamic";
 
-const f = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), ...o }).format(d);
+const f = (d: Date, o: Intl.DateTimeFormatOptions) => ampm(new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), ...o }).format(d));
 const clock = (d: Date) => f(d, { hour: "numeric", minute: "2-digit", hour12: true });
 
 /** P07 Before you join: the guardian joins as an observer, camera off. */

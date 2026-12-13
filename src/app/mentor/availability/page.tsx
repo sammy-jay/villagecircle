@@ -6,6 +6,7 @@ import { mentorPage } from "@/lib/mentor-ctx";
 import { mentorHours } from "@/lib/insight";
 import { AvailabilityForm, RaiseHour } from "../availability-form";
 import { ChallengeRing } from "../mentor-kit";
+import { tzLabel } from "@/lib/domain/scheduling";
 
 export const metadata = { title: "Hours" };
 export const dynamic = "force-dynamic";
@@ -45,7 +46,7 @@ export default async function Availability() {
         <div className="max-lg:hidden"><h1 className="font-display text-[40px] font-extrabold leading-[1.1] tracking-[-.02em]">Hours</h1><p className="mt-1 text-[16px] text-bark">The platform books 30 or 60 minute conversations inside these windows. You never negotiate times by message.</p></div>
       )}
       {!h.atCap && <p className="text-[15px] text-bark lg:hidden">The platform books conversations inside these windows. You never negotiate times by message.</p>}
-      <div id="windows"><AvailabilityForm grid={h.grid} monthlyHours={h.monthlyHours} length={h.length} paused={h.paused} /></div>
+      <div id="windows"><AvailabilityForm tzName={tzLabel()} grid={h.grid} monthlyHours={h.monthlyHours} length={h.length} paused={h.paused} /></div>
       <div className="flex flex-col gap-4 lg:hidden">{aside}</div>
     </MentorShell>
   );

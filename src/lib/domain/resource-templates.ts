@@ -42,7 +42,7 @@ export const TEMPLATES: Record<ContributeType, ResourceTemplate> = {
     sections: [
       { key: "purpose", heading: "What it is for", required: true, max: 600, hint: "When to use it, in a sentence or two.", placeholder: "Use this the week before any interview, for any kind of job." },
       { key: "template", heading: "The template", required: true, max: 3000, hint: "The checklist, outline or sample itself. Use a checklist for things to tick off.", placeholder: "Research what the company does and who its customers are", starter: "- [ ] " },
-      { key: "how", heading: "How to use it", required: false, max: 1000, hint: "Anything to change for their situation.", placeholder: "If it's a phone interview, skip the outfit and practise out loud instead." },
+      { key: "how", heading: "How to use it", required: false, max: 1000, hint: "Anything to change for their situation.", placeholder: "If it's a phone interview, skip the outfit and practice out loud instead." },
     ],
   },
   VIDEO: {

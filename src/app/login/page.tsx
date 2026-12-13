@@ -13,7 +13,7 @@ function Art() {
     <div className="flex flex-col items-center gap-[22px]">
       <div className="w-[420px] -rotate-2 rounded-card bg-butter p-[26px] text-butter-ink shadow-[0_14px_30px_rgba(40,30,10,.10)]">
         <div className="flex items-center gap-2.5"><span className="dc-otag">Your Ask</span><span className="text-[12.5px] font-bold">Step 3 of 4</span></div>
-        <p className="mt-3.5 font-display text-[30px] font-extrabold leading-[1.12]">Dr Bisi stepped forward for your Ask</p>
+        <p className="mt-3.5 font-display text-[30px] font-extrabold leading-[1.12]">Dr. Priya N. stepped forward for your Ask</p>
         <p className="mt-2 text-[15px] leading-normal">Log in to pick a time.</p>
       </div>
       <ArtCard rotate={2} className="w-[380px]">
@@ -22,7 +22,7 @@ function Art() {
             <span className="text-[10.5px] font-bold tracking-[.06em]">SAT</span><span className="text-[21px] font-extrabold leading-none">24</span>
           </div>
           <div>
-            <p className="text-caption font-extrabold text-clay">TOMORROW · 5:00 PM WAT</p>
+            <p className="text-caption font-extrabold text-clay">TOMORROW · 5:00 PM CT</p>
             <p className="mt-0.5 font-display text-[20px] font-extrabold">Careers in tech: ask anything</p>
             <p className="mt-[3px] text-[13px] text-stone">64 going</p>
           </div>
@@ -30,7 +30,7 @@ function Art() {
       </ArtCard>
       <div className="w-[340px] -rotate-[1.5deg] rounded-card bg-mint p-5 text-mint-ink shadow-[0_14px_30px_rgba(40,30,10,.10)]">
         <p className="font-display text-[21px] font-bold leading-[1.2]">&quot;Kind and direct. I left with a plan.&quot;</p>
-        <p className="mt-2.5 text-[13px]"><b>Kemi, 16</b> thanked Dr Bisi</p>
+        <p className="mt-2.5 text-[13px]"><b>Ava, 16</b> thanked Dr. Priya N.</p>
       </div>
     </div>
   );

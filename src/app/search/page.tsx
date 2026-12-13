@@ -11,6 +11,7 @@ import { guardianSearch, mentorSearch } from "@/lib/search";
 import { matchesAll } from "@/lib/domain/search";
 import { directoryFor, filterDirectory, libraryFor, upcomingEvents } from "@/lib/village";
 import { cn } from "@/lib/cn";
+import { plainText } from "@/lib/domain/rich-text";
 
 export const metadata = { title: "Search" };
 export const dynamic = "force-dynamic";
@@ -121,7 +122,7 @@ async function ParticipantSearch({ searchParams }: { searchParams: { q?: string;
           {mentors.slice(0, type === "mentors" ? 50 : 4).map((m, i) => (
             <Link key={m.id} href={`/village/directory/${m.id}`} className="flex items-center gap-3 rounded-card border border-line bg-card p-4">
               <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-full font-display text-[17px] font-bold", PASTEL[pastelAt(i)].both)}>{m.initials}</span>
-              <div className="min-w-0 flex-1"><p className="text-[16px] font-bold"><Hit text={m.name} q={q} /></p><p className="text-[13px] text-stone">{[m.role, m.country].filter(Boolean).join(" · ")}</p>{m.bio && <p className="mt-1 line-clamp-1 text-[14px] text-bark"><Hit text={m.bio} q={q} /></p>}</div>
+              <div className="min-w-0 flex-1"><p className="text-[16px] font-bold"><Hit text={m.name} q={q} /></p><p className="text-[13px] text-stone">{[m.role, m.country].filter(Boolean).join(" · ")}</p>{m.bio && <p className="mt-1 line-clamp-1 text-[14px] text-bark"><Hit text={plainText(m.bio)} q={q} /></p>}</div>
               <span className="rounded-full bg-sand px-[13px] py-[7px] text-[12.5px] font-semibold max-lg:hidden">View</span>
             </Link>
           ))}

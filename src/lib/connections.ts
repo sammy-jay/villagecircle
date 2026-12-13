@@ -11,7 +11,9 @@ import { isOffered, validateOffers, joinState, minutesUntilOpen, attendanceAfter
 import { toMentorCard, toParticipantCard, shortName, firstName } from "./domain/views";
 import { expertiseLabel } from "./domain/expertise";
 import { parseAnswers } from "./domain/ask-answers";
+import { sharedWithMentor } from "./participant-profile";
 import { addHours, WINDOWS } from "./domain/service-windows";
+import { listItems } from "./domain/rich-text";
 
 const fail = (error: string): { ok: false; error: string } => ({ ok: false, error });
 export type Role = "PARTICIPANT" | "MENTOR" | "GUARDIAN";
@@ -184,7 +186,7 @@ export async function preJoinView(userId: string, askId: string) {
   const gs = await guardiansOf(ask.participantId); const gUser = gs[0] ? await db.user.findUnique({ where: { id: gs[0].userId }, select: { name: true } }) : null;
   const answers = parseAnswers(ask.answers);
   const base = { role, minutes: conn.durationMinutes, start, state: joinState(start, conn.durationMinutes), opensIn: minutesUntilOpen(start), recorded: minor, topic: ask.topic.name, paused: conn.pausedByConcern, guardianAttends: conn.guardianAttends, askText: answers.q1 };
-  if (role === "MENTOR") return { ...base, other: toParticipantCard({ name: ask.participant.user.name, age: ask.participant.user.dateOfBirth ? ageOn(ask.participant.user.dateOfBirth) : 0, isMinor: minor }, conn.guardianAttends), mentorCard: null as null, guardianName: null as null };
+  if (role === "MENTOR") return { ...base, other: toParticipantCard({ name: ask.participant.user.name, age: ask.participant.user.dateOfBirth ? ageOn(ask.participant.user.dateOfBirth) : 0, isMinor: minor }, conn.guardianAttends, await sharedWithMentor(ask.participant.userId)), mentorCard: null as null, guardianName: null as null };
   return { ...base, other: null as null, mentorCard: mentorCardOf(conn), guardianName: gUser ? firstName(gUser.name) : null };
 }
 
@@ -313,7 +315,7 @@ export async function afterParticipantView(userId: string, askId: string) {
   const r = await roleIn(userId, askId); if (!r || r.role !== "PARTICIPANT" || !r.conn || !["HELD", "COMPLETE", "FOLLOW_UP_REQUESTED", "ONGOING_MENTORSHIP", "SCHEDULED"].includes(r.ask.state)) return null;
   const guardians = await guardiansOf(r.ask.participantId); const gUser = guardians[0] ? await db.user.findUnique({ where: { id: guardians[0].userId }, select: { name: true } }) : null;
   const thanks = await db.thanks.findFirst({ where: { connectionId: r.conn.id, authorId: userId } });
-  return { askId, state: r.ask.state, mentorFirst: firstName(r.conn.mentor.user.name), mentorShort: shortName(r.conn.mentor.user.name), minor: isMinorAsk(r.ask), guardianFirst: gUser ? firstName(gUser.name) : null, endedAt: r.conn.endedAt, outcome: r.conn.participantOutcome, thanked: !!thanks, helped: r.conn.helpedNextStep, nextSteps: r.conn.nextSteps ? r.conn.nextSteps.split("\n").filter(Boolean) : [], followUp: r.ask.state === "FOLLOW_UP_REQUESTED" };
+  return { askId, state: r.ask.state, mentorFirst: firstName(r.conn.mentor.user.name), mentorShort: shortName(r.conn.mentor.user.name), minor: isMinorAsk(r.ask), guardianFirst: gUser ? firstName(gUser.name) : null, endedAt: r.conn.endedAt, outcome: r.conn.participantOutcome, thanked: !!thanks, helped: r.conn.helpedNextStep, nextSteps: listItems(r.conn.nextSteps), followUp: r.ask.state === "FOLLOW_UP_REQUESTED" };
 }
 export async function submitThanks(userId: string, askId: string, d: { body: string; share: boolean; helped?: "YES" | "LITTLE" | "NOT_REALLY"; tags?: string[] }): Promise<R> {
   const r = await roleIn(userId, askId); if (!r || r.role !== "PARTICIPANT" || !r.conn) return fail("Not available.");

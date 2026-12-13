@@ -12,7 +12,7 @@ import { cn } from "@/lib/cn";
 export const metadata = { title: "Authorizations" };
 export const dynamic = "force-dynamic";
 
-const day = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), day: "numeric", month: "short", year: "numeric" }).format(d);
+const day = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), day: "numeric", month: "short", year: "numeric" }).format(d);
 
 /** Authorizations: every yes and no this guardian has given, with the family attendance default. No board of its own; built from G1's side cards. */
 export default async function Authorizations() {

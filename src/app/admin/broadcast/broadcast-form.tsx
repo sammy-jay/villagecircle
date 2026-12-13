@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import { Icon } from "@/components/dc/icons";
 import { cn } from "@/lib/cn";
+import { RichEditor } from "@/components/app/rich-editor";
+import { RichText } from "@/components/app/rich-text";
 import type { CState } from "../content-actions";
 
 function Btn({ children, name, value, variant = "dc-btn-primary", disabled }: { children: React.ReactNode; name?: string; value?: string; variant?: string; disabled?: boolean }) {
@@ -27,7 +29,7 @@ export function BroadcastForm({ action, audiences, zone }: { action: (s: CState,
           <div className="flex flex-wrap gap-2">{audiences.map((a) => <label key={a.value} className="cursor-pointer"><input type="radio" name="audience" value={a.value} checked={aud === a.value} onChange={() => setAud(a.value)} className="peer sr-only" /><span className="inline-block rounded-full bg-sand px-3.5 py-2 text-[14px] font-semibold peer-checked:bg-forest peer-checked:text-forest-ink peer-focus-visible:ring-2 peer-focus-visible:ring-ink">{a.label} · {a.n}</span></label>)}</div>
         </fieldset>
         <div><label htmlFor="subject" className="dc-label">Subject</label><input id="subject" name="subject" value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={120} className="dc-input" /></div>
-        <div><label htmlFor="body" className="dc-label">Message</label><textarea id="body" name="body" rows={6} value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} className="dc-textarea" /><span className="dc-hint">{body.length} characters. No names of young adults, no contact details.</span></div>
+        <div><label htmlFor="body" className="dc-label">Message</label><RichEditor id="body" name="body" label="Message" rows={7} value={body} onChange={setBody} max={4000} describedBy="body-hint" /><span id="body-hint" className="dc-hint">Format it like an article: short paragraphs, a heading or a list where it helps. No names of young adults, no contact details.</span></div>
         <fieldset><legend className="dc-label">When</legend>
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2 text-[15px]"><input type="radio" checked={!later} onChange={() => setLater(false)} className="size-5 accent-[#2F6B4F]" />Send now</label>
@@ -49,7 +51,7 @@ export function BroadcastForm({ action, audiences, zone }: { action: (s: CState,
           <p className="text-[13px] font-bold">How it looks</p>
           <p className="mt-2 text-[12.5px]">From The Village Circle team</p>
           <p className="mt-1 font-display text-[19px] font-extrabold">{subject || "Your subject"}</p>
-          <p className="mt-1.5 line-clamp-6 whitespace-pre-line text-[14.5px] leading-normal">{body || "Your message appears here."}</p>
+          {body.trim() ? <div className="mt-1.5 max-h-[320px] overflow-hidden"><RichText body={body} size="sm" inherit /></div> : <p className="mt-1.5 text-[14.5px] leading-normal">Your message appears here.</p>}
         </section>
         {preview != null && <section className="rounded-card bg-mint p-5 text-mint-ink"><p className="font-display text-[34px] font-extrabold leading-none">{preview}</p><p className="mt-1 text-[14px]">{label.toLowerCase()} will get this</p></section>}
         <p className="rounded-card border border-line bg-card p-5 text-[13.5px] leading-normal text-bark">Each person can mute non-essential announcements. Safeguarding messages to guardians cannot be muted.</p>

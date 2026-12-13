@@ -7,6 +7,7 @@ import type { mentorApplication } from "@/lib/admin-applications-view";
 import { DECLINE_REASONS, INFO_REASONS } from "@/lib/domain/admin-reasons";
 import { cn } from "@/lib/cn";
 import { checkAction, mentorDecisionAction } from "../applications-actions";
+import { RichText } from "@/components/app/rich-text";
 
 type App = NonNullable<Awaited<ReturnType<typeof mentorApplication>>>;
 const STATE: Record<string, [string, "butter" | "mint" | "blush" | "sand"]> = { SUBMITTED: ["Pending", "butter"], IN_REVIEW: ["In review", "butter"], APPEALED: ["Appeal", "blush"], APPROVED: ["Approved", "mint"], DECLINED: ["Declined", "sand"], WITHDRAWN: ["Withdrawn", "sand"], SCREENING: ["Screening", "butter"] };
@@ -46,7 +47,7 @@ export function MentorDetail({ a, canDecide, canClear }: { a: App; canDecide: bo
 
       {p ? (
         <>
-          <Panel><p className="text-[13px] font-bold text-bark">Bio · {p.bioCleared ? `cleared ${day(p.bioCleared)}${p.bioClearedBy ? ` by ${p.bioClearedBy}` : ""}` : "not yet cleared"}</p><p className="mt-1.5 text-[16px] leading-normal">{p.bio}</p></Panel>
+          <Panel><p className="text-[13px] font-bold text-bark">Bio · {p.bioCleared ? `cleared ${day(p.bioCleared)}${p.bioClearedBy ? ` by ${p.bioClearedBy}` : ""}` : "not yet cleared"}</p><RichText body={p.bio} size="sm" className="mt-1.5" /></Panel>
           <Panel>
             <p className="text-[13px] font-bold text-bark">Areas of expertise</p>
             <div className="mt-2 flex flex-wrap gap-2">{p.expertise.map((e, i) => <Pill key={e} tone={TONES[i % 3]} className="text-[13.5px]">{e}</Pill>)}{p.expertiseOther && <Pill tone="outline">{p.expertiseOther}</Pill>}</div>

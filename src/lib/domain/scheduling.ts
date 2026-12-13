@@ -39,13 +39,20 @@ export const canReschedule = (count: number) => count < FREE_RESCHEDULES; // bey
 
 export const APP_TZ = () => process.env.APP_TIMEZONE || "America/Chicago";
 const tzName = (d: Date, tz: string) => new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "long" }).formatToParts(d).find((p) => p.type === "timeZoneName")?.value ?? tz;
-export const fmtDay = (d: Date, tz = APP_TZ()) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "long", day: "numeric", month: "long" }).format(d);
-export const fmtDayShort = (d: Date, tz = APP_TZ()) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short", day: "numeric", month: "short" }).format(d);
-export const fmtTime = (d: Date, tz = APP_TZ()) => new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }).format(d).replace(" AM", " am").replace(" PM", " pm");
+export const fmtDay = (d: Date, tz = APP_TZ()) => new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "long", day: "numeric", month: "long" }).format(d);
+export const fmtDayShort = (d: Date, tz = APP_TZ()) => new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short", day: "numeric", month: "short" }).format(d);
+/**
+ * Dates are US style everywhere ("Wednesday, December 9", "Dec 9, 2026") and times read "6:00 pm". Some ICU versions
+ * put a narrow no-break space before AM/PM, so that is normalised too.
+ */
+export const ampm = (s: string) => s.replace(/[  ]/g, " ").replace(/ ([AP])M\b/g, (_m, x: string) => ` ${x.toLowerCase()}m`);
+export const fmtTime = (d: Date, tz = APP_TZ()) => ampm(new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }).format(d));
 export const fmtWhen = (d: Date, tz = APP_TZ()) => `${fmtDay(d, tz)}, ${fmtTime(d, tz)}`;
 export const fmtRange = (d: Date, minutes: number, tz = APP_TZ()) => `${fmtTime(d, tz)} to ${fmtTime(callEndsAt(d, minutes), tz)}`;
 export const tzLabel = (d = new Date(), tz = APP_TZ()) => tzName(d, tz).replace(" Standard Time", " time").replace(" Daylight Time", " time");
-export const fmtDate = (d: Date) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(d);
+/** The short zone name after a time, e.g. "CST" in winter and "CDT" in summer for America/Chicago. */
+export const tzAbbr = (d = new Date(), tz = APP_TZ()) => new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "short" }).formatToParts(d).find((p) => p.type === "timeZoneName")?.value ?? "";
+export const fmtDate = (d: Date) => new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short" }).format(d);
 
 /** "2026-11-03T19:00" typed as a wall-clock time in `tz` (a datetime-local field) to the exact instant. */
 export function zonedToUtc(local: string, tz: string = APP_TZ()): Date {

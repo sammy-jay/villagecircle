@@ -8,6 +8,7 @@ import { PhoneBar } from "@/components/account/shells";
 import { CONTINUE_AT, PROMPTS, completeness, promptDone } from "@/lib/domain/ask-answers";
 import { resubmitAction, type AskFormState } from "@/app/asks/actions";
 import { cn } from "@/lib/cn";
+import { RichEditor } from "@/components/app/rich-editor";
 
 const TIPS = [
   "Try adding what you already know and what is worrying you. For example: which part of the road feels unclear?",
@@ -48,8 +49,7 @@ export function ReturnedForm({ askId, a, title }: { askId: string; a: { q1: stri
                 {`${i + 1}. ${p.short}`}
                 {thin ? <span className="flex size-[26px] items-center justify-center rounded-full bg-clay font-display text-[15px] text-clay-ink">!</span> : <span className="flex size-[26px] items-center justify-center rounded-full bg-forest text-forest-ink"><Icon name="check" size={15} strokeWidth={3} /></span>}
               </label>
-              <textarea id={`r-${p.key}`} name={p.key} value={v[p.key]} maxLength={1500} rows={3} onChange={(e) => setV({ ...v, [p.key]: e.target.value })}
-                className={cn("min-h-[70px] w-full rounded-field border-2 bg-card px-3.5 py-3 text-[15.5px] leading-normal focus:border-ink focus:outline-none", thin ? "border-clay" : "border-line")} />
+              <RichEditor id={`r-${p.key}`} name={p.key} label={p.short} value={v[p.key]} max={1500} rows={4} onChange={(t) => setV({ ...v, [p.key]: t })} invalid={thin} noLinks />
               {thin && <div className="flex gap-2 rounded-saymore bg-blush px-3 py-2.5 text-[13.5px] leading-[1.4] text-blush-ink"><Icon name="pencil" size={17} className="shrink-0" /><p>{TIPS[i]}</p></div>}
             </div>
           );

@@ -9,6 +9,7 @@ import { mentorProfileFor } from "@/lib/village";
 import { askMentorAction } from "@/app/participant-actions";
 import { cn } from "@/lib/cn";
 import { ScrollX } from "@/components/dc/scroll-x";
+import { RichText } from "@/components/app/rich-text";
 
 export const metadata = { title: "Mentor profile" };
 export const dynamic = "force-dynamic";
@@ -64,7 +65,7 @@ export default async function MentorProfile({ params, searchParams }: { params: 
           </div>
         </div>
       </section>
-      {m.bio && <Card className="p-[18px] lg:p-6"><h2 className="font-display text-[19px] font-extrabold leading-[1.12] tracking-[-.01em] lg:text-[22px]">About {first}</h2><p className="mt-2 text-[14.5px] leading-normal text-bark lg:text-[15.5px]">{m.bio}</p></Card>}
+      {m.bio && <Card className="p-[18px] lg:p-6"><h2 className="font-display text-[19px] font-extrabold leading-[1.12] tracking-[-.01em] lg:text-[22px]">About {first}</h2><div className="mt-2 text-bark"><RichText body={m.bio} size="sm" inherit /></div></Card>}
       {m.expertise.length > 0 && (
         <section><h2 className="font-display text-[19px] font-extrabold leading-[1.12] tracking-[-.01em]">Ask me about</h2>
           <div className="mt-2.5 flex flex-wrap gap-2">{m.expertise.map((e) => <span key={e} className="rounded-full bg-sand px-[13px] py-[7px] text-[13.5px] font-semibold">{e}</span>)}</div></section>

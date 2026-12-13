@@ -13,10 +13,11 @@ import { ActionForm, Submit } from "@/components/app/action-form";
 import { cn } from "@/lib/cn";
 import { ReturnedForm } from "./returned-form";
 import { WithdrawDialog } from "./withdraw-dialog";
+import { RichText } from "@/components/app/rich-text";
 
 type T = NonNullable<Awaited<ReturnType<typeof trackerView>>>;
 type Ctx = { name: string; openCount: number; unread: boolean };
-const day = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), day: "numeric", month: "short" }).format(d);
+const day = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), day: "numeric", month: "short" }).format(d);
 
 /** EX8 card: a plain explanation and one next step for each way an Ask can end. */
 export function ClosedCard({ a, guardian }: { a: { id: string; state: string; title: string; exitedAt: Date | null }; guardian: string }) {
@@ -115,7 +116,7 @@ export function ExitView({ t, ctx, title, withdrawn, withdraw }: { t: T; ctx: Ct
       </>
     );
     aside = (
-      <Card className="flex flex-col gap-2 p-[18px]"><h2 className="font-display text-[18px] font-extrabold leading-[1.12] tracking-[-.01em]">Your Ask</h2><p className="text-[13px] text-stone">{t.topic}. {t.answers.sessionLength} minutes.</p><p className="text-[14.5px] leading-normal text-bark">{t.answers.q1}</p></Card>
+      <Card className="flex flex-col gap-2 p-[18px]"><h2 className="font-display text-[18px] font-extrabold leading-[1.12] tracking-[-.01em]">Your Ask</h2><p className="text-[13px] text-stone">{t.topic}. {t.answers.sessionLength} minutes.</p><div className="text-bark"><RichText body={t.answers.q1} size="sm" inherit /></div></Card>
     );
   } else if (t.handMatching && !["WITHDRAWN", "LAPSED", "NOT_PROCEEDING"].includes(t.state)) {
     body = (
@@ -140,7 +141,7 @@ export function ExitView({ t, ctx, title, withdrawn, withdraw }: { t: T; ctx: Ct
     );
     aside = (
       <>
-        <Card className="flex flex-col gap-2 p-[18px]"><h2 className="font-display text-[18px] font-extrabold leading-[1.12] tracking-[-.01em]">Your Ask</h2><p className="text-[13px] text-stone">{t.topic}. {t.answers.sessionLength} minutes.</p><p className="text-[14.5px] leading-normal text-bark">{t.answers.q1}</p></Card>
+        <Card className="flex flex-col gap-2 p-[18px]"><h2 className="font-display text-[18px] font-extrabold leading-[1.12] tracking-[-.01em]">Your Ask</h2><p className="text-[13px] text-stone">{t.topic}. {t.answers.sessionLength} minutes.</p><div className="text-bark"><RichText body={t.answers.q1} size="sm" inherit /></div></Card>
         <section className="rounded-card bg-butter p-[18px] text-butter-ink"><h2 className="font-display text-[18px] font-extrabold">Usually 5 working days</h2><p className="mt-1.5 text-[13.5px] leading-normal">A person on the team is asking around for you. We will message you{t.minor ? " and your guardian" : ""} when someone steps forward.</p></section>
       </>
     );

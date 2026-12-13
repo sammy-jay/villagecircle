@@ -12,7 +12,7 @@ import { PolicyPicker, PrintButton } from "./client";
 export function generateStaticParams() { return POLICIES.map((p) => ({ slug: p.slug })); }
 export function generateMetadata({ params }: { params: { slug: string } }) { return { title: policyBySlug(params.slug)?.title ?? "Policies" }; }
 
-const SECTION_PENDING = "This section's full text is being finalised with counsel before launch.";
+const SECTION_PENDING = "This section's full text is being finalized with counsel before launch.";
 
 /** PO-1 Policies: one policy with versioning, sections and the other policies in a side menu. */
 export default function Policy({ params }: { params: { slug: string } }) {

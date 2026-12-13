@@ -5,6 +5,7 @@ import { listNotifications, markAllRead, markRead, unreadCount } from "@/lib/not
 import { noticeCategory, noticeIcon, noticeLink, noticeTime, whenGroup, type NoticeCategory, type WhenGroup } from "@/lib/domain/notification-kind";
 import type { IconName } from "@/components/dc/icons";
 import { APP_TZ } from "@/lib/domain/scheduling";
+import { plainText } from "@/lib/domain/rich-text";
 
 /** Events that open the urgent pop-up (NT3): safety first, then anything about to breach a window. */
 const URGENT = /^(incident\.|ask\.window_at_risk|mentor\.disclosure|mentor\.suspended|account\.suspended)/;
@@ -22,7 +23,7 @@ export async function bellAction(): Promise<{ items: BellItem[]; unread: number 
   return {
     unread,
     items: rows.map((n) => ({
-      id: n.id, title: n.title, body: n.body, when: n.when, unread: n.unread, link: noticeLink(n.event, n.link), urgent: URGENT.test(n.event), at: n.createdAt.toISOString(),
+      id: n.id, title: n.title, body: plainText(n.body), when: n.when, unread: n.unread, link: noticeLink(n.event, n.link), urgent: URGENT.test(n.event), at: n.createdAt.toISOString(),
       category: noticeCategory(n.event), icon: noticeIcon(n.event), group: whenGroup(n.createdAt, now, tz), time: noticeTime(n.createdAt, now, tz),
     })),
   };

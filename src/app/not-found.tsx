@@ -46,7 +46,7 @@ export default function NotFound() {
               </div>
               <div className="flex flex-col gap-4 lg:flex-row lg:gap-3">
                 <Link href="/" className="dc-btn dc-btn-primary h-14"><Icon name="home" size={18} />Go to the home page</Link>
-                <Link href="/help" className="dc-btn dc-btn-soft h-[54px] lg:h-14">Visit the help centre</Link>
+                <Link href="/help" className="dc-btn dc-btn-soft h-[54px] lg:h-14">Visit the help center</Link>
               </div>
               <p className="text-[15px] text-stone max-lg:text-center">Looking for your Asks? <Link href="/login" className="font-bold text-clay">Log in</Link></p>
             </div>

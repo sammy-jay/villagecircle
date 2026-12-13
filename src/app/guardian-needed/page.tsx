@@ -11,7 +11,7 @@ import { ChangeInvite, ResendInvite } from "./invite-controls";
 export const metadata = { title: "Waiting for your guardian" };
 export const dynamic = "force-dynamic";
 
-const day = (d: Date, long = false) => new Intl.DateTimeFormat("en-GB", long ? { day: "numeric", month: "long" } : { weekday: "short", day: "numeric", month: "short" }).format(d);
+const day = (d: Date, long = false) => new Intl.DateTimeFormat("en-US", long ? { day: "numeric", month: "long" } : { weekday: "short", day: "numeric", month: "short" }).format(d);
 
 /** M13 / DK6 Waiting for guardian. The account is on hold until the guardian authorizes (BR-05). */
 export default async function GuardianNeeded({ searchParams }: { searchParams: { change?: string } }) {

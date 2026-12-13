@@ -49,8 +49,8 @@ export default async function Turning18() {
   if (!v) redirect("/settings");
 
   const days = Math.max(0, Math.ceil((v.birthday.getTime() - Date.now()) / 86400_000));
-  const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" }).format(v.birthday);
-  const month = new Intl.DateTimeFormat("en-GB", { month: "long" }).format(v.birthday).toUpperCase();
+  const date = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long" }).format(v.birthday);
+  const month = new Intl.DateTimeFormat("en-US", { month: "long" }).format(v.birthday).toUpperCase();
   const toGo = v.adultNow ? "Happy birthday" : `${days} ${days === 1 ? "day" : "days"} to go`;
   const heading = v.adultNow ? "You are 18 now" : `You are turning 18 on ${date}`;
   const tellGuardian = <><b>We will also tell your guardian.</b> Authority ends automatically on your birthday.</>;

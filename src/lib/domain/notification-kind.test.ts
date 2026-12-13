@@ -58,7 +58,7 @@ describe("notification times", () => {
     expect(whenGroup(new Date("2026-12-02T18:00:00Z"), now, TZ)).toBe("Earlier");
   });
   it("labels the time the way the group reads", () => {
-    expect(noticeTime(new Date("2026-12-09T16:24:00Z"), now, TZ)).toBe("10:24 AM");
+    expect(noticeTime(new Date("2026-12-09T16:24:00Z"), now, TZ)).toBe("10:24 am");
     expect(noticeTime(new Date("2026-12-08T18:00:00Z"), now, TZ)).toBe("Yesterday");
     expect(noticeTime(new Date("2026-12-05T18:00:00Z"), now, TZ)).toBe("Sat");
     expect(noticeTime(new Date("2026-11-28T18:00:00Z"), now, TZ)).toBe("Nov 28");

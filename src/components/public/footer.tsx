@@ -2,13 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/dc/icons";
 import { cn } from "@/lib/cn";
+import { tzLabel } from "@/lib/domain/scheduling";
 
 const TAGLINE = "Rebuilding the Village. Empowering the Next Generation.";
 
 const COLS: [string, [string, string][]][] = [
   ["Explore", [["About us", "/about"], ["How it works", "/#how"], ["Library", "/library"], ["FAQ", "/faq"]]],
   ["Get involved", [["Join now", "/register"], ["Become a mentor", "/become-a-mentor"], ["For families", "/families"]]],
-  ["Help", [["Help centre", "/help"], ["Crisis support", "/crisis"], ["Contact the team", "/help#contact"]]],
+  ["Help", [["Help center", "/help"], ["Crisis support", "/crisis"], ["Contact the team", "/help#contact"]]],
 ];
 const LEGAL: [string, string][] = [["Privacy", "/policies/privacy"], ["Terms", "/policies/terms"], ["Code of conduct", "/policies/code-of-conduct"], ["Safeguarding", "/policies/safeguarding"], ["Family guidelines", "/policies/family-guidelines"]];
 
@@ -35,7 +36,7 @@ export function PublicFooter({ className }: { className?: string }) {
           </nav>
         </div>
         <div className="mt-12 flex flex-col gap-3 border-t border-line pt-6 text-[13px] text-stone lg:mt-14 lg:flex-row lg:items-center lg:justify-between">
-          <p>The Village Circle · Times shown in WAT (UTC+1)</p>
+          <p>The Village Circle · Times shown in {tzLabel()}</p>
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
             {LEGAL.map(([l, href]) => <li key={l}><Link href={href} className="hover:text-ink">{l}</Link></li>)}
           </ul>

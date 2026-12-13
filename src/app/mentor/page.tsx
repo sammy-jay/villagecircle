@@ -8,7 +8,7 @@ import { mentorInbox } from "@/lib/mentor-asks";
 import { mentorConversations } from "@/lib/mentor-extra";
 import { mentorHours } from "@/lib/insight";
 import { relativeTime } from "@/lib/domain/insight";
-import { APP_TZ } from "@/lib/domain/scheduling";
+import { APP_TZ, fmtDayShort, fmtTime } from "@/lib/domain/scheduling";
 import { cn } from "@/lib/cn";
 import { ScrollX } from "@/components/dc/scroll-x";
 import { passAction } from "./actions";
@@ -19,8 +19,8 @@ export const metadata = { title: "Inbox" };
 export const dynamic = "force-dynamic";
 
 type Tab = "open" | "stepped" | "scheduled" | "completed";
-const when = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(d);
-const greet = () => { const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), hour: "numeric", hourCycle: "h23" }).format(new Date())); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
+const when = (d: Date) => `${fmtDayShort(d)}, ${fmtTime(d)}`;
+const greet = () => { const h = Number(new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), hour: "numeric", hourCycle: "h23" }).format(new Date())); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
 const DONE: Record<string, string> = { passed: "Passed. Nobody is told, and it never affects your standing.", returned: "Returned to the team with your note. Thank you.", handed: "Handed back. The team finds another mentor, and the family is told kindly.", moved: "New times sent. The family picks one, and a guardian approves it if needed." };
 const NUM = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
 

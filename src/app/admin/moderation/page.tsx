@@ -59,7 +59,7 @@ export default async function Moderation({ searchParams }: { searchParams: { kin
                   <div className="flex flex-wrap gap-2.5">
                     <Submit name="action" value="APPROVE" icon="check">Approve</Submit>
                     {d.canSelfEdit && <Submit name="action" value="EDIT" variant="soft" icon="pencil">Edit</Submit>}
-                    {d.canAnonymise && <Submit name="action" value="ANONYMISE" variant="soft">Anonymise more</Submit>}
+                    {d.canAnonymise && <Submit name="action" value="ANONYMISE" variant="soft">Anonymize more</Submit>}
                     <Submit name="action" value="REJECT" variant="outline">Reject</Submit>
                   </div>
                 </ActionForm>

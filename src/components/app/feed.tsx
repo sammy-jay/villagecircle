@@ -4,7 +4,7 @@ import { Icon, type IconName } from "@/components/dc/icons";
 import { initials } from "@/components/dc";
 import { cn } from "@/lib/cn";
 import { ASK_STAGES, stageNow, stagesDone } from "@/lib/domain/ask-stages";
-import { APP_TZ } from "@/lib/domain/scheduling";
+import { APP_TZ, fmtWhen } from "@/lib/domain/scheduling";
 import { ScrollX } from "@/components/dc/scroll-x";
 import { GoingButton, HelpfulButton, SaveButton } from "./feed-actions";
 
@@ -83,7 +83,7 @@ export function AskCard({ a, guardian, details }: { a: { id: string; state: stri
     CONNECTION_APPROVED: a.waitingGuardian
       ? [`Waiting for ${g} to approve the time`, `${a.title}. Nothing is booked until ${g} says yes.`]
       : [ASK_STAGES[3].label, `${m} is your mentor. Pick one of the times they offered.${guardian ? ` ${G} approves it before anything is booked.` : ""}`],
-    SCHEDULED: [`Your call with ${m} is booked`, a.scheduledAt ? `${new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }).format(a.scheduledAt)}.` : a.title],
+    SCHEDULED: [`Your call with ${m} is booked`, a.scheduledAt ? `${fmtWhen(a.scheduledAt)}.` : a.title],
     HELD: [ASK_STAGES[4].label, `${a.title}. ${ASK_STAGES[4].meaning}`],
     COMPLETE: [ASK_STAGES[4].label, `${a.title}. ${ASK_STAGES[4].meaning}`],
   };

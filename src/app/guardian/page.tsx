@@ -5,7 +5,7 @@ import { GuardianShell } from "@/components/app/app-shell";
 import { Card, DateTile, PASTEL, type Pastel } from "@/components/app/feed";
 import { guardianPage } from "@/lib/guardian-ctx";
 import { guardianOverview } from "@/lib/safety-user";
-import { APP_TZ } from "@/lib/domain/scheduling";
+import { APP_TZ, ampm } from "@/lib/domain/scheduling";
 import { attendanceAction } from "./actions";
 import { AskDecision } from "./forms";
 import { cn } from "@/lib/cn";
@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
 export const metadata = { title: "Overview" };
 export const dynamic = "force-dynamic";
 
-const f = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: APP_TZ(), ...o }).format(d);
+const f = (d: Date, o: Intl.DateTimeFormatOptions) => ampm(new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), ...o }).format(d));
 const ago = (d: Date) => { const h = Math.floor((Date.now() - d.getTime()) / 3600_000); return h < 1 ? "Just now" : h < 24 ? `${h} hour${h === 1 ? "" : "s"} ago` : f(d, { day: "numeric", month: "short" }); };
 const greeting = () => { const h = Number(f(new Date(), { hour: "numeric", hourCycle: "h23" })); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
 

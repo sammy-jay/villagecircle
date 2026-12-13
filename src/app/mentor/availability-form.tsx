@@ -16,8 +16,8 @@ function Save() {
   return <button type="submit" disabled={pending} className="dc-btn dc-btn-primary h-[52px] disabled:opacity-60"><Icon name="check" size={18} />{pending ? "Saving…" : "Save changes"}</button>;
 }
 
-/** D23 weekly windows, limits and pause (also the "How much, and when" card on D7). Times are WAT, like the rest of the platform. */
-export function AvailabilityForm({ grid, monthlyHours, length, paused, lastSaved, compact }: { grid: string[]; monthlyHours: number; length: number; paused: boolean; lastSaved?: string; compact?: boolean }) {
+/** D23 weekly windows, limits and pause (also the "How much, and when" card on D7). Times are in the platform's time zone (APP_TIMEZONE), passed in as tzName. */
+export function AvailabilityForm({ grid, monthlyHours, length, paused, lastSaved, compact, tzName }: { grid: string[]; monthlyHours: number; length: number; paused: boolean; lastSaved?: string; compact?: boolean; tzName: string }) {
   const [state, action] = useFormState<MState, FormData>(availabilityAction, {});
   const [on, setOn] = useState<string[]>(grid);
   const flip = (k: string) => setOn((x) => (x.includes(k) ? x.filter((y) => y !== k) : [...x, k]));
@@ -43,7 +43,7 @@ export function AvailabilityForm({ grid, monthlyHours, length, paused, lastSaved
             </tbody>
           </table>
         </ScrollX>
-        <p className="text-[13px] text-stone">Green is when you are usually free. Tap a block to change it. Times are West Africa Time (WAT).</p>
+        <p className="text-[13px] text-stone">Green is when you are usually free. Tap a block to change it. Times are {tzName}.</p>
       </section>
       {!compact && (
         <section className="flex flex-col gap-4 rounded-card border border-line bg-card p-5 lg:p-6">
