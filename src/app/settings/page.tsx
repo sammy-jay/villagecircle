@@ -77,7 +77,7 @@ export default async function Settings() {
       )}
       <section className="rounded-card border border-line bg-card p-5 text-[13.5px] leading-normal text-bark"><b className="text-ink">Your privacy.</b> Mentors never see your last name, school or contact details. Nobody can message you directly.</section>
       <Section title="Help">
-        <Row href="/settings/contact" icon="message" tone="butter" title="Talk to the team" sub="A real person replies within 1 working day" />
+        <Row href="/contact" icon="message" tone="butter" title="Talk to the team" sub="A real person replies within 1 working day" />
         <Row href="/faq" icon="info" tone="mint" title="FAQ" sub="Answers to common questions" />
         <Row href="/report" icon="flag" tone="blush" title="Report a concern" sub="Goes straight to our safeguarding lead" />
         <Row href="/crisis" icon="heart" tone="blush" title="Get support" sub="Call 911 in an emergency" />

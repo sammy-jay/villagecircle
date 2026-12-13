@@ -13,7 +13,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
     <SystemShell>
       <StateCard tone="blush" icon="alert" title="Something went wrong on our side" body="We have been told and are looking into it. Your work is saved." reference={ref}>
         <button type="button" onClick={reset} className="dc-btn dc-btn-primary h-[54px]"><Icon name="refresh" size={18} />Reload</button>
-        <Link href="/help#contact" className="dc-btn dc-btn-ghost h-[54px]">Contact the team</Link>
+        <Link href="/contact" className="dc-btn dc-btn-ghost h-[54px]">Contact the team</Link>
       </StateCard>
     </SystemShell>
   );

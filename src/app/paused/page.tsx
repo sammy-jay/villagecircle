@@ -61,7 +61,7 @@ export default async function Paused() {
             <h2 className="font-display text-[24px] font-extrabold leading-[1.02] tracking-[-.02em]">The best next step is to talk with {gf}.</h2>
             <p className="mt-1.5 text-[16px] leading-normal text-bark">If you do not feel able to, you can speak with our team.</p>
             <div className="mt-4 flex gap-3">
-              <ButtonLink href="/help#contact" variant="primary" icon="message" className="h-[54px]">Talk to the team</ButtonLink>
+              <ButtonLink href="/contact" variant="primary" icon="message" className="h-[54px]">Talk to the team</ButtonLink>
               <ButtonLink href="/faq#paused" variant="ghost" className="h-[54px]">Read what this means</ButtonLink>
             </div>
           </section>
@@ -71,7 +71,7 @@ export default async function Paused() {
         <div className="flex flex-col gap-5 max-lg:hidden lg:w-[420px] lg:flex-none">{onHold}{resumes}</div>
       </div>
       <PhoneBar>
-        <ButtonLink href="/help#contact" variant="primary" icon="message" className="h-14 w-full">Talk to the team</ButtonLink>
+        <ButtonLink href="/contact" variant="primary" icon="message" className="h-14 w-full">Talk to the team</ButtonLink>
         <Link href="/faq#paused" className="mt-3 block text-center text-[14.5px] font-bold">Read what this means</Link>
       </PhoneBar>
     </BarShell>

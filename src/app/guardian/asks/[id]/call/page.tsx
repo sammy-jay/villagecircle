@@ -60,7 +60,7 @@ export default async function GuardianBeforeCall({ params }: { params: { id: str
       <Card className="flex flex-col gap-2 p-5">
         <h2 className="font-display text-[18px] font-extrabold leading-[1.12] tracking-[-.01em]">Need to change it?</h2>
         <p className="text-[14px] text-bark">If this time no longer works, the team will help you find another.</p>
-        <Link href="/settings/contact" className="dc-btn dc-btn-ghost h-11 self-start">I cannot make it now</Link>
+        <Link href="/contact" className="dc-btn dc-btn-ghost h-11 self-start">I cannot make it now</Link>
       </Card>
     </GuardianShell>
   );

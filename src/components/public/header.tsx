@@ -20,6 +20,7 @@ const MENU_EXTRA = [
   { href: "/about", label: "About us" },
   { href: "/families", label: "For families" },
   { href: "/help", label: "Help center" },
+  { href: "/contact", label: "Contact the team" },
   { href: "/help/report", label: "Report a concern" },
 ];
 

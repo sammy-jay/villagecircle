@@ -36,7 +36,7 @@ export default function Crisis({ searchParams }: { searchParams: { from?: string
         </section>
         <WhereAreYou />
         <LinkRows className="border-0 bg-transparent px-0" rows={[
-          { href: "/help#contact", icon: "message", tone: "butter", title: "Talk to the team", sub: "A real person replies today" },
+          { href: "/contact", icon: "message", tone: "butter", title: "Talk to the team", sub: "A real person replies today" },
           { href: "/library?q=trusted+adult", icon: "users", tone: "blush", title: "Tell a trusted adult", sub: "A parent, teacher or elder. Here is how to start" },
           { href: "/library?q=wellbeing", icon: "heart", tone: "mint", title: "Not in danger, just heavy?", sub: "Calm tips from our wellbeing library" },
         ]} />
@@ -85,7 +85,7 @@ function AfterAsk() {
         </div>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-5">
           <p className="max-w-[520px] text-[14.5px] leading-normal text-stone">{NOT_EMERGENCY} Real help is a call away.</p>
-          <ButtonLink href="/help#contact" variant="ghost" icon="message" className="h-[52px] shrink-0">Talk to the team now</ButtonLink>
+          <ButtonLink href="/contact" variant="ghost" icon="message" className="h-[52px] shrink-0">Talk to the team now</ButtonLink>
         </div>
       </main>
     </>

@@ -100,7 +100,7 @@ export default function Families() {
 
           <CtaBand tone="butter" className="max-lg:hidden" title="A village for your child starts with your yes." sub="Set up a guardian account first. Your child can join once you have said yes.">
             <Link href={GUARDIAN} className="dc-btn dc-btn-primary h-14"><Icon name="arrowRight" size={18} />Set up as a guardian</Link>
-            <Link href="/help#contact" className="dc-btn dc-btn-outline h-14">Talk to the team</Link>
+            <Link href="/contact" className="dc-btn dc-btn-outline h-14">Talk to the team</Link>
           </CtaBand>
         </Gutter>
       </main>

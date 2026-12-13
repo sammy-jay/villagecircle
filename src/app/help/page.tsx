@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/dc/icons";
 import { PublicFooter } from "@/components/public/footer";
-import { ContactForm } from "@/components/public/forms";
 import { PublicHeader } from "@/components/public/header";
+import { SafetyLine, UrgentCard } from "@/components/public/help-cards";
 import { Eyebrow, Gutter, H, IconTile, TONE, type Tone, PAGE_STACK } from "@/components/public/kit";
 import { cn } from "@/lib/cn";
 
@@ -15,7 +15,7 @@ const TOPICS: { icon: IconName; tone: Tone; title: string; sub: string; topic: s
   { icon: "lock", tone: "butter", title: "Privacy and data", sub: "Exporting or deleting your information", topic: "privacy" },
 ];
 
-/** HP3 Help center. Search and topics go to the FAQ answers; the form creates a help request for the team. */
+/** HP3 Help center. Search and topics go to the FAQ answers; "Contact the team" goes to its own page, /contact. */
 export default function Help() {
   return (
     <>
@@ -48,29 +48,18 @@ export default function Help() {
             ))}
           </section>
 
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-7 lg:pt-8">
-            <section id="contact" className="dc-card min-w-0 flex-1 scroll-mt-6 p-5 lg:p-8">
-              <H className="text-[26px] lg:text-[30px]">Contact the team</H>
-              <p className="mt-1 text-[14.5px] leading-normal text-bark lg:text-[15.5px]">We reply within two business days.</p>
-              <ContactForm />
+          {/* Still stuck: the contact form has its own page (/contact); urgent and emergency routes stay here too. */}
+          <div className="grid gap-4 lg:grid-cols-3 lg:items-start lg:gap-[18px] lg:pt-8">
+            <section className="dc-card p-5 lg:p-6">
+              <div className="flex items-center gap-3">
+                <IconTile icon="message" tone="butter" size={44} iconSize={22} radius={16} />
+                <H className="text-[21px] lg:text-[22px]">Still need help?</H>
+              </div>
+              <p className="mt-2.5 text-[15px] leading-normal text-bark lg:mt-3 lg:text-[15.5px]">Send the team a message. A real person replies within two business days.</p>
+              <Link href="/contact" className="dc-btn dc-btn-forest mt-3.5 h-[50px] w-full lg:mt-4 lg:w-auto"><Icon name="message" size={18} />Contact the team</Link>
             </section>
-            <aside className="flex flex-col gap-4 lg:w-[380px] lg:flex-none lg:gap-[18px]">
-              <section className="rounded-[26px] bg-blush p-[22px] text-blush-ink lg:rounded-[28px] lg:p-[26px]">
-                <IconTile icon="flag" tone="blush" white size={48} iconSize={24} radius={16} className="mb-3.5 max-lg:hidden" />
-                <H className="text-[23px] lg:text-[25px]">Something urgent or unsafe?</H>
-                <p className="mt-1 text-[15px] leading-normal opacity-90 lg:mt-1.5 lg:text-[15.5px]">Use Report a concern. It is monitored every day, including weekends.</p>
-                <Link href="/help/report" className="dc-btn dc-btn-outline mt-3.5 h-[50px] w-full lg:mt-4 lg:w-auto"><Icon name="flag" size={18} />Report a concern</Link>
-              </section>
-              <section className="dc-card p-5 lg:p-6">
-                <div className="flex items-center gap-3">
-                  <IconTile icon="phone" tone="mint" size={42} iconSize={21} radius={16} className="lg:hidden" />
-                  <IconTile icon="phone" tone="mint" size={44} iconSize={22} radius={16} className="max-lg:hidden" />
-                  <H className="text-[21px] lg:text-[22px]">Safety line</H>
-                </div>
-                <p className="mt-2.5 text-[15px] leading-normal text-bark lg:mt-3 lg:text-[15.5px]">Call or text 911 if someone is in danger.<span className="max-lg:hidden"> You can also call your local police or the nearest hospital.</span></p>
-                <p className="mt-2.5 text-caption leading-[1.4] text-stone max-lg:hidden">Emergency number in the US. In Nigeria, call 112. Local police and hospitals can also help.</p>
-              </section>
-            </aside>
+            <UrgentCard />
+            <SafetyLine />
           </div>
         </Gutter>
       </main>

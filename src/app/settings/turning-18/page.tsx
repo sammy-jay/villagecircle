@@ -63,7 +63,7 @@ export default async function Turning18() {
         <section className="rounded-card border border-line bg-card p-[22px]">
           <h2 className="font-display text-[20px] font-extrabold leading-[1.02] tracking-[-.02em]">Questions?</h2>
           <p className="mt-1.5 text-[14.5px] leading-normal text-bark">Talk to the team any time. We will explain it in plain words.</p>
-          <ButtonLink href="/help#contact" variant="ghost" icon="message" className="mt-3 h-[46px]">Talk to the team</ButtonLink>
+          <ButtonLink href="/contact" variant="ghost" icon="message" className="mt-3 h-[46px]">Talk to the team</ButtonLink>
         </section>
       </>
     }>

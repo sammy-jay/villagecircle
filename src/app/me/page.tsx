@@ -46,7 +46,7 @@ export default async function Me() {
     ["My profile and privacy", "What mentors see about you", "user", "mint", "/settings/profile"],
     ["Notification preferences", "Email and in-app", "mail", "blush", "/settings/notifications"],
     ["Settings and account", "Guardian, data, turning 18", "settings", "butter", "/settings"],
-    ["Help and contact the team", "We reply within 1 working day", "info", "mint", "/settings/contact"],
+    ["Help and contact the team", "We reply within 1 working day", "info", "mint", "/contact"],
     ["Safety and crisis help", "Call 911 now, or report a concern", "shieldCheck", "blush", "/crisis"],
   ];
 

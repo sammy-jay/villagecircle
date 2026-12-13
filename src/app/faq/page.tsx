@@ -23,7 +23,7 @@ export default function Faq({ searchParams }: { searchParams: { q?: string; topi
                 <IconTile icon="message" tone="mint" white size={48} iconSize={24} radius={16} className="mb-3.5 max-lg:hidden" />
                 <H className="text-[24px] lg:text-[26px]">Still stuck?</H>
                 <p className="mt-1 text-[15px] leading-normal opacity-90 lg:mt-1.5 lg:text-[15.5px]">Our help team reads every message.</p>
-                <Link href="/help#contact" className="dc-btn dc-btn-forest mt-3.5 h-[52px] w-full lg:mt-4 lg:h-[50px] lg:w-auto">Contact the team</Link>
+                <Link href="/contact" className="dc-btn dc-btn-forest mt-3.5 h-[52px] w-full lg:mt-4 lg:h-[50px] lg:w-auto">Contact the team</Link>
               </section>
               <section className="rounded-[26px] bg-blush p-[22px] text-blush-ink lg:rounded-[28px] lg:p-[26px]">
                 <IconTile icon="flag" tone="blush" white size={48} iconSize={24} radius={16} className="mb-3.5 max-lg:hidden" />

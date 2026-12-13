@@ -70,7 +70,7 @@ export function BarShell({ right, children, max = 1100, phone, className }: { ri
 }
 
 export const HelpLink = ({ short }: { short?: boolean }) => (
-  <span>Need help? <Link href="/help#contact" className="font-bold text-clay">{short ? "Contact us" : "Contact the team"}</Link></span>
+  <span>Need help? <Link href="/contact" className="font-bold text-clay">{short ? "Contact us" : "Contact the team"}</Link></span>
 );
 
 /** Rotated pastel icon tile used at the top of state screens. */

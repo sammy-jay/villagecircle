@@ -21,7 +21,7 @@ export default async function TroublePage({ params }: { params: { id: string } }
       <header className="flex h-[68px] items-center gap-6 border-b border-line bg-card px-4 lg:px-8">
         <Link href="/home" aria-label="The Village Circle, home"><Image src="/brand/logo.png" alt="The Village Circle" width={51} height={46} /></Link>
         <p className="truncate text-[15px] font-bold">{v.topic} call with {v.mentorShort}</p>
-        <Link href="/settings/contact" className="ml-auto whitespace-nowrap text-[14.5px] text-stone max-lg:hidden">Need help? <b className="text-ink">Contact the team</b></Link>
+        <Link href="/contact" className="ml-auto whitespace-nowrap text-[14.5px] text-stone max-lg:hidden">Need help? <b className="text-ink">Contact the team</b></Link>
       </header>
       <main id="main" className="mx-auto flex max-w-[1040px] flex-col gap-[18px] px-4 py-6 lg:px-6 lg:py-8">
         <section className="flex flex-col items-center gap-3.5 rounded-[32px] bg-[#1D1914] px-6 py-10 text-center text-white lg:rounded-[36px] lg:px-10 lg:py-11">

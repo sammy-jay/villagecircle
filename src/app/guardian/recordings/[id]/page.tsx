@@ -25,7 +25,7 @@ export default async function Recording({ params }: { params: { id: string } }) 
       <h1 className="font-display text-[30px] font-extrabold leading-[1.12] tracking-[-.01em] lg:text-[36px]">Recording</h1>
       {!a ? <Card className="p-5 text-[15px] text-bark">This recording is not available. It may have passed its 90 days, or it is not ready yet.</Card>
         : base ? <video controls preload="metadata" className="aspect-video w-full rounded-card bg-ink" src={`${base}/${encodeURIComponent(a.key)}`} />
-        : <Card className="p-5 text-[15px] text-bark">The recording is ready. Online playback is not switched on yet, so <Link href="/settings/contact" className="font-bold text-clay">ask the team</Link> and they will share it with you securely.</Card>}
+        : <Card className="p-5 text-[15px] text-bark">The recording is ready. Online playback is not switched on yet, so <Link href="/contact" className="font-bold text-clay">ask the team</Link> and they will share it with you securely.</Card>}
       <p className="text-[13px] text-stone">Only you, the people in the call and our safeguarding lead can see recordings. Each view is logged.</p>
     </GuardianShell>
   );

@@ -21,7 +21,7 @@ export function GuardianRoom({ askId, url, token, simulated, title, mentor, firs
         <h2 className="font-display text-[19px] font-extrabold leading-[1.15]">You are observing</h2>
         <p className="text-[14px] leading-normal text-[#D6CEBF]">{first} and {mentor.split(" ")[0]} can see you are here. Your camera is off. Unmute if you need to say something.</p>
       </section>
-      <Link href="/settings/contact" className="flex h-[52px] items-center justify-center gap-2 rounded-full border-2 border-white/20 text-[15px] font-bold"><Icon name="clipboard" size={19} />Add a note for the team</Link>
+      <Link href="/contact" className="flex h-[52px] items-center justify-center gap-2 rounded-full border-2 border-white/20 text-[15px] font-bold"><Icon name="clipboard" size={19} />Add a note for the team</Link>
       <form action={pauseFromCallAction} onSubmit={pausing.onSubmit}>
         {pausing.dialog}
         <input type="hidden" name="askId" value={askId} />

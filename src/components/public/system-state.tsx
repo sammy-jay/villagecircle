@@ -15,7 +15,7 @@ export function SystemShell({ children }: { children: ReactNode }) {
             <span className="font-display text-[20px] font-extrabold tracking-[-.01em] lg:hidden">Village</span>
             <Image src="/brand/logo.png" alt="The Village Circle" width={56} height={50} className="max-lg:hidden" />
           </Link>
-          <p className="text-[13.5px] text-stone lg:text-[15px]">Need help? <Link href="/help#contact" className="font-bold text-clay"><span className="lg:hidden">Contact us</span><span className="max-lg:hidden">Contact the team</span></Link></p>
+          <p className="text-[13.5px] text-stone lg:text-[15px]">Need help? <Link href="/contact" className="font-bold text-clay"><span className="lg:hidden">Contact us</span><span className="max-lg:hidden">Contact the team</span></Link></p>
         </div>
       </header>
       <main id="main" className="mx-auto w-full max-w-[560px] px-4 pb-10 pt-2 lg:pt-14">{children}</main>

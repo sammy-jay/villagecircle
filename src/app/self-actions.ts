@@ -87,12 +87,15 @@ export async function prefsAction(_: SelfState, fd: FormData): Promise<SelfState
 }
 
 /* ───── N11 contact the team ───── */
+/** /contact for signed-in people. The role on the request comes from the account (same order as the settings pages), never from the form. */
 export async function contactAction(_: SelfState, fd: FormData): Promise<SelfState> {
   const id = await uid();
+  const roles = (await getSession())?.user?.roles ?? [];
+  const fromRole = roles.includes("PARTICIPANT") ? "PARTICIPANT" : roles.includes("MENTOR") ? "MENTOR" : roles.includes("GUARDIAN") ? "GUARDIAN" : "MEMBER";
   const about = [str(fd, "about"), str(fd, "aboutMore"), str(fd, "soon") && `How soon: ${str(fd, "soon")}`].filter(Boolean).join(". ");
   const message = str(fd, "message");
   if (message.length < 5) return { error: "Tell us a little more.", field: "message" };
-  const r = await createHelpRequest({ fromUserId: id, fromRole: "PARTICIPANT", about: about || "General", message: message.slice(0, 1000) });
+  const r = await createHelpRequest({ fromUserId: id, fromRole, about: about || "General", message: message.slice(0, 1000) });
   if (!r.ok) return { error: r.error };
   return { ok: true, escalated: "escalated" in r ? r.escalated : false };
 }

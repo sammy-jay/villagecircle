@@ -28,7 +28,7 @@ export default async function Withdraw({ searchParams }: { searchParams: { done?
           <div className="flex items-center gap-3"><span className="flex size-12 shrink-0 -rotate-[5deg] items-center justify-center rounded-[16px] bg-mint text-mint-ink"><Icon name="check" size={24} strokeWidth={3} /></span><h1 className="font-display text-[26px] font-extrabold leading-[1.1] tracking-[-.01em] lg:text-[30px]">{w.first}&apos;s connection is paused</h1></div>
           <p className="text-[15.5px] text-bark">Thank you for telling us. Here is what happens next:</p>
           <ul className="flex flex-col gap-2.5">{next.map((e) => <li key={e} className="flex items-start gap-3 text-[15.5px] leading-[1.45]"><span className="mt-px flex size-[26px] shrink-0 items-center justify-center rounded-full bg-mint text-mint-ink"><Icon name="check" size={15} strokeWidth={3} /></span>{e}</li>)}</ul>
-          <div className="flex flex-col gap-2.5 lg:flex-row"><Link href="/settings/contact" className="dc-btn dc-btn-primary h-[52px]"><Icon name="message" size={18} />Talk with the team</Link><Link href="/guardian" className="dc-btn dc-btn-soft h-[52px]">Back to overview</Link></div>
+          <div className="flex flex-col gap-2.5 lg:flex-row"><Link href="/contact" className="dc-btn dc-btn-primary h-[52px]"><Icon name="message" size={18} />Talk with the team</Link><Link href="/guardian" className="dc-btn dc-btn-soft h-[52px]">Back to overview</Link></div>
         </section>
       </GuardianShell>
     );

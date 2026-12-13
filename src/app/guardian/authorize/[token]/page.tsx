@@ -70,7 +70,7 @@ export default async function Authorize({ params }: { params: { token: string } 
         <div className="lg:hidden"><LockedTime until={until} minutes={LOCK_MINUTES} variant="card" /></div>
         <div className="lg:hidden"><NeverShare /></div>
         <EmailCodeInstead token={params.token} until={until} minutes={LOCK_MINUTES} />
-        <ButtonLink href="/help#contact" variant="ghost" icon="message" className="h-[54px] w-full">Contact the team</ButtonLink>
+        <ButtonLink href="/contact" variant="ghost" icon="message" className="h-[54px] w-full">Contact the team</ButtonLink>
         <div className="max-lg:hidden"><NeverShare /></div>
       </SplitShell>
     );
@@ -97,7 +97,7 @@ export default async function Authorize({ params }: { params: { token: string } 
       </div>
       {used
         ? <ButtonLink href="/login" variant="primary" icon="arrowRight" className="h-14 w-full">Log in</ButtonLink>
-        : <ButtonLink href="/help#contact" variant="ghost" icon="message" className="h-[54px] w-full">Contact the team</ButtonLink>}
+        : <ButtonLink href="/contact" variant="ghost" icon="message" className="h-[54px] w-full">Contact the team</ButtonLink>}
       <NeverShare />
     </SplitShell>
   );
