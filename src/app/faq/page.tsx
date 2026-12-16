@@ -34,7 +34,7 @@ export default function Faq({ searchParams }: { searchParams: { q?: string; topi
               <LinkRows className="max-lg:hidden" rows={[
                 { href: "/help", icon: "book", tone: "butter", title: "Help center", sub: "Guides for signing up, Asks and privacy" },
                 { href: "/families", icon: "shieldCheck", tone: "mint", title: "For families", sub: "How guardians stay in charge" },
-                { href: "/become-a-mentor", icon: "users", tone: "blush", title: "Become a mentor", sub: "Give an hour, change a week" },
+                { href: "/become-a-mentor", icon: "users", tone: "blush", title: "Become a mentor", sub: "Give an hour, inspire a lifetime" },
               ]} />
             </aside>
           </div>

@@ -16,6 +16,7 @@ import { audit } from "./audit";
 import { notify } from "./notify";
 import { isMinor } from "./domain/age";
 import { expertiseLabel } from "./domain/expertise";
+import { mentorPhoto } from "./domain/photos";
 import { shortName } from "./domain/views";
 import { APP_TZ, fmtDay, fmtTime } from "./domain/scheduling";
 import { startAsk, saveAnswers, participantFor, type R } from "./asks";
@@ -36,11 +37,11 @@ const listedMentors = perRequest(async (minor: boolean) => {
   const viewer = { minor };
   const [rows, thanks] = await Promise.all([db.mentorProfile.findMany({
     where: { verification: "APPROVED", visibility: LISTED, codeOfConductAt: { not: null }, orientationDoneAt: { not: null }, user: { status: "ACTIVE" } },
-    select: { id: true, userId: true, bio: true, primaryExpertise: true, extraExpertise: true, languages: true, verification: true, codeOfConductAt: true, orientationDoneAt: true, visibility: true, clearedForMinors: true, monthlyHours: true, user: { select: { name: true, countryOfOrigin: true, status: true } } },
+    select: { id: true, userId: true, bio: true, primaryExpertise: true, extraExpertise: true, languages: true, verification: true, codeOfConductAt: true, orientationDoneAt: true, visibility: true, clearedForMinors: true, monthlyHours: true, photoApprovedAt: true, user: { select: { name: true, countryOfOrigin: true, status: true } } },
   }), approvedThanksRows()]);
   const count = new Map<string, number>();
   for (const t of thanks) { const m = rows.find((r) => r.id === t.connection.mentorId); if (m && t.authorId !== m.userId) count.set(m.id, (count.get(m.id) ?? 0) + 1); }
-  return rows.map((m): DirectoryMentorSource => ({ id: m.id, name: m.user.name, bio: m.bio, primaryExpertise: m.primaryExpertise, extraExpertise: m.extraExpertise, languages: m.languages, countryOfOrigin: m.user.countryOfOrigin, verification: m.verification, codeOfConductAt: m.codeOfConductAt, orientationDoneAt: m.orientationDoneAt, visibility: m.visibility, clearedForMinors: m.clearedForMinors, monthlyHours: m.monthlyHours, userStatus: m.user.status, thanksCount: count.get(m.id) ?? 0 }))
+  return rows.map((m): DirectoryMentorSource => ({ id: m.id, name: m.user.name, bio: m.bio, primaryExpertise: m.primaryExpertise, extraExpertise: m.extraExpertise, languages: m.languages, countryOfOrigin: m.user.countryOfOrigin, verification: m.verification, codeOfConductAt: m.codeOfConductAt, orientationDoneAt: m.orientationDoneAt, visibility: m.visibility, clearedForMinors: m.clearedForMinors, monthlyHours: m.monthlyHours, userStatus: m.user.status, thanksCount: count.get(m.id) ?? 0, photo: mentorPhoto(m.userId, m.photoApprovedAt, m.user.status) }))
     .filter((m) => mentorVisibleTo(m, viewer));
 });
 
@@ -75,7 +76,7 @@ export async function mentorProfileFor(userId: string, mentorId: string) {
     card: toDirectoryCard(m, expertiseLabel), minor: p.minor,
     thanks: thanks.map(({ id, quote, who, tag }) => ({ id, quote, who, tag })),
     tips: tips.map((t) => ({ ...t, helped: helped.find((h) => h.resourceId === t.id)?._count ?? 0 })),
-    similar: similar.map((x) => ({ id: x.id, name: x.name, initials: x.initials, role: x.role, country: x.country })),
+    similar: similar.map((x) => ({ id: x.id, name: x.name, initials: x.initials, photo: x.photo, role: x.role, country: x.country })),
   };
 }
 
@@ -122,11 +123,18 @@ async function visibleResources(audience: Audience, q?: string) {
 export async function memberLibraryCards() { return toCards(await visibleResources("MEMBER")); }
 
 export async function libraryFor(userId: string) {
-  const [p, saved, visible] = await Promise.all([participantFor(userId), db.savedItem.findMany({ where: { userId } }), visibleResources("MEMBER")]);
+  const [p, saved, visible, allTopics] = await Promise.all([
+    participantFor(userId), db.savedItem.findMany({ where: { userId } }), visibleResources("MEMBER"),
+    db.topic.findMany({ select: { slug: true, name: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
+  ]);
   if (!p) return null;
   const cards = await toCards(visible);
   const ids = new Set(cards.map((c) => c.id));
-  return { cards, saved: saved.map((s) => s.resourceId).filter((id) => ids.has(id)) };
+  // Topic chips: every topic (first or extra tag) that has at least one published item, in the team's topic order.
+  // A new topic shows up by itself as soon as something is published under it; a topic with nothing in it stays hidden.
+  const used = new Set(cards.flatMap((c) => c.topics));
+  const topics = allTopics.filter((t) => used.has(t.slug)).map((t) => ({ slug: t.slug, name: t.name }));
+  return { cards, topics, saved: saved.map((s) => s.resourceId).filter((id) => ids.has(id)) };
 }
 export async function publicLibrary(q?: string) { return toCards(await visibleResources("PUBLIC", q)); }
 

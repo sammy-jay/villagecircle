@@ -44,7 +44,7 @@ export async function homeFor(userId: string) {
     active: active && { id: active.id, state: active.state as AskState, title: active.title, topic: active.topic, mentor: active.mentorShort, scheduledAt: active.scheduledAt, waitingGuardian: waitingOnGuardianTime(track) },
     /** The active Ask's dated trail, for "Additional details" on its card. */
     track,
-    mentors: (dir?.cards ?? []).slice(0, 4).map((c) => ({ id: c.id, name: c.name, role: c.role, country: c.country })),
+    mentors: (dir?.cards ?? []).slice(0, 4).map((c) => ({ id: c.id, name: c.name, role: c.role, country: c.country, photo: c.photo })),
     tips: (lib?.cards ?? []).slice(0, 4),
     saved: new Set(lib?.saved ?? []),
     thanks: thanks[0] ?? null,

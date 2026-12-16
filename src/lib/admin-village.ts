@@ -10,6 +10,7 @@ import { cycleMonths, dueDate, cycleState, daysUntil, type CycleState } from "./
 import { shortName } from "./domain/views";
 import { APP_TZ } from "./domain/scheduling";
 import { expertiseLabel, EXPERTISE } from "./domain/expertise";
+import { pendingPhotos, reviewPhoto } from "./photos";
 
 export type Res = { ok: true; [k: string]: unknown } | { ok: false; error: string };
 const fail = (error: string): Res => ({ ok: false, error });
@@ -17,8 +18,9 @@ const OID = /^[a-f0-9]{24}$/i;
 export const NOTE_MIN = 10;
 
 /* ───────── Moderation (A10) ───────── */
-export type ModItem = { kind: "THANKS" | "POST" | "RESOURCE"; id: string; label: string; preview: string; tag: string; createdAt: Date };
-export interface ModDetail { kind: "THANKS" | "POST" | "RESOURCE"; id: string; eyebrow: string; body: string; title?: string; rows: [string, string][]; flags: string[]; canSelfEdit: boolean; canAnonymise: boolean }
+export type ModKind = "THANKS" | "POST" | "RESOURCE" | "PHOTO";
+export type ModItem = { kind: ModKind; id: string; label: string; preview: string; tag: string; createdAt: Date };
+export interface ModDetail { kind: ModKind; id: string; photo?: string; eyebrow: string; body: string; title?: string; rows: [string, string][]; flags: string[]; canSelfEdit: boolean; canAnonymise: boolean }
 
 function namesIn(text: string, names: string[]) {
   const toks = names.flatMap((n) => n.split(/\s+/)).filter((t) => t.length > 2);
@@ -30,12 +32,14 @@ export async function moderationQueue() {
     db.post.findMany({ where: { moderation: "PENDING" }, orderBy: { createdAt: "asc" } }),
     db.resource.findMany({ where: { moderation: "PENDING" }, orderBy: { createdAt: "asc" } }),
   ]);
+  const photos = await pendingPhotos();
   const items: ModItem[] = [
     ...thanks.map((t) => ({ kind: "THANKS" as const, id: t.id, label: "Thanks", preview: `"${t.body.slice(0, 120)}"`, tag: "Names removed", createdAt: t.createdAt })),
     ...posts.map((p) => ({ kind: "POST" as const, id: p.id, label: "Community feed", preview: p.body.slice(0, 120), tag: "Anonymized", createdAt: p.createdAt })),
     ...resources.map((r) => ({ kind: "RESOURCE" as const, id: r.id, label: "Resource", preview: r.title, tag: r.contributorId ? "Contributed" : "New", createdAt: r.createdAt })),
+    ...photos.map((p) => ({ kind: "PHOTO" as const, id: p.id, label: "Mentor photo", preview: `${shortName(p.name)}, ${p.approvedMentor ? "an approved mentor" : "with their application"}`, tag: p.approvedMentor ? "Mentor" : "Applicant", createdAt: p.updatedAt })),
   ];
-  return { items, counts: { thanks: thanks.length, posts: posts.length, resources: resources.length, events: 0 } };
+  return { items, counts: { thanks: thanks.length, posts: posts.length, resources: resources.length, photos: photos.length, events: 0 } };
 }
 export async function moderationDetail(kind: string, id: string): Promise<ModDetail | null> {
   if (!OID.test(id)) return null;
@@ -66,6 +70,17 @@ export async function moderationDetail(kind: string, id: string): Promise<ModDet
     const flags = [...(contacts.length ? ["Possible contact details found"] : []), ...(bad.length ? ["Link to a site that is not allowed"] : [])];
     return { kind, id, eyebrow: `Resource · ${TYPE_LABEL[r.type]} · from ${c ? shortName(c.name) : "the Village team"}`, title: r.title, body: r.body ?? "", flags, canSelfEdit: false, canAnonymise: false,
       rows: [["Topics", r.topics.join(", ") || "None set"], ["Contributor credit", c ? shortName(c.name) : "Village team"], ["Links", links.length ? links.join(", ") : "None"], ["Contains", flags.length ? flags.join(", ") : "No contact details found"]] };
+  }
+  if (kind === "PHOTO") {
+    const p = await db.profilePhoto.findUnique({ where: { id }, select: { id: true, userId: true, status: true, updatedAt: true } });
+    if (!p || p.status !== "PENDING") return null;
+    const [u, m] = await Promise.all([
+      db.user.findUnique({ where: { id: p.userId }, select: { name: true } }),
+      db.mentorProfile.findUnique({ where: { userId: p.userId }, select: { verification: true, clearedForMinors: true, optedForMinors: true } }),
+    ]);
+    if (!u || !m) return null;
+    return { kind, id, photo: `/api/photos/${p.userId}?v=${p.updatedAt.getTime()}`, eyebrow: `Mentor photo · ${m.verification === "APPROVED" ? "from an approved mentor" : "sent with their application"}`, title: u.name, body: "", flags: [], canSelfEdit: false, canAnonymise: false,
+      rows: [["Mentor", `${u.name} (shown as ${shortName(u.name)})`], ["Shown to", m.optedForMinors || m.clearedForMinors ? "Participants, including under 18s, and their guardians" : "Adult participants"], ["Until approved", "Members see the mentor's initials"]] };
   }
   return null;
 }
@@ -114,6 +129,10 @@ export async function moderateItem(kind: string, id: string, action: ModAction, 
     }
     const r = await moderate(kind, id, action === "APPROVE" ? "APPROVED" : action === "REJECT" ? "REJECTED" : "REMOVED", actorId, note);
     return r.ok ? { ok: true } : fail(r.error);
+  }
+  if (kind === "PHOTO") {
+    if (action !== "APPROVE" && action !== "REJECT") return fail("Approve the photo or ask for a new one.");
+    return reviewPhoto(actorId, id, action === "APPROVE", note);
   }
   if (kind === "RESOURCE") {
     const r = await db.resource.findUnique({ where: { id } }); if (!r) return fail("Item not found.");

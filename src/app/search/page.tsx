@@ -4,6 +4,7 @@ import { Fragment } from "react";
 import { Icon } from "@/components/dc/icons";
 import { ParticipantShell, RoleShell } from "@/components/app/app-shell";
 import { Card, DateTile, PASTEL, pastelAt } from "@/components/app/feed";
+import { PhotoFace } from "@/components/dc";
 import { participantPage } from "@/lib/participant-ctx";
 import { settingsPage } from "@/lib/settings-ctx";
 import { getSession } from "@/lib/auth";
@@ -121,7 +122,7 @@ async function ParticipantSearch({ searchParams }: { searchParams: { q?: string;
           <h2 className="font-display text-[20px] font-extrabold leading-[1.12] tracking-[-.01em]">Mentors</h2>
           {mentors.slice(0, type === "mentors" ? 50 : 4).map((m, i) => (
             <Link key={m.id} href={`/village/directory/${m.id}`} className="flex items-center gap-3 rounded-card border border-line bg-card p-4">
-              <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-full font-display text-[17px] font-bold", PASTEL[pastelAt(i)].both)}>{m.initials}</span>
+              {m.photo ? <PhotoFace src={m.photo} className="size-12" /> : <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-full font-display text-[17px] font-bold", PASTEL[pastelAt(i)].both)}>{m.initials}</span>}
               <div className="min-w-0 flex-1"><p className="text-[16px] font-bold"><Hit text={m.name} q={q} /></p><p className="text-[13px] text-stone">{[m.role, m.country].filter(Boolean).join(" · ")}</p>{m.bio && <p className="mt-1 line-clamp-1 text-[14px] text-bark"><Hit text={plainText(m.bio)} q={q} /></p>}</div>
               <span className="rounded-full bg-sand px-[13px] py-[7px] text-[12.5px] font-semibold max-lg:hidden">View</span>
             </Link>

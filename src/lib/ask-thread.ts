@@ -1,4 +1,5 @@
 import { db } from "./db";
+import { mentorPhoto } from "./domain/photos";
 import { notify } from "./notify";
 import { audit } from "./audit";
 import { roleIn } from "./connections";
@@ -21,7 +22,7 @@ export async function threadView(userId: string, askId: string) {
   return {
     role: r.role, askId, state: r.ask.state, open: OPEN_FOR_CHAT.includes(r.ask.state) && !r.conn.pausedByConcern,
     topic: r.ask.topic.name, participantFirst: firstName(r.ask.participant.user.name),
-    mentor: { short: shortName(m.user.name), area: expertiseLabel(m.primaryExpertise), country: m.user.countryOfResidence ?? "", bio: m.bio, expertise: [m.primaryExpertise, ...m.extraExpertise].map(expertiseLabel).slice(0, 3) },
+    mentor: { short: shortName(m.user.name), photo: mentorPhoto(m.userId, m.photoApprovedAt, m.user.status), area: expertiseLabel(m.primaryExpertise), country: m.user.countryOfResidence ?? "", bio: m.bio, expertise: [m.primaryExpertise, ...m.extraExpertise].map(expertiseLabel).slice(0, 3) },
     matchedAt: r.conn.guardianMentorApprovedAt ?? r.conn.createdAt, guardianApproved: !!r.conn.guardianMentorApprovedAt,
     scheduledAt: r.conn.scheduledAt,
     messages: rows.map((x) => ({ id: x.id, mine: x.authorId === userId, role: x.role, body: x.body, at: x.createdAt })),

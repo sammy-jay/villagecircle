@@ -5,6 +5,7 @@ import { screening } from "./integrations/screening";
 import { step1, step2, step3, checkAttestation, ATTESTATION_VERSION, mentorAgeOk, mentorStage, type ScreeningState } from "./domain/mentor-application";
 import { addBusinessDays, WINDOWS } from "./domain/service-windows";
 import { allOrientationModulesComplete, isOrientationModuleId, ORIENTATION_MODULES } from "./domain/mentor-orientation";
+import { hasUsablePhoto } from "./photos";
 
 export { ORIENTATION_MODULES } from "./domain/mentor-orientation";
 
@@ -50,6 +51,8 @@ export async function submit(userId: string, accountName: string, dob: Date | nu
   if (!dob || !mentorAgeOk(dob)) return { ok: false as const, error: "UNDER_21" as const };
   const pl = app.payload as { resumeKey?: string; step1?: ReturnType<typeof step1.parse>; step2?: ReturnType<typeof step2.parse> } | null;
   if (!pl?.step1 || !pl.step2) return { ok: false as const, error: "INCOMPLETE" as const };
+  // Participants and guardians see who they will talk to: every mentor sends a photo for the team to check.
+  if (!(await hasUsablePhoto(userId))) return { ok: false as const, error: "NO_PHOTO" as const };
   const verdict = checkAttestation({ affirmed: s3.data.attestationAffirmed, typedLegalName: s3.data.typedLegalName, accountName, version: ATTESTATION_VERSION });
   if (!verdict.ok) return { ok: false as const, error: verdict.reason };
 

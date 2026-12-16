@@ -6,6 +6,9 @@ import { MentorShell } from "@/components/app/app-shell";
 import { Card } from "@/components/app/feed";
 import { mentorPage } from "@/lib/mentor-ctx";
 import { profileView } from "@/lib/mentor-profile";
+import { myPhoto } from "@/lib/photos";
+import { PhotoUpload } from "@/components/app/photo-upload";
+import { initials } from "@/components/dc";
 import { EXPERTISE } from "@/lib/domain/expertise";
 import { APP_TZ } from "@/lib/domain/scheduling";
 import { cn } from "@/lib/cn";
@@ -21,7 +24,7 @@ const day = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: APP_TZ(), 
 export default async function Profile() {
   const r = await mentorPage("/mentor/profile", "profile");
   if ("to" in r) redirect(r.to);
-  const p = await profileView(r.ctx.userId);
+  const [p, photo] = await Promise.all([profileView(r.ctx.userId), myPhoto(r.ctx.userId)]);
   if (!p) redirect("/mentor");
   const left = p.req.items.filter((i) => !i.done).length;
   const detail: Record<string, string> = {
@@ -42,15 +45,17 @@ export default async function Profile() {
       </Link>
       <Card className="flex flex-col gap-4 p-5 lg:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-display text-[22px] font-extrabold">Your profile</h2><span className={cn("rounded-full px-3 py-1.5 text-[12.5px] font-semibold", p.bioCleared ? "bg-mint text-mint-ink" : "bg-butter text-butter-ink")}>{p.bioCleared ? "Bio cleared" : "Bio with the team"}</span></div>
+        <PhotoUpload photo={photo} initials={initials(r.ctx.name)} />
+        <div className="border-t border-line" />
         <ProfileForm p={p} options={EXPERTISE.map(([value, label]) => ({ value, label }))} />
       </Card>
       <Card className="px-5 py-2 lg:px-6">
         <h2 className="pt-3 font-display text-[22px] font-extrabold">Privacy</h2>
         <form action={listedAction}>
-          <Toggle name="listed" defaultChecked={p.listed} disabled={!p.canList} label="Show my first name and area of work" sub={p.canList ? "Participants see this in the directory and on your Ask answers." : "You can be listed once you are approved and have finished orientation."} />
+          <Toggle name="listed" defaultChecked={p.listed} disabled={!p.canList} label="Show my first name, photo and area of work" sub={p.canList ? "Participants see this in the directory and on your Ask answers." : "You can be listed once you are approved and have finished orientation."} />
           {p.canList && <button type="submit" className="mb-3 text-[13.5px] font-bold text-clay">Save</button>}
         </form>
-        <p className="border-t border-line py-4 text-[13.5px] text-bark">No photo is shown. Young adults see your initials. Contact details are never shown.</p>
+        <p className="border-t border-line py-4 text-[13.5px] text-bark">Your photo shows only once the team has approved it; until then participants see your initials. Contact details are never shown.</p>
       </Card>
       <Card className="flex flex-col gap-3 p-5 lg:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-display text-[22px] font-extrabold">Under-18 Asks</h2><span className={cn("rounded-full px-3 py-1.5 text-[12.5px] font-semibold", p.cleared ? "bg-mint text-mint-ink" : p.optedForMinors ? "bg-butter text-butter-ink" : "bg-sand")}>{p.cleared ? "Cleared" : p.optedForMinors ? "Opted in" : "Adults only"}</span></div>

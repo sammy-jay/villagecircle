@@ -32,7 +32,7 @@ export const CATEGORY_LOOK: Record<NoticeCategory, { tile: string; tag: string; 
 const SAFETY = /^(incident\..*|mentor\.(suspended|disclosure)|account\.suspended|thread\.(flagged|blocked_contact))$/;
 const SCHEDULING = /^(connection\..*|event\.(registered|new)|conversation\.ics|ask\.(guardian_approved_time|rebook))$/;
 const MESSAGES = /^(thread\.message|help\.reply|broadcast\.announcement)$/;
-const TASKS = /^(ask\.(authorize|approve|approve_mentor|approve_time|returned|window_at_risk|stepped_forward|released)|checkin\.due|review\.monthly|conversation\.(complete|close_out)|followup\.requested|mentor\.(reaffirm\..*|minors\.reminder|nudge)|team\.attention|ongoing\.question|help\.waiting)$/;
+const TASKS = /^(ask\.(authorize|approve|approve_mentor|approve_time|returned|window_at_risk|stepped_forward|released)|checkin\.due|review\.monthly|conversation\.(complete|close_out)|followup\.requested|mentor\.(reaffirm\..*|minors\.reminder|nudge|photo\.(rejected|removed))|team\.attention|ongoing\.question|help\.waiting)$/;
 const RECOGNITION = /^(thanks\..*|conversation\.thanks|hours\.reached|resource\.published)$/;
 
 export function noticeCategory(event: string): NoticeCategory {

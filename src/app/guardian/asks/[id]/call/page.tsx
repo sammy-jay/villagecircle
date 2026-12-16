@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PhotoFace } from "@/components/dc";
 import { redirect } from "next/navigation";
 import { Icon } from "@/components/dc/icons";
 import { GuardianShell } from "@/components/app/app-shell";
@@ -54,7 +55,7 @@ export default async function GuardianBeforeCall({ params }: { params: { id: str
         <p className="text-[12.5px] text-stone">Opens in the approved video service.</p>
       </Card>
       <Card className="flex items-center gap-3.5 p-4">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-mint font-display text-[17px] font-bold text-mint-ink">{mentor.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>
+        {v.mentorCard?.photo ? <PhotoFace src={v.mentorCard.photo} className="size-12" /> : <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-mint font-display text-[17px] font-bold text-mint-ink">{mentor.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>}
         <div className="min-w-0"><p className="text-[16px] font-bold">{mentor}</p><p className="text-[13px] text-stone">{[v.mentorCard?.headline, "Reviewed by the team"].filter(Boolean).join(" · ")}</p>{approvedOn && <p className="text-[13px] text-bark">You approved this mentor and this time on {f(approvedOn, { day: "numeric", month: "short" })}.</p>}</div>
       </Card>
       <Card className="flex flex-col gap-2 p-5">

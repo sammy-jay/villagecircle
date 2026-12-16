@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/dc/icons";
-import { initials } from "@/components/dc";
+import { PhotoFace, initials } from "@/components/dc";
 import { cn } from "@/lib/cn";
 import { ASK_STAGES, stageNow, stagesDone } from "@/lib/domain/ask-stages";
 import { APP_TZ, fmtWhen } from "@/lib/domain/scheduling";
@@ -26,7 +26,7 @@ export const CardHead = ({ title, href, link }: { title: string; href?: string; 
     {href && <Link href={href} className="text-[13.5px] font-bold text-clay">{link}</Link>}
   </div>
 );
-export const Face = ({ name, size, tone, className }: { name: string; size: number; tone: Pastel; className?: string }) => (
+export const Face = ({ name, size, tone, className, photo }: { name: string; size: number; tone: Pastel; className?: string; photo?: string | null }) => photo ? <PhotoFace src={photo} className={className} style={{ width: size, height: size }} /> : (
   <span className={cn("flex shrink-0 items-center justify-center rounded-full font-display font-bold", PASTEL[tone].both, className)} style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }} aria-hidden="true">{initials(name)}</span>
 );
 export const Pill = ({ children, className, icon }: { children: ReactNode; className?: string; icon?: IconName }) => (
@@ -237,14 +237,14 @@ export function ComingUp({ events }: { events: { id: string; month: string; day:
   );
 }
 
-export function Villagers({ mentors, title = "Villagers to meet", ring }: { mentors: { id: string; name: string; role: string; country: string }[]; title?: string; ring?: boolean }) {
+export function Villagers({ mentors, title = "Villagers to meet", ring }: { mentors: { id: string; name: string; role: string; country: string; photo?: string | null }[]; title?: string; ring?: boolean }) {
   return (
     <Card className="p-[18px]">
       <CardHead title={title} href="/village/directory" link="See all" />
       <ul className="mt-3 flex flex-col gap-3">
         {mentors.map((m, i) => (
           <li key={m.id} className="flex items-center gap-3">
-            {ring ? <span className="rounded-full bg-[linear-gradient(135deg,rgb(var(--clay)),#C99A2E)] p-[3px]"><span className="block rounded-full bg-paper p-[3px]"><Face name={m.name} size={46} tone={pastelAt(i)} /></span></span> : <Face name={m.name} size={42} tone={pastelAt(i)} />}
+            {ring ? <span className="rounded-full bg-[linear-gradient(135deg,rgb(var(--clay)),#C99A2E)] p-[3px]"><span className="block rounded-full bg-paper p-[3px]"><Face name={m.name} size={46} tone={pastelAt(i)} photo={m.photo} /></span></span> : <Face name={m.name} size={42} tone={pastelAt(i)} photo={m.photo} />}
             <div className="min-w-0 flex-1 text-[14px]"><b>{m.name}</b><p className="text-[12.5px] text-stone">{[m.role, m.country].filter(Boolean).join(" · ")}</p></div>
             <Link href={`/village/directory/${m.id}`} className="rounded-full bg-sand px-[13px] py-[7px] text-[12.5px] font-semibold">View</Link>
           </li>
@@ -255,14 +255,14 @@ export function Villagers({ mentors, title = "Villagers to meet", ring }: { ment
 }
 
 /** Phone-only horizontal rail of mentor cards ("Villagers to meet" in D1-M). */
-export function VillagerRail({ mentors }: { mentors: { id: string; name: string; role: string }[] }) {
+export function VillagerRail({ mentors }: { mentors: { id: string; name: string; role: string; photo?: string | null }[] }) {
   return (
     <section>
       <CardHead title="Villagers to meet" href="/village/directory" link="See all" />
       <ScrollX label="mentor" className="-mx-5 mt-2.5 flex gap-3 overflow-x-auto px-5 [scrollbar-width:none]">
         {mentors.map((m, i) => (
           <Link key={m.id} href={`/village/directory/${m.id}`} className={cn("flex w-[150px] shrink-0 flex-col items-start gap-2 rounded-[22px] p-4", PASTEL[pastelAt(i)].both)}>
-            <span className="flex size-12 items-center justify-center rounded-full bg-card font-display text-[17px] font-bold">{initials(m.name)}</span>
+            {m.photo ? <PhotoFace src={m.photo} className="size-12" /> : <span className="flex size-12 items-center justify-center rounded-full bg-card font-display text-[17px] font-bold">{initials(m.name)}</span>}
             <span className="text-[15px] font-bold leading-tight">{m.name}</span>
             <span className="text-[12.5px] opacity-85">{m.role}</span>
             <span className="mt-1 text-[13px] font-bold underline">See profile</span>

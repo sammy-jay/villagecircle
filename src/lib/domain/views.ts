@@ -15,13 +15,14 @@ export const shortName = (n: string) => {
   return p.length > 1 ? `${title}${p[0]} ${p[p.length - 1]![0]!.toUpperCase()}.` : `${title}${p[0] ?? ""}`;
 };
 
-export interface MentorSource { name: string; headline?: string | null; primaryExpertise: string; extraExpertise: string[]; country?: string | null; languages: string[]; monthlyHours: number; clearedForMinors: boolean; verified: boolean }
+export interface MentorSource { name: string; headline?: string | null; primaryExpertise: string; extraExpertise: string[]; country?: string | null; languages: string[]; monthlyHours: number; clearedForMinors: boolean; verified: boolean; photo?: string | null }
 /** What a participant (and their guardian) may know about a mentor. No email, phone, last name, resume, or internal scores. */
-export interface MentorCard { shortName: string; headline: string; expertise: string[]; country: string; languages: string[]; hoursLine: string; verifiedLine: string }
+export interface MentorCard { shortName: string; headline: string; expertise: string[]; country: string; languages: string[]; hoursLine: string; verifiedLine: string; photo: string | null }
 export function toMentorCard(m: MentorSource, label: (code: string) => string): MentorCard {
   return {
     shortName: shortName(m.name), headline: m.headline ?? "", expertise: [m.primaryExpertise, ...m.extraExpertise].map(label), country: m.country ?? "", languages: m.languages,
     hoursLine: `${m.monthlyHours} hour${m.monthlyHours === 1 ? "" : "s"} a month`, verifiedLine: m.verified ? (m.clearedForMinors ? "Verified · cleared for minors" : "Verified") : "",
+    photo: m.photo ?? null,
   };
 }
 

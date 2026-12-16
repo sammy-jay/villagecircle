@@ -15,6 +15,7 @@ export interface DirectoryMentorSource {
   id: string; name: string; bio: string; primaryExpertise: string; extraExpertise: string[]; languages: string[]; countryOfOrigin: string | null;
   verification: string; codeOfConductAt: Date | null; orientationDoneAt: Date | null; visibility: string; clearedForMinors: boolean; monthlyHours: number;
   userStatus: string; thanksCount: number;
+  photo?: string | null; // address of the team-approved photo (lib/domain/photos mentorPhoto), or none
   [extra: string]: unknown; // email, phone, DOB, school etc. may be present on the raw row: they are never copied out
 }
 export const LISTED = "LISTED";
@@ -34,16 +35,16 @@ export function scrubText(t: string): string {
 const initials = (n: string) => { const p = n.trim().split(/\s+/); return ((p[0]?.[0] ?? "") + (p.length > 1 ? p[p.length - 1]![0]! : "")).toUpperCase(); };
 
 /** The only mentor shape any directory or profile screen receives. Keys are fixed and tested. */
-export interface DirectoryCard { id: string; name: string; initials: string; role: string; bio: string; area: string; expertise: string[]; professions: string[]; languages: string[]; country: string; gives: string; thanks: number; verified: boolean; clearedForYoung: boolean }
+export interface DirectoryCard { id: string; name: string; initials: string; photo: string | null; role: string; bio: string; area: string; expertise: string[]; professions: string[]; languages: string[]; country: string; gives: string; thanks: number; verified: boolean; clearedForYoung: boolean }
 export function toDirectoryCard(m: DirectoryMentorSource, label: (code: string) => string): DirectoryCard {
   const short = shortName(m.name);
   const expertise = [m.primaryExpertise, ...m.extraExpertise].map(label);
   return {
-    id: m.id, name: short, initials: initials(short.replace(".", "")), role: expertise[0] ?? "", bio: scrubText(m.bio), area: expertise[0] ?? "", expertise, professions: [m.primaryExpertise, ...m.extraExpertise],
+    id: m.id, name: short, initials: initials(short.replace(".", "")), photo: m.photo ?? null, role: expertise[0] ?? "", bio: scrubText(m.bio), area: expertise[0] ?? "", expertise, professions: [m.primaryExpertise, ...m.extraExpertise],
     languages: m.languages, country: m.countryOfOrigin ?? "", gives: m.monthlyHours === 1 ? "One hour a month" : `${m.monthlyHours} hours a month`, thanks: m.thanksCount, verified: m.verification === "APPROVED", clearedForYoung: m.clearedForMinors,
   };
 }
-export const DIRECTORY_KEYS = ["area", "bio", "clearedForYoung", "country", "expertise", "gives", "id", "initials", "languages", "name", "professions", "role", "thanks", "verified"] as const;
+export const DIRECTORY_KEYS = ["area", "bio", "clearedForYoung", "country", "expertise", "gives", "id", "initials", "languages", "name", "photo", "professions", "role", "thanks", "verified"] as const;
 
 export interface DirectoryFilter { q?: string; profession?: string; language?: string; country?: string }
 export function filterDirectory(cards: DirectoryCard[], f: DirectoryFilter): DirectoryCard[] {

@@ -8,7 +8,7 @@ export const metadata = { title: "Page not found" };
 
 const TRY = [
   { href: "/library", icon: "book", tone: "mint", title: "The public library", sub: "Advice, templates and recordings from mentors", subPhone: "Advice and templates" },
-  { href: "/become-a-mentor", icon: "users", tone: "butter", title: "Become a mentor", sub: "Give an hour and change a week", subPhone: "Give an hour" },
+  { href: "/become-a-mentor", icon: "users", tone: "butter", title: "Become a mentor", sub: "Give an hour and inspire a lifetime", subPhone: "Give an hour" },
   { href: "/families", icon: "shieldCheck", tone: "blush", title: "For families", sub: "How guardians stay in charge" },
 ] as const;
 

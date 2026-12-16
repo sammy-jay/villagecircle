@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Icon } from "@/components/dc/icons";
 import { ParticipantShell } from "@/components/app/app-shell";
 import { Card, PASTEL, pastelAt } from "@/components/app/feed";
+import { PhotoFace } from "@/components/dc";
 import { SelectField } from "@/components/forms/fields";
 import { participantPage } from "@/lib/participant-ctx";
 import { directoryFor, filterDirectory, type DirectoryCard, type DirectoryFilter } from "@/lib/village";
@@ -16,7 +17,7 @@ function MentorCard({ m, i }: { m: DirectoryCard; i: number }) {
   return (
     <Link href={`/village/directory/${m.id}`} className="flex flex-col gap-3 rounded-card border border-line bg-card p-[18px]">
       <div className="flex items-center gap-3">
-        <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-full font-display text-[17px] font-bold", PASTEL[pastelAt(i)].both)}>{m.initials}</span>
+        {m.photo ? <PhotoFace src={m.photo} className="size-12" /> : <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-full font-display text-[17px] font-bold", PASTEL[pastelAt(i)].both)}>{m.initials}</span>}
         <div className="min-w-0"><p className="text-[16px] font-bold">{m.name}</p><p className="text-[13px] text-stone">{[m.role, m.country].filter(Boolean).join(" · ")}</p></div>
       </div>
       {m.bio && <p className="line-clamp-2 text-[14px] leading-normal text-bark">{plainText(m.bio)}</p>}

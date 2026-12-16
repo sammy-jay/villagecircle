@@ -41,7 +41,7 @@ export async function moderateAction(_: SState, fd: FormData): Promise<SState> {
   const action = str(fd, "action") as ModAction;
   if (!["APPROVE", "REJECT", "REMOVE", "EDIT", "ANONYMISE"].includes(action)) return { error: "Choose what to do." };
   const note = [str(fd, "reason"), str(fd, "note")].filter(Boolean).join(". ");
-  if (action === "REJECT" && !str(fd, "reason")) return { error: "Choose a reason to reject.", field: "reason" };
+  if (action === "REJECT" && !str(fd, "reason")) return { error: str(fd, "kind") === "PHOTO" ? "Choose why you are asking for a new photo." : "Choose a reason to reject.", field: "reason" };
   const r = await moderateItem(str(fd, "kind"), str(fd, "id"), action, a.actor.id, { note: note || undefined, body: str(fd, "body") || undefined });
   if (!r.ok) return { error: r.error };
   revalidatePath("/admin/moderation"); revalidatePath("/admin");

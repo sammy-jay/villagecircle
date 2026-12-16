@@ -7,6 +7,7 @@ import { mentorPage } from "@/lib/mentor-ctx";
 import { mentorInbox } from "@/lib/mentor-asks";
 import { mentorConversations } from "@/lib/mentor-extra";
 import { mentorHours } from "@/lib/insight";
+import { myPhoto } from "@/lib/photos";
 import { relativeTime } from "@/lib/domain/insight";
 import { APP_TZ, fmtDayShort, fmtTime } from "@/lib/domain/scheduling";
 import { cn } from "@/lib/cn";
@@ -29,7 +30,7 @@ export default async function MentorInbox({ searchParams }: { searchParams: { ta
   const r = await mentorPage("/mentor");
   if ("to" in r) redirect(r.to);
   const c = r.ctx;
-  const [inbox, convs, hours] = await Promise.all([mentorInbox(c.userId), mentorConversations(c.userId), mentorHours(c.userId)]);
+  const [inbox, convs, hours, photo] = await Promise.all([mentorInbox(c.userId), mentorConversations(c.userId), mentorHours(c.userId), myPhoto(c.userId)]);
   if (!inbox || !convs || !hours) redirect("/mentor/application");
   const tab: Tab = (["open", "stepped", "scheduled", "completed"] as const).find((t) => t === searchParams.tab) ?? "open";
   let items = inbox.items;
@@ -46,6 +47,7 @@ export default async function MentorInbox({ searchParams }: { searchParams: { ta
     <MentorShell ctx={c} aside={<HoursAside hoursYear={hours.hoursYear} given={hours.given} monthly={hours.monthlyHours} />}>
       <h1 className="font-display text-[30px] font-extrabold leading-[1.1] tracking-[-.02em] max-lg:sr-only lg:text-[40px]">Inbox</h1>
       {searchParams.done && DONE[searchParams.done] && <p role="status" className="flex items-center gap-2.5 rounded-[18px] bg-mint px-4 py-3 text-[14.5px] font-semibold text-mint-ink"><Icon name="check" size={18} />{DONE[searchParams.done]}</p>}
+      {(!photo || photo.status === "REJECTED") && <Link href="/mentor/profile" className="flex items-center gap-3 rounded-[18px] bg-butter px-4 py-3.5 text-[14.5px] text-butter-ink"><Icon name="user" size={20} className="shrink-0" /><span className="flex-1"><b>{photo ? "Please add a new photo." : "Add a photo of yourself."}</b> Participants and parents feel safer when they can see who they will talk to. The team checks it first.</span><Icon name="chevronRight" size={18} /></Link>}
       {c.paused && <Link href="/mentor/reaffirm" className="flex items-center gap-3 rounded-[18px] bg-blush px-4 py-3.5 text-[14.5px] text-blush-ink"><Icon name="pause" size={20} className="shrink-0" /><span className="flex-1"><b>Your mentoring is paused.</b> New Asks will not reach you. Open conversations are kept.</span><Icon name="chevronRight" size={18} /></Link>}
       {hours.paused && <Link href="/mentor/availability" className="flex items-center gap-3 rounded-[18px] bg-sand px-4 py-3.5 text-[14.5px]"><Icon name="pause" size={20} className="shrink-0" /><span className="flex-1">Routing is paused, so no new Asks reach you. Turn it back on in Hours.</span><Icon name="chevronRight" size={18} /></Link>}
       {hours.atCap && !hours.paused && <Link href="/mentor/availability" className="flex items-center gap-3 rounded-[18px] bg-butter px-4 py-3.5 text-[14.5px] text-butter-ink"><Icon name="heart" size={20} className="shrink-0" /><span className="flex-1">You have given your hours for {hours.month}. Thank you. New Asks open again on {hours.nextMonth}.</span><Icon name="chevronRight" size={18} /></Link>}

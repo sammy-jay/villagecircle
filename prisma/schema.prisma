@@ -218,33 +218,33 @@ enum GoalProgress {
 // ───────────── Accounts ─────────────
 
 model User {
-  id               String        @id @default(auto()) @map("_id") @db.ObjectId
-  name             String
-  email            String        @unique
-  emailVerified    DateTime?
-  passwordHash     String?
-  image            String?
-  roles            Role[]
-  dateOfBirth      DateTime?
-  ageBand          AgeBand?
-  countryOfOrigin  String?
+  id                 String        @id @default(auto()) @map("_id") @db.ObjectId
+  name               String
+  email              String        @unique
+  emailVerified      DateTime?
+  passwordHash       String?
+  image              String?
+  roles              Role[]
+  dateOfBirth        DateTime?
+  ageBand            AgeBand?
+  countryOfOrigin    String?
   countryOfResidence String?
-  phone            String? // mentor mobile, used only by the team for verification
-  languages        String[]
-  region           String? // state or region, for anonymous counts only (M1, M12)
-  town             String? // optional town or city note
-  heardFrom        String? // "How did you hear about us?" (M1), counts only
-  heardFromMore    String?
-  marketingOptIn   Boolean       @default(false) // "Email me tips and events"
-  status           AccountStatus @default(ACTIVE)
-  mfaSecret        String? // encrypted TOTP secret (admins / safeguarding leads)
-  mfaEnabled       Boolean       @default(false)
-  mfaVerifiedAt    DateTime? // set by /api/mfa/verify; jwt callback only trusts this, never client input
-  mfaRecoveryCodes String[] // hashed
-  failedLogins     Int           @default(0)
-  lockedUntil      DateTime?
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
+  phone              String? // mentor mobile, used only by the team for verification
+  languages          String[]
+  region             String? // state or region, for anonymous counts only (M1, M12)
+  town               String? // optional town or city note
+  heardFrom          String? // "How did you hear about us?" (M1), counts only
+  heardFromMore      String?
+  marketingOptIn     Boolean       @default(false) // "Email me tips and events"
+  status             AccountStatus @default(ACTIVE)
+  mfaSecret          String? // encrypted TOTP secret (admins / safeguarding leads)
+  mfaEnabled         Boolean       @default(false)
+  mfaVerifiedAt      DateTime? // set by /api/mfa/verify; jwt callback only trusts this, never client input
+  mfaRecoveryCodes   String[] // hashed
+  failedLogins       Int           @default(0)
+  lockedUntil        DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
 
   participant   ParticipantProfile?
   mentor        MentorProfile?
@@ -311,19 +311,19 @@ model OneTimeCode {
 // ───────────── Profiles ─────────────
 
 model ParticipantProfile {
-  id         String   @id @default(auto()) @map("_id") @db.ObjectId
-  userId     String   @unique @db.ObjectId
-  cohort     Cohort?
-  interests  String[]
-  goalsText  String[]
+  id                  String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId              String    @unique @db.ObjectId
+  cohort              Cohort?
+  interests           String[]
+  goalsText           String[]
   communityBackground String? // optional: country of origin and languages, only ever used to offer a closer match
-  journey     String[] // M12 step 2: which best describes their current situation (lib/domain/participant-journey.ts)
-  journeyNote String? // "Anything else you would like us to know?": read by the team, never shown to mentors
-  support     String[] // M12 step 3: how the Village Circle can help (lib/domain/participant-support.ts)
-  visibility String   @default("PRIVATE")
-  onboardedAt DateTime? // set when the M12 profile builder is finished or skipped
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  journey             String[] // M12 step 2: which best describes their current situation (lib/domain/participant-journey.ts)
+  journeyNote         String? // "Anything else you would like us to know?": read by the team, never shown to mentors
+  support             String[] // M12 step 3: how the Village Circle can help (lib/domain/participant-support.ts)
+  visibility          String    @default("PRIVATE")
+  onboardedAt         DateTime? // set when the M12 profile builder is finished or skipped
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 
   user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   asks        Ask[]
@@ -355,6 +355,7 @@ model MentorProfile {
   availability        Json?
   visibility          String             @default("PRIVATE")
   resumeKey           String?
+  photoApprovedAt     DateTime? // set when the team approves the mentor's photo (ProfilePhoto); null = show initials
   linkedinUrl         String?
   lastAskAt           DateTime?
   responseRate        Float? // internal; never shown, never lowered by passing (BR-12)
@@ -364,6 +365,22 @@ model MentorProfile {
   user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   shortlists  ShortlistEntry[]
   connections Connection[]
+}
+
+// A mentor's profile photo: re-encoded on upload to a 512px square JPEG with all metadata (GPS, camera) removed.
+// The image itself is in Cloudinary (lib/integrations/cloudinary.ts); this row keeps its ID and the review. Members see it only once the team
+// approves it (status APPROVED, mirrored as MentorProfile.photoApprovedAt); a new upload goes back to PENDING.
+model ProfilePhoto {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String    @unique @db.ObjectId
+  publicId     String // Cloudinary public ID (type "authenticated"); the image itself lives there, never in the database
+  version      Int // Cloudinary version, part of the signed address
+  status       String    @default("PENDING") // PENDING | APPROVED | REJECTED
+  note         String? // why the team asked for a new photo, shown to the mentor
+  reviewedById String?   @db.ObjectId
+  reviewedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 }
 
 model Guardian {
@@ -551,20 +568,20 @@ model Review {
 }
 
 model ShortlistEntry {
-  id          String       @id @default(auto()) @map("_id") @db.ObjectId
-  askId       String       @db.ObjectId
-  mentorId    String       @db.ObjectId
-  rank        Int
-  score       Float
-  round       Int          @default(1)
-  releasedAt  DateTime?
-  response    StepResponse @default(NONE)
-  respondedAt DateTime?
-  reason      String? // internal only, never shown to participant (BR-12)
-  note        String? // mentor's private note to the team (pass / refer on)
+  id                 String       @id @default(auto()) @map("_id") @db.ObjectId
+  askId              String       @db.ObjectId
+  mentorId           String       @db.ObjectId
+  rank               Int
+  score              Float
+  round              Int          @default(1)
+  releasedAt         DateTime?
+  response           StepResponse @default(NONE)
+  respondedAt        DateTime?
+  reason             String? // internal only, never shown to participant (BR-12)
+  note               String? // mentor's private note to the team (pass / refer on)
   suggestedColleague String? // internal only
-  offeredTimes DateTime[] // up to three windows, offered when stepping forward
-  lengthMinutes Int?
+  offeredTimes       DateTime[] // up to three windows, offered when stepping forward
+  lengthMinutes      Int?
 
   ask    Ask           @relation(fields: [askId], references: [id])
   mentor MentorProfile @relation(fields: [mentorId], references: [id])
@@ -573,39 +590,39 @@ model ShortlistEntry {
 }
 
 model Connection {
-  id               String           @id @default(auto()) @map("_id") @db.ObjectId
-  askId            String           @unique @db.ObjectId
-  mentorId         String           @db.ObjectId
-  participantId    String           @db.ObjectId
-  status           ConnectionStatus @default(PROPOSED)
-  guardianApproved Boolean          @default(false)
-  scheduledAt      DateTime?
-  durationMinutes  Int              @default(30)
-  roomName         String? // per-conversation video room
-  attendance       Attendance       @default(UNKNOWN)
-  recordingKey     String?
-  notes            String?
-  nextSteps        String?
-  hoursCounted     Boolean          @default(false)
-  offeredTimes     DateTime[] // mentor-offered windows (D14)
+  id                       String           @id @default(auto()) @map("_id") @db.ObjectId
+  askId                    String           @unique @db.ObjectId
+  mentorId                 String           @db.ObjectId
+  participantId            String           @db.ObjectId
+  status                   ConnectionStatus @default(PROPOSED)
+  guardianApproved         Boolean          @default(false)
+  scheduledAt              DateTime?
+  durationMinutes          Int              @default(30)
+  roomName                 String? // per-conversation video room
+  attendance               Attendance       @default(UNKNOWN)
+  recordingKey             String?
+  notes                    String?
+  nextSteps                String?
+  hoursCounted             Boolean          @default(false)
+  offeredTimes             DateTime[] // mentor-offered windows (D14)
   guardianMentorApprovedAt DateTime?
   guardianTimeApprovedAt   DateTime?
-  guardianAttends  Boolean          @default(false)
-  rescheduleCount  Int              @default(0)
-  changeRequestedBy String? // PARTICIPANT | MENTOR
-  changeReason     String? // team-only
-  mentorJoinedAt   DateTime?
-  participantJoinedAt DateTime?
-  guardianJoinedAt DateTime?
-  endedAt          DateTime?
-  participantOutcome String? // HAPPENED | PROBLEM
-  guardianOutcome  String?
-  mentorOutcome    String?
-  helpedNextStep   String? // YES | LITTLE | NOT_REALLY
-  mentorFeedback   Int? // private 1..5 to the team
-  pausedByConcern  Boolean          @default(false)
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
+  guardianAttends          Boolean          @default(false)
+  rescheduleCount          Int              @default(0)
+  changeRequestedBy        String? // PARTICIPANT | MENTOR
+  changeReason             String? // team-only
+  mentorJoinedAt           DateTime?
+  participantJoinedAt      DateTime?
+  guardianJoinedAt         DateTime?
+  endedAt                  DateTime?
+  participantOutcome       String? // HAPPENED | PROBLEM
+  guardianOutcome          String?
+  mentorOutcome            String?
+  helpedNextStep           String? // YES | LITTLE | NOT_REALLY
+  mentorFeedback           Int? // private 1..5 to the team
+  pausedByConcern          Boolean          @default(false)
+  createdAt                DateTime         @default(now())
+  updatedAt                DateTime         @updatedAt
 
   ask         Ask                @relation(fields: [askId], references: [id])
   mentor      MentorProfile      @relation(fields: [mentorId], references: [id])
@@ -681,15 +698,15 @@ model Event {
 }
 
 model Thanks {
-  id           String          @id @default(auto()) @map("_id") @db.ObjectId
-  connectionId String          @db.ObjectId
-  authorId     String          @db.ObjectId
-  body         String
+  id            String          @id @default(auto()) @map("_id") @db.ObjectId
+  connectionId  String          @db.ObjectId
+  authorId      String          @db.ObjectId
+  body          String
   sharePublicly Boolean         @default(false)
-  tags         String[] // N04 "What stood out" chips, up to 3
-  moderation   ModerationState @default(PENDING)
-  publishedAt  DateTime?
-  createdAt    DateTime        @default(now())
+  tags          String[] // N04 "What stood out" chips, up to 3
+  moderation    ModerationState @default(PENDING)
+  publishedAt   DateTime?
+  createdAt     DateTime        @default(now())
 
   connection Connection @relation(fields: [connectionId], references: [id])
   author     User       @relation("ThanksAuthor", fields: [authorId], references: [id])
@@ -1020,19 +1037,19 @@ model AccountSuspension {
 
 // Messages from the Contact the team form (A29).
 model HelpRequest {
-  id           String    @id @default(auto()) @map("_id") @db.ObjectId
-  fromUserId   String?   @db.ObjectId
-  fromName     String?
-  fromRole     String
-  minor        Boolean   @default(false)
-  email        String?
-  about        String
-  message      String
-  status       String    @default("NEW")
-  reply        String?
-  repliedAt    DateTime?
-  repliedById  String?   @db.ObjectId
-  createdAt    DateTime  @default(now())
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  fromUserId  String?   @db.ObjectId
+  fromName    String?
+  fromRole    String
+  minor       Boolean   @default(false)
+  email       String?
+  about       String
+  message     String
+  status      String    @default("NEW")
+  reply       String?
+  repliedAt   DateTime?
+  repliedById String?   @db.ObjectId
+  createdAt   DateTime  @default(now())
 
   @@index([status, createdAt])
 }

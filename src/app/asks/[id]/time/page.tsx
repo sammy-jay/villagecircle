@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { PhotoFace } from "@/components/dc";
 import { Icon } from "@/components/dc/icons";
 import { ParticipantShell } from "@/components/app/app-shell";
 import { Card, PASTEL } from "@/components/app/feed";
@@ -69,7 +70,7 @@ export default async function PickTime({ params }: { params: { id: string } }) {
       </div>
       <h1 className="sr-only lg:hidden">Pick a time</h1>
       <Card className="flex items-center gap-3.5 p-4">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-mint font-display text-[17px] font-bold text-mint-ink">{mentor.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>
+        {t.mentor?.photo ? <PhotoFace src={t.mentor.photo} className="size-14" /> : <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-mint font-display text-[17px] font-bold text-mint-ink">{mentor.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>}
         <div className="min-w-0 flex-1">
           <p className="text-[16px] font-bold">{mentor}</p>
           <p className="text-[13px] text-stone">{[t.mentor?.headline, t.mentor?.country, t.mentor?.verifiedLine].filter(Boolean).join(" · ")}</p>

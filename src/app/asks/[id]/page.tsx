@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PhotoFace } from "@/components/dc";
 import { redirect } from "next/navigation";
 import { Icon } from "@/components/dc/icons";
 import { ParticipantShell } from "@/components/app/app-shell";
@@ -102,7 +103,7 @@ export default async function AskPage({ params, searchParams }: { params: { id: 
       {t.mentor && (
         <Card className="flex flex-col gap-3 p-[18px]">
           <div className="flex items-center gap-3">
-            <span className="flex size-12 items-center justify-center rounded-full bg-mint font-display text-[17px] font-bold text-mint-ink">{t.mentor.shortName.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>
+            {t.mentor.photo ? <PhotoFace src={t.mentor.photo} className="size-14" /> : <span className="flex size-12 items-center justify-center rounded-full bg-mint font-display text-[17px] font-bold text-mint-ink">{t.mentor.shortName.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>}
             <div><p className="text-[16px] font-bold">{t.mentor.shortName}</p><p className="text-[13px] text-stone">{t.mentor.headline}</p></div>
           </div>
           {t.mentor.expertise.length > 0 && <p className="text-[13.5px] text-bark">{t.mentor.expertise.join(", ")}</p>}

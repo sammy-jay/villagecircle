@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PhotoFace } from "@/components/dc";
 import { redirect } from "next/navigation";
 import { Icon } from "@/components/dc/icons";
 import { ParticipantShell } from "@/components/app/app-shell";
@@ -78,7 +79,7 @@ export default async function Thread({ params }: { params: { id: string } }) {
       phone={{ back: `/asks/${params.id}`, title: <span className="flex items-center gap-2">{m.short}<span className="rounded-full bg-mint px-2.5 py-1 font-sans text-[11.5px] font-semibold tracking-normal text-mint-ink">Matched</span></span>, right: t.state === "CONNECTION_APPROVED" ? <Link href={`/asks/${params.id}/time`} className="rounded-full bg-sand px-3 py-2 text-[13px] font-bold">Schedule call</Link> : undefined }}>
       <h1 className="font-display text-[30px] font-extrabold leading-[1.12] tracking-[-.01em] max-lg:hidden">Your Ask with {m.short}</h1>
       <Card className="flex items-center gap-3 p-4 max-lg:hidden">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-mint font-display text-[17px] font-bold text-mint-ink">{initialsOf(m.short)}</span>
+        {m.photo ? <PhotoFace src={m.photo} className="size-12" /> : <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-mint font-display text-[17px] font-bold text-mint-ink">{initialsOf(m.short)}</span>}
         <div className="min-w-0 flex-1"><p className="text-[16px] font-bold">{m.short}</p><p className="text-[13px] text-stone">{[m.area, m.country].filter(Boolean).join(" · ")}</p></div>
         {t.state === "CONNECTION_APPROVED" && <Link href={`/asks/${params.id}/time`} className="dc-btn dc-btn-soft h-11"><Icon name="calendar" size={18} />Schedule call</Link>}
         <Link href={`/report?ask=${params.id}`} className="dc-btn dc-btn-ghost h-11"><Icon name="flag" size={18} />Report</Link>

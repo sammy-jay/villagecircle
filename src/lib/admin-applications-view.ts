@@ -1,5 +1,6 @@
 /** A1 / A32 / A6: the application lists and records the reviewer works from. Names are allowed here; they never reach mentors. */
 import { db } from "./db";
+import { myPhoto } from "./photos";
 import { reaffirmDates } from "./reaffirm";
 import { minorsRequirements, type ScreeningState } from "./domain/mentor-application";
 import { missingMinors } from "./domain/application-review";
@@ -25,7 +26,7 @@ export async function mentorApplication(id: string) {
   if (!/^[0-9a-f]{24}$/i.test(id)) return null;
   const app = await db.application.findUnique({ where: { id }, include: { applicant: true, attestation: true } });
   if (!app || app.type !== "MENTOR") return null;
-  const m = await db.mentorProfile.findUnique({ where: { userId: app.applicantId } });
+  const [m, photo] = await Promise.all([db.mentorProfile.findUnique({ where: { userId: app.applicantId } }), myPhoto(app.applicantId)]);
   const d = await reaffirmDates(app.applicantId);
   const sc = screeningOf(app.screeningState);
   const attestationCurrent = !!d.nextDueAt && d.nextDueAt.getTime() > Date.now();
@@ -36,7 +37,7 @@ export async function mentorApplication(id: string) {
   const log = await db.auditEvent.findMany({ where: { objectId: id, action: { startsWith: "application." } }, orderBy: { createdAt: "desc" }, take: 20 });
   const actors = await db.user.findMany({ where: { id: { in: log.map((l) => l.actorId).filter(Boolean) as string[] } }, select: { id: true, name: true } });
   return {
-    id: app.id, state: app.state, decision: app.decision, decisionNote: app.decisionNote, decidedAt: app.decidedAt, decidedBy: nameOf(app.decidedById), submittedAt: app.submittedAt, tab: tabOf(app),
+    id: app.id, photo, state: app.state, decision: app.decision, decisionNote: app.decisionNote, decidedAt: app.decidedAt, decidedBy: nameOf(app.decidedById), submittedAt: app.submittedAt, tab: tabOf(app),
     person: { id: app.applicantId, name: app.applicant.name, short: shortName(app.applicant.name), email: app.applicant.email, country: app.applicant.countryOfResidence ?? (pl.step1?.country as string | undefined) ?? "", languages: m?.languages ?? [], age: app.applicant.dateOfBirth ? ageOn(app.applicant.dateOfBirth) : null },
     profile: m ? {
       bio: m.bio, bioCleared: m.bioClearedAt, bioClearedBy: nameOf(m.bioClearedById), expertise: [m.primaryExpertise, ...m.extraExpertise].map(expertiseLabel), expertiseOther: m.expertiseOther,

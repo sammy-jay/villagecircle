@@ -1,5 +1,6 @@
 import type { Connection } from "@prisma/client";
 import { db } from "./db";
+import { mentorPhoto } from "./domain/photos";
 import { audit } from "./audit";
 import { notify, notifySafeguarding, appUrl } from "./notify";
 import { moveAsk, guardianContext, type R } from "./asks";
@@ -39,7 +40,7 @@ const guardiansOf = async (participantId: string) => (await db.guardianLink.find
 /** Mentor card for the participant and guardian. Never contact details. */
 function mentorCardOf(conn: NonNullable<NonNullable<Full>["connection"]>) {
   const m = conn.mentor;
-  return toMentorCard({ name: m.user.name, primaryExpertise: m.primaryExpertise, extraExpertise: m.extraExpertise, country: m.user.countryOfResidence, languages: m.languages, monthlyHours: m.monthlyHours, clearedForMinors: m.clearedForMinors, verified: m.verification === "APPROVED", headline: expertiseLabel(m.primaryExpertise) }, expertiseLabel);
+  return toMentorCard({ name: m.user.name, primaryExpertise: m.primaryExpertise, extraExpertise: m.extraExpertise, country: m.user.countryOfResidence, languages: m.languages, monthlyHours: m.monthlyHours, clearedForMinors: m.clearedForMinors, verified: m.verification === "APPROVED", headline: expertiseLabel(m.primaryExpertise), photo: mentorPhoto(m.userId, m.photoApprovedAt, m.user.status) }, expertiseLabel);
 }
 
 // ───────── D3: the participant tracker ─────────

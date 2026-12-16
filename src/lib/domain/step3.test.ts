@@ -114,7 +114,7 @@ describe("safeguarding: what a participant or guardian can ever learn about a me
   const card = toMentorCard({ name: "Kwame Mensah", primaryExpertise: "EXP-HLT", extraExpertise: ["EXP-EDU"], country: "Ghana", languages: ["English", "Twi"], monthlyHours: 1, clearedForMinors: true, verified: true, headline: "Emergency physician", ...({ email: SECRET.mentorEmail, phone: SECRET.mentorPhone } as object) } as never, (c) => c);
   it("shows a short name and profile, never contact details or the surname", () => {
     const s = dump(card); expect(card.shortName).toBe("Kwame M."); expect(s).not.toContain(SECRET.mentorEmail); expect(s).not.toContain(SECRET.mentorPhone); expect(s).not.toContain(SECRET.mentorLast);
-    expect(Object.keys(card).sort()).toEqual(["country", "expertise", "headline", "hoursLine", "languages", "shortName", "verifiedLine"]);
+    expect(Object.keys(card).sort()).toEqual(["country", "expertise", "headline", "hoursLine", "languages", "photo", "shortName", "verifiedLine"]);
   });
   it("short names", () => { expect(shortName("Kwame Mensah")).toBe("Kwame M."); expect(firstName("Kwame Mensah")).toBe("Kwame"); expect(shortName("Cher")).toBe("Cher"); });
   it("the participant's Ask view hides the shortlist, scores, passes and reviewer notes", () => {

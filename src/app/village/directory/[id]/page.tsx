@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Icon } from "@/components/dc/icons";
 import { ParticipantShell } from "@/components/app/app-shell";
 import { Card, PASTEL, pastelAt } from "@/components/app/feed";
+import { PhotoFace } from "@/components/dc";
 import { PhoneBar } from "@/components/account/shells";
 import { participantPage } from "@/lib/participant-ctx";
 import { mentorProfileFor } from "@/lib/village";
@@ -44,7 +45,7 @@ export default async function MentorProfile({ params, searchParams }: { params: 
       {p.similar.length > 0 && (
         <Card className="p-5">
           <h2 className="font-display text-[18px] font-extrabold leading-[1.12] tracking-[-.01em]">Also in {m.area}</h2>
-          <ul className="mt-3 flex flex-col gap-3">{p.similar.map((s, i) => <li key={s.id} className="flex items-center gap-3"><span className={cn("flex size-[42px] items-center justify-center rounded-full font-display text-[15px] font-bold", PASTEL[pastelAt(i + 1)].both)}>{s.initials}</span><div className="min-w-0 flex-1 text-[14px]"><b>{s.name}</b><p className="text-[12.5px] text-stone">{[s.role, s.country].filter(Boolean).join(" · ")}</p></div><Link href={`/village/directory/${s.id}`} className="rounded-full bg-sand px-[13px] py-[7px] text-[12.5px] font-semibold">View</Link></li>)}</ul>
+          <ul className="mt-3 flex flex-col gap-3">{p.similar.map((s, i) => <li key={s.id} className="flex items-center gap-3">{s.photo ? <PhotoFace src={s.photo} className="size-[42px]" /> : <span className={cn("flex size-[42px] items-center justify-center rounded-full font-display text-[15px] font-bold", PASTEL[pastelAt(i + 1)].both)}>{s.initials}</span>}<div className="min-w-0 flex-1 text-[14px]"><b>{s.name}</b><p className="text-[12.5px] text-stone">{[s.role, s.country].filter(Boolean).join(" · ")}</p></div><Link href={`/village/directory/${s.id}`} className="rounded-full bg-sand px-[13px] py-[7px] text-[12.5px] font-semibold">View</Link></li>)}</ul>
         </Card>
       )}
       <p className="text-[13.5px] text-stone">Something wrong? <Link href="/report" className="font-bold text-clay">Report a concern</Link></p>
@@ -55,7 +56,7 @@ export default async function MentorProfile({ params, searchParams }: { params: 
     <ParticipantShell ctx={{ name: r.ctx.name, openCount: r.ctx.openCount, unread: r.ctx.unread }} aside={aside} phone={{ back: "/village/directory", title: " " }}>
       {searchParams.error && <p role="alert" className="rounded-[18px] bg-blush px-4 py-3 text-[15px] font-semibold text-blush-ink">{searchParams.error}</p>}
       <section className="flex flex-col items-start gap-3 rounded-[28px] bg-mint p-5 text-mint-ink lg:flex-row lg:items-center lg:gap-6 lg:p-7">
-        <span className="flex size-[92px] shrink-0 items-center justify-center rounded-full bg-card font-display text-[33px] font-bold">{m.initials}</span>
+        {m.photo ? <PhotoFace src={m.photo} className="size-[104px] ring-4 ring-card lg:size-[128px]" /> : <span className="flex size-[92px] shrink-0 items-center justify-center rounded-full bg-card font-display text-[33px] font-bold">{m.initials}</span>}
         <div className="flex flex-col gap-3">
           <div><h1 className="font-display text-[30px] font-extrabold leading-[1.12] tracking-[-.01em] lg:text-[36px]">{m.name}</h1><p className="mt-1 text-[14.5px]">{[m.role, m.country, m.languages.join(", ")].filter(Boolean).join(" · ")}</p></div>
           <div className="flex flex-wrap gap-2">

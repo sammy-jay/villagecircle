@@ -1,4 +1,5 @@
 import { db } from "./db";
+import { mentorPhoto } from "./domain/photos";
 import { guardianAskView, guardianContext } from "./asks";
 import { roleIn } from "./connections";
 import { toMentorCard, firstName } from "./domain/views";
@@ -11,7 +12,7 @@ export async function guardianApprovalView(userId: string, askId: string) {
   const auth = await db.guardianAuthorization.findFirst({ where: { askId, kind: "ASK", approved: true }, orderBy: { decidedAt: "desc" } });
   const m = conn?.mentor;
   const mentor = m ? {
-    card: toMentorCard({ name: m.user.name, primaryExpertise: m.primaryExpertise, extraExpertise: m.extraExpertise, country: m.user.countryOfResidence, languages: m.languages, monthlyHours: m.monthlyHours, clearedForMinors: m.clearedForMinors, verified: m.verification === "APPROVED", headline: expertiseLabel(m.primaryExpertise) }, expertiseLabel),
+    card: toMentorCard({ name: m.user.name, primaryExpertise: m.primaryExpertise, extraExpertise: m.extraExpertise, country: m.user.countryOfResidence, languages: m.languages, monthlyHours: m.monthlyHours, clearedForMinors: m.clearedForMinors, verified: m.verification === "APPROVED", headline: expertiseLabel(m.primaryExpertise), photo: mentorPhoto(m.userId, m.photoApprovedAt, m.user.status) }, expertiseLabel),
     first: firstName(m.user.name), verified: m.verification === "APPROVED", cleared: m.clearedForMinors, oriented: !!m.orientationDoneAt,
   } : null;
   return { ...v, mentor, authorizedAt: auth?.decidedAt ?? null, guardianAttends: !!conn?.guardianAttends, paused: !!conn?.pausedByConcern };

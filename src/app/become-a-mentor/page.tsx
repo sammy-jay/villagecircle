@@ -44,11 +44,11 @@ export default function BecomeAMentor() {
           <section className="flex flex-col gap-10 rounded-[32px] bg-mint p-6 text-mint-ink max-lg:mt-8 lg:mt-14 lg:flex-row lg:items-center lg:rounded-[40px] lg:p-14">
             <div className="flex-1">
               <OTag icon="heart">Become a mentor</OTag>
-              <h1 className="mt-3.5 font-display text-[50px] font-extrabold leading-[.98] tracking-[-.03em] lg:mt-4 lg:text-[84px]">Give an hour.<br />Change a week.</h1>
+              <h1 className="mt-3.5 font-display text-[50px] font-extrabold leading-[.98] tracking-[-.03em] lg:mt-4 lg:text-[84px]">Give an hour.<br />Inspire a lifetime.</h1>
               <p className="mt-3.5 max-w-[560px] text-[16.5px] leading-normal opacity-90 lg:mt-[18px] lg:text-[20px] lg:opacity-100">You do not need a grand title. You need experience worth sharing and the willingness to share it kindly.</p>
               <div className="mt-5 flex flex-col gap-3 lg:mt-7 lg:flex-row">
                 <Link href={APPLY} className="dc-btn dc-btn-primary h-[58px] max-lg:hidden"><Icon name="arrowRight" size={18} />Be a Mentor</Link>
-                <Link href="#sign" className="dc-btn dc-btn-outline h-[52px] lg:h-[58px]">What mentors are asked to sign</Link>
+                <Link href="#sign" className="dc-btn dc-btn-outline h-[52px] lg:h-[58px]">Explore mentor commitments</Link>
               </div>
             </div>
             <Challenge className="w-[330px] flex-none text-ink max-lg:hidden" />

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
+import { getSession, requireRole } from "@/lib/auth";
 import { appealDecline, applyView, completeOrientationModule, replyToInfoRequest, saveDraft, saveSign, saveStep, submit } from "@/lib/mentor";
 import { mentorRespond } from "@/lib/mentor-asks";
 import { acceptCodeOfConduct, requestMinorsClearance, setMinorsOptIn, startEnhancedScreening, updateProfile } from "@/lib/mentor-profile";
@@ -11,6 +11,7 @@ import { discloseChange, reaffirm } from "@/lib/reaffirm";
 import { raiseOneHour, saveAvailability, saveResourceDraft, submitResource, type Draft } from "@/lib/insight";
 import { completeConversation, joinCall, mentorChangeTime } from "@/lib/connections";
 import { proposeTalk, setMentorListed, volunteerForEvent, withdrawVolunteer } from "@/lib/village";
+import { hasUsablePhoto, removePhoto, savePhoto } from "@/lib/photos";
 
 export type MState = { ok?: boolean; error?: string; field?: string; [k: string]: unknown };
 const uid = async () => (await getSession())?.user?.id || redirect("/login?next=/mentor");
@@ -75,9 +76,10 @@ export async function submitApplicationAction(_: MState): Promise<MState> {
   if (!v.step1) return { error: "Finish step 1 first.", step: 1 };
   if (!v.step2) return { error: "Finish step 2 first.", step: 2 };
   if (!v.sign) return { error: "Sign step 3 first.", step: 3 };
+  if (!(await hasUsablePhoto(userId))) return { error: "Add a photo of yourself in step 1 first.", step: 1 };
   const r = await submit(userId, v.user.name, v.user.dateOfBirth, { attestationAffirmed: true, typedLegalName: v.sign.typedLegalName, acceptCodeOfConduct: true }, ip());
   if (!r.ok) {
-    const msg: Record<string, string> = { UNDER_21: "Mentors must be 21 or older.", INCOMPLETE: "A step is missing. Go back and check each one.", NAME_MISMATCH: "Your signature must match the legal name on your account.", NO_DRAFT: "This application has already been sent.", SUPERSEDED: "The statement has changed. Sign step 3 again." };
+    const msg: Record<string, string> = { UNDER_21: "Mentors must be 21 or older.", INCOMPLETE: "A step is missing. Go back and check each one.", NAME_MISMATCH: "Your signature must match the legal name on your account.", NO_DRAFT: "This application has already been sent.", NO_PHOTO: "Add a photo of yourself in step 1 first.", SUPERSEDED: "The statement has changed. Sign step 3 again." };
     return { error: msg[r.error] ?? "Check each step and try again." };
   }
   revalidatePath("/mentor");
@@ -255,4 +257,22 @@ export async function talkAction(_: MState, fd: FormData): Promise<MState> {
   const r = await proposeTalk(await uid(), str(fd, "note"));
   if (!r.ok) return { error: r.error, field: "note" };
   return { ok: true, talk: true };
+}
+
+/* ───── Profile photo: shown to participants and guardians once the team approves it ───── */
+export async function uploadPhotoAction(fd: FormData): Promise<MState> {
+  const r = await requireRole("MENTOR"); if (!r.ok) return { error: "Sign in again to add a photo." };
+  const f = fd.get("photo");
+  if (!(f instanceof File)) return { error: "Choose a photo first." };
+  const s = await savePhoto(r.user.id, f);
+  if (!s.ok) return { error: s.error };
+  revalidatePath("/mentor", "layout");
+  return { ok: true };
+}
+export async function removePhotoAction(): Promise<MState> {
+  const r = await requireRole("MENTOR"); if (!r.ok) return { error: "Sign in again to remove your photo." };
+  const s = await removePhoto(r.user.id, { actorId: r.user.id });
+  if (!s.ok) return { error: s.error };
+  revalidatePath("/mentor", "layout");
+  return { ok: true };
 }

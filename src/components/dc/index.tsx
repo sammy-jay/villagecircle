@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import type { AskState } from "@prisma/client";
 import { cn } from "@/lib/cn";
 import { Icon, type IconName } from "./icons";
@@ -183,8 +183,18 @@ export const initials = (name: string) =>
 
 const AV_SIZE = { xs: "size-8 text-[12px]", sm: "size-[34px] text-[12px]", md: "size-10 text-[14px]", lg: "size-11 text-[16px]", xl: "size-[62px] text-[22px]" } as const;
 
-/** Initials avatar. Tone is stable per name unless given. */
-export function Avatar({ name, size = "md", tone, className }: { name: string; size?: keyof typeof AV_SIZE; tone?: "blush" | "mint" | "butter" | "sand"; className?: string }) {
+/**
+ * A mentor's team-approved photo in the round frame their initials would fill (size it with className). Decorative: the
+ * name is always next to it. A plain <img>: the photo is private and already 512px, so next/image has nothing to add.
+ */
+export function PhotoFace({ src, className, style }: { src: string; className?: string; style?: CSSProperties }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" width={512} height={512} className={cn("shrink-0 rounded-full bg-sand object-cover", className)} style={style} />;
+}
+
+/** Initials avatar, or the photo when there is one. Tone is stable per name unless given. */
+export function Avatar({ name, size = "md", tone, className, photo }: { name: string; size?: keyof typeof AV_SIZE; tone?: "blush" | "mint" | "butter" | "sand"; className?: string; photo?: string | null }) {
+  if (photo) return <PhotoFace src={photo} className={cn(AV_SIZE[size], className)} />;
   const t = tone ? { blush: AVATAR_TONES[0], mint: AVATAR_TONES[1], butter: AVATAR_TONES[2], sand: AVATAR_TONES[3] }[tone] : toneFor(name);
   return <span className={cn("inline-flex shrink-0 items-center justify-center rounded-full font-extrabold", AV_SIZE[size], t, className)} aria-hidden="true">{initials(name)}</span>;
 }

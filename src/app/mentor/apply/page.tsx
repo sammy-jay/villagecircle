@@ -3,11 +3,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/dc/icons";
-import { Field, Input, initials } from "@/components/dc";
+import { Field, Input, PhotoFace, initials } from "@/components/dc";
 import { Select } from "@/components/dc/client";
 import { COUNTRIES, EXPERIENCE_YEARS, MENTOR_AREAS, MENTOR_HEARD, MONTHLY_HOURS, SENIORITY, TIME_ZONES, opts } from "@/components/account/options";
 import { mentorHome, mentorPage } from "@/lib/mentor-ctx";
 import { applyView } from "@/lib/mentor";
+import { myPhoto } from "@/lib/photos";
+import { PhotoUpload } from "@/components/app/photo-upload";
 import { EXPERTISE, expertiseLabel } from "@/lib/domain/expertise";
 import { ATTESTATION_VERSION } from "@/lib/domain/mentor-application";
 import { APP_TZ, fmtTime, tzLabel } from "@/lib/domain/scheduling";
@@ -40,7 +42,7 @@ export default async function Apply({ searchParams }: { searchParams: { step?: s
   const r = await mentorPage("/mentor/apply", "any");
   if ("to" in r) redirect(r.to);
   if (r.ctx.gate !== "APPLY") redirect(mentorHome(r.ctx.gate));
-  const v = await applyView(r.ctx.userId);
+  const [v, photo] = await Promise.all([applyView(r.ctx.userId), myPhoto(r.ctx.userId)]);
   if (!v) redirect("/login");
   const max = !v.step1 ? 1 : !v.step2 ? 2 : !v.sign ? 3 : 4;
   const step = Math.min(Math.max(1, Number(searchParams.step) || max), max) as 1 | 2 | 3 | 4;
@@ -57,10 +59,7 @@ export default async function Apply({ searchParams }: { searchParams: { step?: s
     body = (
       <ApplyForm step={1}>
         <Panel>
-          <div className="flex items-center gap-4">
-            <span className="flex size-[84px] shrink-0 items-center justify-center rounded-full border-[3px] border-dashed border-gold bg-butter font-display text-[30px] font-extrabold text-butter-ink">{initials(u.name)}</span>
-            <div><p className="text-[17px] font-extrabold">Your initials, {initials(u.name)}</p><p className="text-[14px] text-bark">This is what young adults see. No photo is needed or shown.</p></div>
-          </div>
+          <PhotoUpload photo={photo} initials={initials(u.name)} required />
           <div className="grid gap-4 lg:grid-cols-2">
             <Field label="Full legal name" htmlFor="name" hint="From your account."><Input id="name" value={u.name} readOnly aria-readonly /></Field>
             <Field label="Email" htmlFor="email"><Input id="email" value={u.email} readOnly aria-readonly /></Field>
@@ -130,7 +129,8 @@ export default async function Apply({ searchParams }: { searchParams: { step?: s
     body = (
       <>
         <Review title="About you" icon="user" edit={1}>
-          <div className="flex items-center gap-3 border-b border-line pb-3"><span className="flex size-[52px] items-center justify-center rounded-full bg-butter font-display text-[19px] font-bold text-butter-ink">{initials(u.name)}</span><div><p className="text-[18px] font-extrabold">{u.name}</p><p className="text-[13px] text-stone">{u.email}</p></div></div>
+          <div className="flex items-center gap-3 border-b border-line pb-3">{photo && photo.status !== "REJECTED" ? <PhotoFace src={photo.url} className="size-[52px]" /> : <span className="flex size-[52px] items-center justify-center rounded-full bg-butter font-display text-[19px] font-bold text-butter-ink">{initials(u.name)}</span>}<div><p className="text-[18px] font-extrabold">{u.name}</p><p className="text-[13px] text-stone">{u.email}</p></div></div>
+          {(!photo || photo.status === "REJECTED") && <p className="flex items-start gap-2.5 rounded-[16px] bg-blush px-4 py-3 text-[14px] font-semibold text-blush-ink"><Icon name="alert" size={18} className="mt-px shrink-0" /><span>{photo ? "The team asked for a new photo." : "A photo of you is needed before you send."} <Link href="/mentor/apply?step=1" className="underline">Add it in step 1</Link></span></p>}
           <Rows rows={[["Based in", [s(s1, "region"), s(s1, "country")].filter(Boolean).join(", ")], ["Languages", s(s1, "languages")], ["Time zone", s(s1, "timeZone").replace(/, UTC.*$/, "")], ["Experience", s(s1, "experience")]]} />
         </Review>
         <Review title="Your experience" icon="target" edit={2}>

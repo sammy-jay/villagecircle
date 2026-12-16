@@ -1,4 +1,5 @@
 import { db } from "./db";
+import { deletePhotoFor } from "./photos";
 import { audit } from "./audit";
 import { notify, notifySafeguarding } from "./notify";
 import { moveAsk, guardianContext, type R } from "./asks";
@@ -392,7 +393,8 @@ export async function anonymiseUser(userId: string): Promise<R> {
     await db.ask.updateMany({ where: { participantId: u.participant.id }, data: { answers: {} } });
     await db.guardianLink.updateMany({ where: { participantId: u.participant.id }, data: { active: false } });
   }
-  if (u.mentor) await db.mentorProfile.update({ where: { id: u.mentor.id }, data: { bio: "", linkedinUrl: null, resumeKey: null, visibility: "PRIVATE", languages: [], expertiseOther: null } });
+  if (u.mentor) await db.mentorProfile.update({ where: { id: u.mentor.id }, data: { bio: "", linkedinUrl: null, resumeKey: null, visibility: "PRIVATE", languages: [], expertiseOther: null, photoApprovedAt: null } });
+  await deletePhotoFor(userId); // a photo is personal data, never kept (Cloudinary and the database)
   if (u.guardian) await db.guardian.update({ where: { id: u.guardian.id }, data: { mobile: null } });
   await db.deletionRequest.updateMany({ where: { userId }, data: { completedAt: new Date() } });
   await audit(null, "account.anonymised", "User", userId);

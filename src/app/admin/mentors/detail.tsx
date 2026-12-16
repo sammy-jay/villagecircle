@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/dc/icons";
+import { PhotoFace } from "@/components/dc";
 import { Select } from "@/components/dc/client";
 import { KV, Panel, Pill, day } from "@/components/app/admin-kit";
 import { ActionForm, Submit } from "@/components/app/action-form";
@@ -29,7 +30,11 @@ export function MentorDetail({ a, canDecide, canClear }: { a: App; canDecide: bo
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-start gap-4">
-        <span className="flex size-[72px] shrink-0 items-center justify-center rounded-full border-[3px] border-gold bg-butter font-display text-[24px] font-extrabold text-butter-ink" aria-hidden="true">{ini}</span>
+        <div className="flex shrink-0 flex-col items-center gap-1.5">
+          {a.photo ? <PhotoFace src={a.photo.url} className="size-[88px]" /> : <span className="flex size-[72px] shrink-0 items-center justify-center rounded-full border-[3px] border-gold bg-butter font-display text-[24px] font-extrabold text-butter-ink" aria-hidden="true">{ini}</span>}
+          {a.photo?.status === "PENDING" ? <Link href="/admin/moderation?kind=PHOTO" className="text-[12px] font-bold text-clay underline">Photo to check</Link>
+            : <span className="text-[12px] font-semibold text-stone">{a.photo?.status === "APPROVED" ? "Photo approved" : a.photo ? "New photo asked for" : "No photo yet"}</span>}
+        </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-display text-[28px] font-extrabold leading-tight">{a.person.short}</h2><Pill tone={tone}>{info ? "More info requested" : label}</Pill></div>
           <p className="text-[15px] text-bark">{p?.seniority ? `${p.seniority}, ` : ""}{p?.expertise[0] ?? ""}</p>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PhotoFace } from "@/components/dc";
 import { redirect } from "next/navigation";
 import { Icon } from "@/components/dc/icons";
 import { GuardianShell } from "@/components/app/app-shell";
@@ -81,7 +82,7 @@ export default async function Approval({ params }: { params: { askId: string } }
         {m ? (
           <>
             <div className="flex items-center gap-3.5">
-              <span className="flex size-[52px] shrink-0 items-center justify-center rounded-full bg-mint font-display text-[19px] font-bold text-mint-ink">{m.card.shortName.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>
+              {m.card.photo ? <PhotoFace src={m.card.photo} className="size-[72px]" /> : <span className="flex size-[52px] shrink-0 items-center justify-center rounded-full bg-mint font-display text-[19px] font-bold text-mint-ink">{m.card.shortName.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>}
               <div><p className="font-display text-[20px] font-extrabold leading-[1.12] tracking-[-.01em]">{m.card.shortName}</p><p className="text-[14px] text-bark">{[m.card.headline, m.card.expertise.slice(1, 2).join("")].filter(Boolean).join(". ")}.</p></div>
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
