@@ -21,9 +21,9 @@ const DIFFERENT: { icon: IconName; tone: Tone; title: string; body: string }[] =
  * path, for example "/team/olayinka-akinyemiju.jpg". Until then the frame shows the person's initials.
  */
 const TEAM: { name: string; initials: string; role: string; bio: string; tone: Tone; photo: string | null }[] = [
-  { name: "Olayinka Akinyemiju", initials: "OA", role: "Founder & Vision Lead", tone: "butter", photo: null,
+  { name: "Olayinka Akinyemiju", initials: "OA", role: "Founder & Vision Lead", tone: "butter", photo: "/team/olayinka-akinyemiju.jpg",
     bio: "Physician, MBA graduate and community advocate passionate about connecting generations, expanding access to opportunities and empowering young people through meaningful mentorship." },
-  { name: "Antonia Ugochukwu", initials: "AU", role: "Project & Operations Lead", tone: "mint", photo: null,
+  { name: "Antonia Ugochukwu", initials: "AU", role: "Project & Operations Lead", tone: "mint", photo: "/team/antonia-ugochukwu.jpg",
     bio: "Antonia supports the development and implementation of Village Circle, helping translate its vision into action through project coordination, planning and operational execution." },
 ];
 
