@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/dc/icons";
 import { PublicFooter } from "@/components/public/footer";
@@ -15,7 +16,26 @@ const DIFFERENT: { icon: IconName; tone: Tone; title: string; body: string }[] =
   { icon: "message", tone: "butter", title: "Ask the Village", body: "Practical advice for a specific education or career decision, without a long-term mentorship commitment." },
 ];
 
-/** HP1 About: the client's story of the village, what we do, and how we are different. */
+/**
+ * Meet the team. To add a photo, put it in public/team/ (a portrait, at least 400 by 500 pixels) and set `photo` to its
+ * path, for example "/team/olayinka-akinyemiju.jpg". Until then the frame shows the person's initials.
+ */
+const TEAM: { name: string; initials: string; role: string; bio: string; tone: Tone; photo: string | null }[] = [
+  { name: "Olayinka Akinyemiju", initials: "OA", role: "Founder & Vision Lead", tone: "butter", photo: null,
+    bio: "Physician, MBA graduate and community advocate passionate about connecting generations, expanding access to opportunities and empowering young people through meaningful mentorship." },
+  { name: "Antonia Ugochukwu", initials: "AU", role: "Project & Operations Lead", tone: "mint", photo: null,
+    bio: "Antonia supports the development and implementation of Village Circle, helping translate its vision into action through project coordination, planning and operational execution." },
+];
+
+/** A portrait frame beside each person: their photo, or their initials until one is added. */
+function TeamPhoto({ m }: { m: (typeof TEAM)[number] }) {
+  const frame = "row-span-1 aspect-[4/5] w-full overflow-hidden rounded-[20px] sm:row-span-2 lg:rounded-[24px]";
+  return m.photo
+    ? <Image src={m.photo} alt="" width={336} height={420} sizes="(min-width: 640px) 168px, 104px" className={cn(frame, "object-cover")} />
+    : <div className={cn(frame, "flex items-center justify-center", TONE[m.tone].bg, TONE[m.tone].ink)} aria-hidden="true"><span className="font-display text-[34px] font-extrabold sm:text-[52px]">{m.initials}</span></div>;
+}
+
+/** HP1 About: the client's story of the village, what we do, how we are different, and the team behind it. */
 export default function About() {
   return (
     <>
@@ -90,6 +110,33 @@ export default function About() {
                 </div>
               ))}
             </div>
+          </section>
+
+          {/* Meet the team: the people behind the platform, each with a photo beside them. */}
+          <section id="team" className={cn(SECTION_STACK, "scroll-mt-24")}>
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+              <div>
+                <Eyebrow>Meet the team</Eyebrow>
+                <H className="mt-3 text-[30px] lg:text-[44px]">Meet the People Behind the Village</H>
+              </div>
+              <div className="flex flex-col gap-5 text-[17px] leading-relaxed text-bark lg:text-[18px]">
+                <p>Village Circle was built on a simple belief: no young person should have to navigate life&rsquo;s important decisions alone.</p>
+                <p>Behind the platform is a dedicated team united by a shared commitment to creating a safe, supportive and intentional community where experience is shared, connections are meaningful and young people are empowered to thrive.</p>
+                <p className="font-display text-[22px] font-extrabold leading-[1.25] text-ink lg:text-[26px]">We believe it takes a village, and we are committed to building one.</p>
+              </div>
+            </div>
+            <ul className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+              {TEAM.map((m) => (
+                <li key={m.name} className="dc-card grid grid-cols-[104px_minmax(0,1fr)] gap-x-4 gap-y-4 p-5 sm:grid-cols-[168px_minmax(0,1fr)] sm:gap-x-7 sm:gap-y-3 lg:p-7">
+                  <TeamPhoto m={m} />
+                  <div className="self-center sm:self-end">
+                    <H as="h3" className="text-[22px] lg:text-[26px]">{m.name}</H>
+                    <p className="mt-1.5 text-[13px] font-extrabold uppercase tracking-[.04em] text-clay">{m.role}</p>
+                  </div>
+                  <p className="col-span-2 text-[15.5px] leading-relaxed text-bark sm:col-span-1 sm:col-start-2 sm:self-start lg:text-[16.5px]">{m.bio}</p>
+                </li>
+              ))}
+            </ul>
           </section>
 
           <CtaBand tone="butter" title="Together, we're rebuilding the village, one connection at a time." sub="Join in two minutes. Under 18s join with a parent or guardian.">
